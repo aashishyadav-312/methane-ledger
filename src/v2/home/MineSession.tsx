@@ -188,6 +188,12 @@ export function MineSession({
     document.getElementById(headingId)?.focus({ preventScroll: true });
   };
 
+  // "See the results": a phone's sheet drops to its peek so the page behind it is clear, then the page scrolls.
+  const seeResults = () => {
+    if (phone) setSnap('peek');
+    onScrollToResults();
+  };
+
   const footer =
     base && view ? (
       <ModelRun
@@ -199,6 +205,8 @@ export function MineSession({
         onRun={() => setRan(true)}
         resultsSlot={resultsSlot}
         onEditInputs={editInputs}
+        onSeeResults={seeResults}
+        onBackToMap={onScrollToTop}
       />
     ) : null;
 
@@ -210,6 +218,7 @@ export function MineSession({
       choices={choices}
       onView={onView}
       onChoices={onChoices}
+      onSetting={changeValue}
       onClose={onClose}
       onOpenAll={() => {
         setSheetGroup('Market');

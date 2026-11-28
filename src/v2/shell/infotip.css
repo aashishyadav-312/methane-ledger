@@ -1,39 +1,46 @@
 /* The "i" button and its popover (PLAN_V2_1 A4). */
 
 .v2-infotip {
-  display: inline-flex;
-  vertical-align: middle;
+  display: inline-block;
+  margin-left: 2px;
+  /* Superscript: the mark rides above the baseline of the word it explains. */
+  vertical-align: baseline;
+  position: relative;
+  top: -0.5em;
+  line-height: 0;
 }
 
 .v2-infotip-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 13px;
+  height: 13px;
   padding: 0;
-  border: 1.5px solid var(--ink-2);
+  border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--ink-2);
-  font: inherit;
-  font-family: var(--font-display);
-  font-size: 12px;
-  font-style: italic;
-  font-weight: 600;
-  line-height: 1;
+  color: var(--ink-3);
   cursor: pointer;
+  transition: color var(--dur-press) var(--ease-out);
+}
+
+/* A 21px target around the 13px mark. */
+.v2-infotip-btn::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
 }
 
 .v2-infotip-btn:hover,
 .v2-infotip-btn[aria-expanded='true'] {
-  border-color: var(--ink);
   color: var(--ink);
 }
 
 .v2-infotip-btn:focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: 0;
 }
 
 .v2-infotip-pop {

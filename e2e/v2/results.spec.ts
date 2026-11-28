@@ -17,9 +17,6 @@ import { build, preview, type PreviewServer } from 'vite';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const HARNESS = 'src/v2/results/harness/index.html';
 const MOONIDIH = 'bccl-moonidih';
-/** Step 7, item 3: what the mini map needs kept clear at the top right of the results. */
-const CLEAR_RIGHT_PX = 220;
-const CLEAR_TOP_PX = 240;
 
 declare global {
   interface Window {
@@ -88,11 +85,12 @@ async function open(page: Page, query = `m=${MOONIDIH}`, opts: { fonts?: boolean
   return errors;
 }
 
-const STRUCTURES = { A: '$3.37', B: '$8.21', C: '$3.65', D: '$0.00', E: '−$0.91' } as const;
+// PLAN_V2_1 B4: E is below zero (−$0.91), so it shows $0.00 and says "Pays without credits".
+const STRUCTURES = { A: '$3.37', B: '$8.21', C: '$3.65', D: '$0.00', E: '$0.00' } as const;
 const structureValue = (page: Page, k: string) => page.getByTestId(`structure-${k}-value`);
 /** The dash offset of the closure chart's engines line: 1 undrawn, 0 drawn. */
 const lineOffset = (page: Page) =>
-  page.locator('.v2r-line--power').evaluate((el) => Number(el.getAttribute('stroke-dashoffset')));
+  page.locator('[data-testid="chart-closure"] .v2r-line--power').evaluate((el) => Number(el.getAttribute('stroke-dashoffset')));
 
 test.describe('results dashboard', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
@@ -101,13 +99,13 @@ test.describe('results dashboard', () => {
     const errors = await open(page);
     await page.getByTestId('chart-closure').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('closure-crossover')).toHaveText('Engines cheaper from 2031');
-    await expect(page.getByTestId('closure-flare-zone')).toContainText('Closing by 2030: a flare is cheaper');
+    await expect(page.getByTestId('closure-flare-zone')).toHaveAttribute('aria-label', 'Closing by 2030: a flare is cheaper');
     await expect(page.getByTestId('closure-mine-point')).toHaveText('Moonidih, 2034: $3.37');
-    await expect(page.getByTestId('closure-offscale')).toHaveText('Off the scale: $43.31 in 2027.');
+    await expect(page.getByTestId('closure-offscale')).toHaveText('Values above $30 are clipped; see the table.');
     expect(errors).toEqual([]);
   });
 
-  test('the five structures at the defaults: A $3.37, B $8.21, C $3.65, D $0.00, E (30%) −$0.91', async ({ page }) => {
+  test('the five structures at the defaults: A $3.37, B $8.21, C $3.65, D $0.00, E (30%) $0.00, pays without credits', async ({ page }) => {
     await open(page);
     await page.getByTestId('chart-structures').scrollIntoViewIfNeeded();
     for (const [k, v] of Object.entries(STRUCTURES)) await expect(structureValue(page, k)).toHaveText(v);
@@ -141,26 +139,37 @@ test.describe('results dashboard', () => {
     await expect(structureValue(page, 'A')).toHaveText('$3.37');
   });
 
-  test('leaves the top right clear for the docked mini map', async ({ page }) => {
+  test('a negative structure shows "Pays without credits" and its tip', async ({ page }) => {
     await open(page);
-    const boxes = await page.evaluate(
-      ({ clearTop }) => {
-        const root = document.querySelector('[data-testid="results-v2"]')!;
-        const top = root.getBoundingClientRect().top;
-        const out: { text: string; right: number }[] = [];
-        for (const el of Array.from(root.querySelectorAll<HTMLElement>('a, button, li, span, h2, p, svg'))) {
-          if (el.closest('.sr-only')) continue;
-          const r = el.getBoundingClientRect();
-          if (r.width === 0 || r.height === 0 || r.top - top >= clearTop) continue;
-          out.push({ text: (el.textContent ?? '').slice(0, 40), right: r.right });
-        }
-        return out;
-      },
-      { clearTop: CLEAR_TOP_PX },
+    await page.getByTestId('chart-structures').scrollIntoViewIfNeeded();
+    const note = page.getByTestId('structure-E-free');
+    await expect(note).toContainText('Pays without credits');
+    await note.getByRole('button').focus();
+    await expect(note.getByRole('tooltip')).toHaveText(
+      'The break-even is below zero: power sales cover all costs with $0.91 a tonne to spare, so any credit price is extra margin.',
     );
-    expect(boxes.length).toBeGreaterThan(5);
-    const viewportW = page.viewportSize()!.width;
-    for (const b of boxes) expect(b.right, b.text).toBeLessThanOrEqual(viewportW - CLEAR_RIGHT_PX);
+  });
+
+  test('the economics card shows the discount rate that was set', async ({ page }) => {
+    await open(page, `m=${MOONIDIH}&dr=0.12`);
+    const card = page.getByTestId('results-economics');
+    await expect(card.getByTestId('econ-discount')).toContainText('12%');
+    await expect(card.getByTestId('econ-gwp')).toContainText('28 (100-year, AR5)');
+    await expect(card.getByTestId('econ-npv')).toBeVisible();
+  });
+
+  test('the NPV chart marks $7, $11 and $15', async ({ page }) => {
+    await open(page);
+    for (const p of [7, 11, 15]) await expect(page.getByTestId(`npv-mark-${p}`)).toBeAttached();
+    await expect(page.getByTestId('npv-zero')).toContainText('Break-even $3.37');
+  });
+
+  test('the summary bar is at most 96px, with a 72px mini map', async ({ page }) => {
+    await open(page);
+    expect((await page.getByTestId('results-summary').boundingBox())!.height).toBeLessThanOrEqual(96);
+    expect((await page.getByTestId('results-minimap').locator('svg').boundingBox())!.width).toBe(72);
+    const body = (await page.locator('.v2r-body').boundingBox())!;
+    expect(body.width).toBeLessThanOrEqual(1180);
   });
 
   test('Edit inputs calls back', async ({ page }) => {
@@ -169,12 +178,27 @@ test.describe('results dashboard', () => {
     expect(await page.evaluate(() => window.__results!.editCount())).toBe(1);
   });
 
-  test('desktop is two columns', async ({ page }) => {
+  test('desktop is two columns, in the order of PLAN_V2_1 B6', async ({ page }) => {
     await open(page);
-    const credits = await page.getByTestId('chart-credits').boundingBox();
-    const waterfall = await page.getByTestId('chart-waterfall').boundingBox();
-    expect(Math.abs(credits!.y - waterfall!.y)).toBeLessThan(2);
-    expect(waterfall!.x).toBeGreaterThan(credits!.x + credits!.width);
+    const box = async (id: string) => (await page.getByTestId(id).boundingBox())!;
+    const econ = await box('results-economics');
+    const closure = await box('chart-closure');
+    const npv = await box('chart-npv');
+    const credits = await box('chart-credits');
+    const waterfall = await box('chart-waterfall');
+    const structures = await box('chart-structures');
+    const tornado = await box('chart-tornado');
+    const sameRow = (a: { y: number }, b: { y: number }) => expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+    sameRow(econ, closure);
+    sameRow(npv, credits);
+    sameRow(waterfall, structures);
+    expect(closure.x).toBeGreaterThan(econ.x + econ.width - 1);
+    expect(credits.x).toBeGreaterThan(npv.x + npv.width - 1);
+    expect(structures.x).toBeGreaterThan(waterfall.x + waterfall.width - 1);
+    expect(npv.y).toBeGreaterThan(econ.y);
+    expect(waterfall.y).toBeGreaterThan(npv.y);
+    expect(tornado.y).toBeGreaterThan(waterfall.y);
+    expect(tornado.width).toBeGreaterThan(econ.width * 1.8);
   });
 });
 
@@ -202,12 +226,9 @@ test.describe('phone', () => {
     expect(waterfall!.y).toBeGreaterThan(credits!.y + credits!.height);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-    // The summary bar keeps clear of the 120px phone mini map (12px from the corner, Appendix E).
-    const rights = await page
-      .getByTestId('results-summary')
-      .locator('li, button, span')
-      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
-    for (const r of rights) expect(r).toBeLessThanOrEqual(390 - (120 + 12));
+    // PLAN_V2_1 B3: the summary bar is at most 15% of the viewport, with a 44px mini map.
+    expect((await page.getByTestId('results-summary').boundingBox())!.height).toBeLessThanOrEqual(0.15 * 844);
+    expect((await page.getByTestId('results-minimap').locator('svg').boundingBox())!.width).toBe(44);
     expect(errors).toEqual([]);
   });
 });

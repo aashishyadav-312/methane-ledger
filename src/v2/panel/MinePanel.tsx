@@ -2,15 +2,20 @@ import type { ReactNode } from 'react';
 import { pct } from '../../lib/format';
 import type { GassinessDegree } from '../../model/types';
 import { usdPrice } from '../../pages/MinePage/units';
-import { CUSTOM_BASIS, type DrainedUse, type MineView } from '../../state/url';
+import { CUSTOM_BASIS, type DrainedUse, type MineView, type PanelValue } from '../../state/url';
+import { gwpLabel, GWP_TIP } from '../results/copy';
+import { InfoTip } from '../shell/InfoTip';
 import { Segmented } from '../../ui';
 import type { MineV2 } from '../contracts';
-import { dataTag, factsLine, fixHint, ROMAN, runoutChip, typeChip } from './copy';
+import { dataTag, factsLine, fixHint, OPENCAST_NOTICE, ROMAN, runoutChip, typeChip } from './copy';
 import {
   closureYearRange,
   DRAINED_RANGE_MM3_PER_YR,
+  ESCALATION_OPTIONS,
+  ESCALATION_PATH,
   OUTPUT_RANGE_MT_PER_YR,
   priceChips,
+  TOTAL_RANGE_MM3_PER_YR,
   viewContext,
   type EstimateChoices,
   type PanelBase,
@@ -27,6 +32,8 @@ export interface MinePanelProps {
   choices: EstimateChoices;
   onView: (patch: Partial<MineView>) => void;
   onChoices: (patch: Partial<EstimateChoices>) => void;
+  /** A value of the "Every assumption" sheet that has a control here (price escalation). */
+  onSetting?: (path: string, value: PanelValue) => void;
   onClose: () => void;
   onOpenAll: () => void;
   /** Number of values in the "All assumptions" sheet. */
@@ -56,6 +63,25 @@ function CloseIcon() {
   );
 }
 
+/** PLAN_V2_1 B2: an opencast mine has no grade; one input takes a measured methane figure. */
+function OpencastGas({ value, onChange }: { value: number | null; onChange: (x: number | null) => void }) {
+  return (
+    <div className="v2-panel-group" data-testid="v2-opencast">
+      <p className="v2-panel-note">{OPENCAST_NOTICE}</p>
+      <NumberField
+        label="Measured methane"
+        unit="Mm³ a year"
+        value={value ?? 0}
+        min={TOTAL_RANGE_MM3_PER_YR.min}
+        max={TOTAL_RANGE_MM3_PER_YR.max}
+        step={0.1}
+        decimals={1}
+        onCommit={(x) => onChange(x > 0 ? x : null)}
+      />
+    </div>
+  );
+}
+
 function GradeControl({ value, onChange }: { value: GassinessDegree | null; onChange: (g: GassinessDegree) => void }) {
   return (
     <Segmented
@@ -75,6 +101,7 @@ export function MinePanel({
   choices,
   onView,
   onChoices,
+  onSetting,
   onClose,
   onOpenAll,
   allCount,
@@ -126,7 +153,7 @@ export function MinePanel({
             {status === 'no_output' ? 'No recent output' : 'Not abatable'}
           </p>
           <p className="v2-panel-why">{picked.reason}</p>
-          <p className="v2-panel-hint">{fixHint(status)}</p>
+          <p className="v2-panel-hint">{fixHint(status, mine.type)}</p>
           {status === 'no_output' ? (
             <NumberField
               label="Coal output"
@@ -138,6 +165,8 @@ export function MinePanel({
               decimals={2}
               onCommit={(x) => onChoices({ outputMtPerYr: x })}
             />
+          ) : mine.type === 'OC' ? (
+            <OpencastGas value={choices.totalMm3} onChange={(x) => onChoices({ totalMm3: x })} />
           ) : (
             <GradeControl value={degree} onChange={(g) => onChoices({ degree: g })} />
           )}
@@ -207,6 +236,8 @@ export function MinePanel({
               Gassiness grade <span className="num">{degree === null ? 'none' : ROMAN[degree]}</span>, from the mine&apos;s
               record
             </p>
+          ) : mine.type === 'OC' ? (
+            <OpencastGas value={choices.totalMm3} onChange={(x) => onChoices({ totalMm3: x })} />
           ) : (
             <GradeControl value={degree} onChange={(g) => onChoices({ degree: g })} />
           )}
@@ -264,6 +295,44 @@ export function MinePanel({
             value={String(view.grantShare)}
             onChange={(v) => onView({ grantShare: Number(v) })}
           />
+        </section>
+
+        <section className="v2-panel-group" aria-labelledby={`${headingId}-econ`} data-testid="v2-economics">
+          <h2 id={`${headingId}-econ`} className="v2-panel-h2">
+            Project economics
+          </h2>
+          <Segmented
+            label="Discount rate"
+            options={ctx.discountOptions.map((x) => ({ value: String(x), label: pct(x, 0) }))}
+            value={String(view.discountRate)}
+            onChange={(v) => onView({ discountRate: Number(v) })}
+          />
+          <Segmented
+            label="Crediting period"
+            options={ctx.creditingOptions.map((x) => ({ value: String(x), label: `${x} years` }))}
+            value={String(view.creditingYears)}
+            onChange={(v) => onView({ creditingYears: Number(v) === 15 ? 15 : 10 })}
+          />
+          <Segmented
+            label="Credit price change each year"
+            options={ESCALATION_OPTIONS.map((x) => ({ value: String(x), label: x === 0 ? 'Flat' : `+${pct(x, 0)} a year` }))}
+            value={String(base.settings.priceEscalation)}
+            onChange={(v) => onSetting?.(ESCALATION_PATH, Number(v))}
+          />
+          <div className="v2-panel-withtip">
+            <Segmented
+              label="Global warming potential"
+              options={ctx.gwpOptions.map((x) => ({ value: String(x), label: String(x) }))}
+              value={String(view.gwp)}
+              onChange={(v) => onView({ gwp: Number(v) })}
+            />
+            <InfoTip className="v2-panel-tip" label="What is the global warming potential?">
+              {GWP_TIP}
+            </InfoTip>
+          </div>
+          <p className="v2-panel-note" data-testid="v2-gwp-line">
+            GWP {gwpLabel(view.gwp)}
+          </p>
         </section>
 
         <section className="v2-panel-group" aria-labelledby={`${headingId}-price`}>

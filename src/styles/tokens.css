@@ -113,6 +113,11 @@
 :root {
   --boundary: #1a1916;
   --state-line: #cfc7b4;
+  /* PLAN_V2_1 B3: the mine's dot in the results' mini map. */
+  --accent: #c0412b;
+  /* The state view: the state's own boundary, and grey district lines inside it. */
+  --state-line-strong: #3d3a33;
+  --district-line: #a8a398;
   /* RGB triplet of the smog particles, used as rgba(var(--smog), a). Never blue or purple. */
   --smog: 110, 101, 86;
   --smog-max-alpha: 0.1;

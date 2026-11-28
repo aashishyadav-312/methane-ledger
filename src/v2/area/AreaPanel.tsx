@@ -4,7 +4,15 @@ import { BottomSheet } from '../panel/BottomSheet';
 import type { SheetSnap } from '../panel/sheet';
 import { COMPANY_NAMES } from '../search/areas';
 import { InfoTip } from '../shell/InfoTip';
-import { bandCounts, sortMines, type AreaSort, type AreaView } from './model';
+import {
+  bandCounts,
+  DEFAULT_SORT,
+  nextSort,
+  sortMines,
+  type AreaSort,
+  type AreaSortKey,
+  type AreaView,
+} from './model';
 import './area.css';
 
 export interface AreaPanelProps {
@@ -26,6 +34,58 @@ export const EXPECTED_CLOSURE_TIP =
 
 const TYPE_LONG = { UG: 'Underground', OC: 'Opencast', Mixed: 'Mixed' } as const;
 
+const SORT_WORDS: Record<AreaSortKey, string> = {
+  name: 'by mine name',
+  company: 'by company',
+  type: 'by type',
+  runout: 'by run-out year',
+  closure: 'by expected closure',
+};
+
+/** A small up or down arrow; both faint when the column is not the sort. */
+function SortArrow({ dir }: { dir: 'asc' | 'desc' | null }) {
+  return (
+    <svg className="v2-area-arrow" data-dir={dir ?? 'none'} aria-hidden="true" width="10" height="12" viewBox="0 0 10 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d={dir === 'desc' ? 'M5 10.5v-9M2 7.5l3 3 3-3' : 'M5 1.5v9M2 4.5l3-3 3 3'} />
+    </svg>
+  );
+}
+
+/** A column head: a button that sorts by the column, with an arrow showing the direction. */
+function SortHead({
+  sortKey,
+  label,
+  sort,
+  onSort,
+  className,
+  children,
+}: {
+  sortKey: AreaSortKey;
+  label: string;
+  sort: AreaSort;
+  onSort(next: AreaSort): void;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const active = sort.key === sortKey;
+  const cut = label.lastIndexOf(' ') + 1;
+  const lead = label.slice(0, cut);
+  const last = label.slice(cut);
+  return (
+    <th scope="col" className={className} aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+      <button type="button" className="v2-area-sorthead" data-active={active || undefined} onClick={() => onSort(nextSort(sort, sortKey))}>
+        {lead}
+        {/* The last word keeps its arrow, so the arrow never drops to a line of its own. */}
+        <span className="v2-area-lastword">
+          {last}
+          <SortArrow dir={active ? sort.dir : null} />
+        </span>
+      </button>
+      {children}
+    </th>
+  );
+}
+
 function CloseIcon() {
   return (
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
@@ -40,7 +100,7 @@ function CloseIcon() {
  */
 export function AreaPanel({ area, phone, still, stageHeight, instant, onClose }: AreaPanelProps) {
   const headingId = `v2-area-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const [sort, setSort] = useState<AreaSort>('soonest');
+  const [sort, setSort] = useState<AreaSort>(DEFAULT_SORT);
   const [snap, setSnap] = useState<SheetSnap>('half');
   const rows = useMemo(() => sortMines(area.mines, sort), [area.mines, sort]);
   const bands = useMemo(() => bandCounts(area.mines), [area.mines]);
@@ -71,32 +131,20 @@ export function AreaPanel({ area, phone, still, stageHeight, instant, onClose }:
           </li>
         ))}
       </ul>
-      <div className="v2-area-sort">
-        <div className="segmented" role="group" aria-label="Sort the mines">
-          <button type="button" aria-pressed={sort === 'soonest'} onClick={() => setSort('soonest')}>
-            Closing soonest
-          </button>
-          <button type="button" aria-pressed={sort === 'name'} onClick={() => setSort('name')}>
-            A to Z
-          </button>
-        </div>
-      </div>
       <div className="v2-panel-body v2-area-body">
         <table className="v2-area-table" data-testid="v2-area-table">
-          <caption className="sr-only">Mines in {area.title}, {sort === 'soonest' ? 'closing soonest first' : 'A to Z'}</caption>
+          <caption className="sr-only">Mines in {area.title}, {SORT_WORDS[sort.key]}, {sort.dir === 'asc' ? 'ascending' : 'descending'}</caption>
           <thead>
             <tr>
-              <th scope="col">Mine</th>
-              <th scope="col">Company</th>
-              <th scope="col">Type</th>
-              <th scope="col" className="v2-area-year">
-                <span>Run-out year</span>
+              <SortHead sortKey="name" label="Mine" sort={sort} onSort={setSort} />
+              <SortHead sortKey="company" label="Company" sort={sort} onSort={setSort} />
+              <SortHead sortKey="type" label="Type" sort={sort} onSort={setSort} />
+              <SortHead sortKey="runout" label="Run-out year" sort={sort} onSort={setSort} className="v2-area-year">
                 <InfoTip label="What is the run-out year?">{RUNOUT_TIP}</InfoTip>
-              </th>
-              <th scope="col" className="v2-area-year">
-                <span>Expected closure</span>
+              </SortHead>
+              <SortHead sortKey="closure" label="Expected closure" sort={sort} onSort={setSort} className="v2-area-year">
                 <InfoTip label="What is the expected closure?">{EXPECTED_CLOSURE_TIP}</InfoTip>
-              </th>
+              </SortHead>
             </tr>
           </thead>
           <tbody>

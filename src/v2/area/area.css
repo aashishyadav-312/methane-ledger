@@ -47,17 +47,9 @@
   color: var(--ink-2);
 }
 
-.v2-area-sort {
-  padding: 0 20px 12px;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.v2-area-sort .segmented {
-  width: 100%;
-}
-
 .v2-area-body {
   padding: 0 0 12px;
+  border-top: 1px solid var(--line-soft);
   gap: 0;
 }
 
@@ -103,11 +95,11 @@
 }
 
 .v2-area-table th:nth-child(1) {
-  width: 30%;
+  width: 25%;
 }
 
 .v2-area-table th:nth-child(2) {
-  width: 18%;
+  width: 17%;
 }
 
 .v2-area-table th:nth-child(3) {
@@ -115,15 +107,63 @@
 }
 
 .v2-area-table th:nth-child(4) {
-  width: 19%;
+  width: 22%;
 }
 
 .v2-area-year {
   line-height: 1.25;
 }
 
-.v2-area-year > span {
-  margin-right: 4px;
+.v2-area-sorthead {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v2-area-sorthead:hover,
+.v2-area-sorthead[data-active] {
+  color: var(--ink);
+}
+
+.v2-area-sorthead:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.v2-area-lastword {
+  white-space: nowrap;
+}
+
+.v2-area-year {
+  position: relative;
+  padding-right: 20px;
+}
+
+.v2-area-year .v2-infotip {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+}
+
+.v2-area-arrow {
+  margin-left: 3px;
+  vertical-align: -1px;
+  opacity: 0.3;
+  transition: opacity var(--dur-press) var(--ease-out);
+}
+
+.v2-area-sorthead:hover .v2-area-arrow {
+  opacity: 0.7;
+}
+
+.v2-area-sorthead[data-active] .v2-area-arrow {
+  opacity: 1;
 }
 
 .v2-area-table tbody tr {

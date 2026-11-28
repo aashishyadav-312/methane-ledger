@@ -38,10 +38,27 @@ test.describe('state and company view', () => {
     );
     expect(years).toEqual([...years].sort((a, b) => a - b));
 
-    // "A to Z" re-sorts.
-    await area(page).getByRole('button', { name: 'A to Z' }).click();
+    // A column head sorts: "Mine" A to Z, then Z to A.
+    const nameHead = area(page).getByRole('button', { name: 'Mine', exact: true });
+    await nameHead.click();
     const names = await rows.locator('th a').allTextContents();
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    await nameHead.click();
+    const back = await rows.locator('th a').allTextContents();
+    expect(back).toEqual([...names].sort((a, b) => b.localeCompare(a)));
+    await expect(area(page).getByRole('columnheader', { name: 'Mine' })).toHaveAttribute('aria-sort', 'descending');
+  });
+
+  test('the state view draws district lines and a darker state boundary, and zooms to the mines', async ({ page }) => {
+    const scale = () =>
+      page.evaluate(() => Number(/scale\(([\d.]+)\)/.exec(document.querySelector('.mmv2-base g')!.getAttribute('transform') ?? '')?.[1]));
+    await page.goto('./#/');
+    const fit = await scale();
+    await page.evaluate(() => (window.location.hash = '#/state/maharashtra'));
+    await expect(page.locator('.mmv2-area-state')).toHaveCount(1);
+    await expect.poll(() => page.locator('.mmv2-area-district').count()).toBe(35);
+    // The map is on the cluster of mines, not the whole state: well past the all-India zoom.
+    await expect.poll(scale).toBeGreaterThan(fit * 5);
   });
 
   test('the info tips carry the definitions', async ({ page }) => {

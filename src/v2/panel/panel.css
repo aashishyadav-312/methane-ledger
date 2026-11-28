@@ -133,6 +133,16 @@
   margin: 0;
 }
 
+.v2-panel-withtip {
+  position: relative;
+}
+
+.v2-panel-tip {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
 .v2-panel-link {
   flex: none;
   min-height: 32px;
@@ -330,6 +340,15 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+.v2-peek-free {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
 .v2-peek-unit {
   font-family: var(--font-sans);
   font-size: 13px;
@@ -349,6 +368,45 @@
   font-weight: 600;
   cursor: pointer;
   overflow: hidden;
+}
+
+/*
+ * "See the results" (PLAN_V2_1 B1): the primary button once there is a result; the run button then steps back to an
+ * outline. On a desktop it is a text link under the run button.
+ */
+.v2-see {
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--card);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.v2-panel--sheet .v2-run:has(+ .v2-see) {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.v2-panel--sheet .v2-run:has(+ .v2-see)::after {
+  background: var(--ink);
+}
+
+.v2-panel--side .v2-see {
+  min-height: 32px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.v2-panel--sheet .v2-see {
+  height: 50px;
 }
 
 /* DESIGN_V2 "Run the model": a 2px progress underline while the model computes. */
@@ -388,13 +446,13 @@
 }
 
 .v2-sheet-grabber {
-  align-self: center;
+  align-self: stretch;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 22px;
-  margin-top: 4px;
+  /* The sheet's top 28px, all of it a drag handle (PLAN_V2_1 B1). */
+  height: 28px;
+  margin: 0;
   border: 0;
   background: transparent;
   cursor: grab;
@@ -409,8 +467,9 @@
 }
 
 .v2-panel--sheet .v2-panel-head,
+.v2-panel--sheet .v2-panel-chips,
 .v2-panel--sheet .v2-panel-foot {
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .v2-panel--sheet .v2-panel-head {
@@ -452,6 +511,8 @@
 .v2-panel--sheet .v2-panel-body {
   padding: 16px 20px 24px;
   touch-action: pan-y;
+  /* At the end of the body the scroll carries on to the page, down to the results. */
+  overscroll-behavior: auto;
 }
 
 @media (max-width: 767.98px) {

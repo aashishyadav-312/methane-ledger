@@ -5,6 +5,7 @@ import {
   dragHeight,
   nextSnap,
   SHEET_DRAG_SLOP_PX,
+  SHEET_DRAG_ZONE_PX,
   SHEET_VELOCITY_WINDOW_MS,
   snapFor,
   snapHeights,
@@ -57,6 +58,8 @@ export function BottomSheet({
   const anim = useRef<AnimationPlaybackControls | null>(null);
   const drag = useRef<Drag | null>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
+  // The click that ends a drag on the grabber is not a tap on it.
+  const dragEnded = useRef(false);
 
   const settle = (to: number) => {
     anim.current?.stop();
@@ -83,7 +86,9 @@ export function BottomSheet({
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || !open) return;
-    if ((e.target as HTMLElement).closest('.v2-panel-body')) return;
+    // PLAN_V2_1 B1: only the grabber and the sheet's top strip start a drag; everything below it scrolls the page.
+    const top = e.currentTarget.getBoundingClientRect().top;
+    if (!(e.target as HTMLElement).closest('.v2-sheet-grabber') && e.clientY - top > SHEET_DRAG_ZONE_PX) return;
     anim.current?.stop();
     drag.current = { pointerId: e.pointerId, startY: e.clientY, startH: h.get(), dragging: false, samples: [] };
   };
@@ -111,6 +116,10 @@ export function BottomSheet({
       settle(target);
       return;
     }
+    dragEnded.current = true;
+    setTimeout(() => {
+      dragEnded.current = false;
+    }, 0);
     const first = d.samples[0];
     const last = d.samples[d.samples.length - 1];
     const dt = last && first ? last.t - first.t : 0;
@@ -126,7 +135,9 @@ export function BottomSheet({
       type="button"
       className="v2-sheet-grabber"
       aria-label={expanded ? 'Show less of the panel' : 'Show more of the panel'}
-      onClick={() => onSnap(nextSnap(snap))}
+      onClick={() => {
+        if (!dragEnded.current) onSnap(nextSnap(snap));
+      }}
     >
       <span aria-hidden="true" />
     </button>

@@ -26,6 +26,25 @@ export const BaseLayer = memo(function BaseLayer({ data }: { data: MapDataV2 }) 
   );
 });
 
+/** The state view's lines: grey district boundaries, and the state's own boundary, darker. */
+export const AreaLayer = memo(function AreaLayer({
+  stateD,
+  districts,
+}: {
+  stateD: string | null;
+  districts: readonly { name: string; d: string }[];
+}) {
+  if (stateD === null && districts.length === 0) return null;
+  return (
+    <g className="mmv2-area-lines" aria-hidden="true">
+      {districts.map((x) => (
+        <path key={x.name} className="mmv2-area-district" d={x.d} />
+      ))}
+      {stateD !== null ? <path className="mmv2-area-state" d={stateD} /> : null}
+    </g>
+  );
+});
+
 export const CitiesLayer = memo(function CitiesLayer({ data }: { data: MapDataV2 }) {
   return (
     <g className="mmv2-cities" aria-hidden="true">

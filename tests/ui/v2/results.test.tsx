@@ -57,25 +57,46 @@ describe('bindings at the defaults (Moonidih record)', () => {
     expect(screen.getByTestId('results-sentence').textContent).toContain(String(result.paybackYear));
   });
 
-  it('the five tiles are NPV, return, payback, build cost and credits', () => {
+  it('the economics card is NPV, return, payback, build cost, running cost, revenues, credits and the settings used', () => {
     renderMoonidih();
-    const tiles = within(screen.getByTestId('results-tiles'));
-    expect(tiles.getByTestId('tile-npv').textContent).toContain(usdM(result.npvUsd));
-    expect(tiles.getByTestId('tile-irr').textContent).toContain(pct(result.irr, 1));
-    expect(tiles.getByTestId('tile-payback').textContent).toContain(String(result.paybackYear));
-    expect(tiles.getByTestId('tile-capex').textContent).toContain(usdM(result.capexUsd));
-    expect(tiles.getByTestId('tile-credits').textContent).toBe(
-      `Credits over ${result.years.length} years${tonnes(result.erTotalTco2e)}`,
+    const card = within(screen.getByTestId('results-economics'));
+    const y1 = result.years[0];
+    expect(card.getByTestId('econ-npv').textContent).toContain(usdM(result.npvUsd));
+    expect(card.getByTestId('econ-irr').textContent).toContain(pct(result.irr, 1));
+    expect(card.getByTestId('econ-payback').textContent).toContain(String(result.paybackYear));
+    expect(card.getByTestId('econ-capex').textContent).toContain(usdM(result.capexUsd));
+    expect(card.getByTestId('econ-running').textContent).toContain(usdM(y1.opexUsd + y1.mrvUsd));
+    expect(card.getByTestId('econ-credit-rev').textContent).toContain(usdM(y1.creditRevUsd));
+    expect(card.getByTestId('econ-power-rev').textContent).toContain(usdM(y1.energyRevUsd));
+    expect(card.getByTestId('econ-credits').textContent).toBe(
+      `Credits over ${result.years.length} years, including after mining ends${tonnes(result.erTotalTco2e)}`,
     );
+    expect(card.getByTestId('econ-discount').textContent).toContain(pct(settings.discountRate, 0));
+    expect(card.getByTestId('econ-period').textContent).toContain(`${settings.creditingYears} years`);
+    expect(card.getByTestId('econ-gwp').textContent).toContain('28 (100-year, AR5)');
+  });
+
+  it('the NPV chart has nine prices from $0 to $40, marks $7, $11 and $15, and crosses zero at the break-even', () => {
+    renderMoonidih();
+    const card = screen.getByTestId('chart-npv');
+    expect(card.querySelectorAll('.sr-only tbody tr')).toHaveLength(9);
+    for (const p of [7, 11, 15]) expect(within(card).getByTestId(`npv-mark-${p}`)).toBeTruthy();
+    expect(within(card).getByTestId('npv-zero').textContent).toBe('Break-even $3.37');
   });
 
   it('who could pay shows A to E from financing, and E is the 30% grant', () => {
     renderMoonidih();
     const value = (k: string) => screen.getByTestId(`structure-${k}-value`).textContent;
-    expect(['A', 'B', 'C', 'D', 'E'].map(value)).toEqual(['$3.37', '$8.21', '$3.65', '$0.00', '−$0.91']);
-    for (const k of ['A', 'B', 'C', 'D', 'E'] as const) {
+    expect(['A', 'B', 'C', 'D', 'E'].map(value)).toEqual(['$3.37', '$8.21', '$3.65', '$0.00', '$0.00']);
+    for (const k of ['A', 'B', 'C', 'D'] as const) {
       expect(value(k)).toBe(usdPerT(model.finance[k].breakevenUsdPerT!));
     }
+    // PLAN_V2_1 B4: E is below zero (−$0.91), so it shows $0.00, says why, and carries a tip with the margin.
+    expect(model.finance.E.breakevenUsdPerT).toBeCloseTo(-0.91, 2);
+    expect(screen.getByTestId('structure-E-free').textContent).toContain('Pays without credits');
+    expect(within(screen.getByTestId('structure-E-free')).getByRole('tooltip', { hidden: true }).textContent).toBe(
+      'The break-even is below zero: power sales cover all costs with $0.91 a tonne to spare, so any credit price is extra margin.',
+    );
     expect(screen.getByTestId('structure-E').textContent).toContain('A 30% grant');
     expect(screen.getByTestId('structure-D').textContent).toContain('A price floor of $10');
   });
@@ -86,7 +107,7 @@ describe('bindings at the defaults (Moonidih record)', () => {
     expect(screen.getByTestId('closure-crossover').textContent).toBe(crossoverLabel(2031));
     expect(screen.getByTestId('closure-flare-zone').getAttribute('aria-label')).toBe('Closing by 2030: a flare is cheaper');
     expect(screen.getByTestId('closure-mine-point').textContent).toBe('Moonidih, 2034: $3.37');
-    expect(screen.getByTestId('closure-offscale').textContent).toBe('Off the scale: $43.31 in 2027.');
+    expect(screen.getByTestId('closure-offscale').textContent).toBe('Values above $30 are clipped; see the table.');
     expect(screen.getByText(/Voluntary average \$7/)).toBeTruthy();
     expect(screen.getByText(/CCTS floor \(our estimate\) \$11/)).toBeTruthy();
   });
@@ -120,7 +141,7 @@ describe('bindings at the defaults (Moonidih record)', () => {
 
   it('every chart has an aria-label and a hidden data table', () => {
     renderMoonidih();
-    for (const id of ['chart-closure', 'chart-credits', 'chart-waterfall', 'chart-structures', 'chart-tornado']) {
+    for (const id of ['chart-closure', 'chart-npv', 'chart-credits', 'chart-waterfall', 'chart-structures', 'chart-tornado']) {
       const card = screen.getByTestId(id);
       expect(card.querySelector('svg[role="img"]')?.getAttribute('aria-label')).toBeTruthy();
       expect(card.querySelector('.sr-only table caption')?.textContent).toBeTruthy();
@@ -153,9 +174,10 @@ describe('the test route', () => {
     expect(parseResultsTestHash('#/__results?m=bccl-moonidih')).toEqual({
       mineId: MOONIDIH,
       priceUsdPerT: null,
+      discountRate: null,
       showMini: true,
     });
-    expect(parseResultsTestHash('#/__results?m=x&p=7&mini=0')).toEqual({ mineId: 'x', priceUsdPerT: 7, showMini: false });
+    expect(parseResultsTestHash('#/__results?m=x&p=7&mini=0')).toEqual({ mineId: 'x', priceUsdPerT: 7, discountRate: null, showMini: false });
     expect(parseResultsTestHash('#/mine/bccl-moonidih')).toBeNull();
   });
 

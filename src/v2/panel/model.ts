@@ -6,7 +6,7 @@
  * changes (`x=`, `cm=`), then the panel's own controls. The model itself runs in v1 `useMineModel`.
  */
 import { getMine, getTimeline, listMines } from '../../data/load';
-import { pickMineInput, type PickedMineInput } from '../../data/estimation';
+import { getEstimateMine, pickMineInput, type PickedMineInput } from '../../data/estimation';
 import { acceptsValue, buildRegistry, valueAt, type RegistryEntry, type ViewKey } from '../../data/registry';
 import type { MineRecord, PriceScenario } from '../../data/schemas';
 import type { GassinessDegree, MineInput } from '../../model/types';
@@ -151,6 +151,30 @@ function templateRecord(): MineRecord {
   return first;
 }
 
+/**
+ * PLAN_V2_1 B2: an opencast mine with a measured methane figure runs with that figure as drained gas and no
+ * ventilation air. The input is built from the underground estimate (for its capture, after-closure and cost
+ * parameters), then given the measured gas; the mine still reads as opencast, with no grade.
+ */
+function withMeasuredMethane(
+  id: MineId,
+  est: Parameters<typeof pickMineInput>[1],
+  totalMm3: number,
+  opencast: PickedMineInput,
+): PickedMineInput {
+  const shape = pickMineInput(id, { ...est, degree: 3, totalMm3 });
+  if (shape?.input == null) return opencast;
+  const output = typeof shape.input.productionMtPerYr === 'number' ? shape.input.productionMtPerYr : 0;
+  const input: MineInput = {
+    ...shape.input,
+    drainedShare: 1,
+    drainedMm3PerYr: totalMm3,
+    vamMm3PerYr: 0,
+    specificEmissionM3PerT: output > 0 ? totalMm3 / output : 0,
+  };
+  return { ...shape, input, degree: null, status: 'ok' };
+}
+
 /** The input and defaults for one mine. Undefined for an id with no data at all. */
 export function panelBase(
   id: MineId,
@@ -159,14 +183,20 @@ export function panelBase(
   panel: PanelState = DEFAULT_PANEL,
 ): PanelBase | undefined {
   // Values uploaded on the Data page replace the estimate first; the panel's own choices go on top.
+  // PLAN_V2_1 B2: an opencast mine has no gassiness grade; a grade in a link or an upload is ignored for it.
+  const opencast = getEstimateMine(id)?.type === 'OC';
   const est = {
     ...estimateOverridesFor(id, overrides),
     ...(choices.outputMtPerYr === null ? {} : { outputMtPerYr: choices.outputMtPerYr }),
-    ...(choices.degree === null ? {} : { degree: choices.degree }),
+    ...(choices.degree === null || opencast ? {} : { degree: choices.degree }),
     ...(choices.totalMm3 === null ? {} : { totalMm3: choices.totalMm3 }),
   };
-  const picked = pickMineInput(id, est);
+  if (opencast) delete (est as { degree?: unknown }).degree;
+  let picked = pickMineInput(id, est);
   if (picked === undefined) return undefined;
+  if (opencast && picked.source === 'estimate' && picked.status === 'not_abatable' && choices.totalMm3 !== null) {
+    picked = withMeasuredMethane(id, est, choices.totalMm3, picked);
+  }
   const record = picked.source === 'record' ? getMine(id) : undefined;
 
   if (record !== undefined) {
@@ -205,6 +235,13 @@ export function panelBase(
 
 /* ---------- the view (the controls) ---------- */
 
+/** PLAN_V2_1 B5: the panel's discount rates, 5%, 8%, 10% and 12% (the v1 list plus 5%). */
+export const PANEL_DISCOUNT_OPTIONS: readonly number[] = [0.05, ...DISCOUNT_OPTIONS];
+
+/** PLAN_V2_1 B5: price escalation is flat or 3% a year. */
+export const ESCALATION_OPTIONS = [0, 0.03] as const;
+export const ESCALATION_PATH = 'settings.priceEscalation';
+
 const withDefault = (options: readonly number[], d: number): number[] =>
   (options.includes(d) ? [...options] : [...options, d]).sort((a, b) => a - b);
 
@@ -221,7 +258,7 @@ export function viewContext(base: MineBase): MineViewContext {
     startYear: base.settings.startYear,
     vamConcOptions: withDefault(VAM_CONC_OPTIONS, base.defaults.vamConc),
     grantOptions: withDefault(GRANT_OPTIONS, base.defaults.grantShare),
-    discountOptions: withDefault(DISCOUNT_OPTIONS, base.defaults.discountRate),
+    discountOptions: withDefault(PANEL_DISCOUNT_OPTIONS, base.defaults.discountRate),
     gwpOptions: withDefault(base.constants.gwpOptions, base.defaults.gwp),
     creditingOptions: CREDITING_OPTIONS,
   };

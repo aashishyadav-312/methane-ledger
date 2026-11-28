@@ -2,21 +2,13 @@
 // default settings. It is for dev and test builds only: the e2e spec and screenshots mount it through
 // src/v2/results/harness, and the app does not route to it.
 //
-// Query: m=<id> (default Moonidih), p=<price, US$ a tonne>, mini=0 hides the stand-in for the docked mini map,
-// freeze=<s> (frozen clock, read by the motion hooks).
+// Query: m=<id> (default Moonidih), p=<price, US$ a tonne>, dr=<discount rate, as a fraction>, mini=0 (kept, no
+// longer used), freeze=<s> (frozen clock, read by the motion hooks).
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { getConstants, getCosts, getDefaultSettings, getTech } from '../../data/load';
 import { pickMineInput } from '../../data/estimation';
 import { evaluate } from '../../model/evaluate';
 import { getMineV2 } from '../map/data';
-import {
-  DOCK_MARGIN_RIGHT_PX,
-  DOCK_MARGIN_TOP_PX,
-  DOCK_PHONE_MARGIN_PX,
-  MINI_W_PHONE_PX,
-  MINI_W_PX,
-  PHONE_MAX_W_PX,
-} from '../motion';
 import { settingsAtPrice } from './model';
 import { ResultsV2 } from './ResultsV2';
 
@@ -26,6 +18,7 @@ const DEFAULT_MINE = 'bccl-moonidih';
 export interface ResultsTestQuery {
   mineId: string;
   priceUsdPerT: number | null;
+  discountRate: number | null;
   showMini: boolean;
 }
 
@@ -37,9 +30,11 @@ export function parseResultsTestHash(hash: string): ResultsTestQuery | null {
   if (path !== RESULTS_TEST_PATH) return null;
   const params = new URLSearchParams(q >= 0 ? raw.slice(q + 1) : '');
   const p = Number(params.get('p'));
+  const dr = Number(params.get('dr'));
   return {
     mineId: params.get('m') || DEFAULT_MINE,
     priceUsdPerT: params.has('p') && Number.isFinite(p) && p >= 0 ? p : null,
+    discountRate: params.has('dr') && Number.isFinite(dr) && dr >= 0 && dr < 1 ? dr : null,
     showMini: params.get('mini') !== '0',
   };
 }
@@ -63,7 +58,10 @@ export function ResultsTestRoute() {
   const query = parseResultsTestHash(hash) ?? parseResultsTestHash(`#${RESULTS_TEST_PATH}`)!;
   const [priceOverride, setPriceOverride] = useState<number | null>(null);
   const priceUsdPerT = priceOverride ?? query.priceUsdPerT ?? getDefaultSettings().creditPriceUsdPerT;
-  const settings = useMemo(() => settingsAtPrice(priceUsdPerT), [priceUsdPerT]);
+  const settings = useMemo(() => {
+    const s = settingsAtPrice(priceUsdPerT);
+    return query.discountRate === null ? s : { ...s, discountRate: query.discountRate };
+  }, [priceUsdPerT, query.discountRate]);
   const picked = useMemo(() => pickMineInput(query.mineId, {}, settings), [query.mineId, settings]);
   const mine = getMineV2(query.mineId);
   const result = useMemo(
@@ -74,8 +72,6 @@ export function ResultsTestRoute() {
   useEffect(() => {
     window.__results = { setPrice: setPriceOverride, editCount: () => editPresses };
   }, []);
-
-  const phone = typeof window !== 'undefined' && window.innerWidth < PHONE_MAX_W_PX;
 
   if (!mine || !picked || !picked.input || !result) {
     return (
@@ -97,24 +93,6 @@ export function ResultsTestRoute() {
           editPresses += 1;
         }}
       />
-      {query.showMini ? (
-        <div
-          aria-hidden="true"
-          data-testid="mini-standin"
-          style={{
-            position: 'fixed',
-            top: phone ? DOCK_PHONE_MARGIN_PX : DOCK_MARGIN_TOP_PX,
-            right: phone ? DOCK_PHONE_MARGIN_PX : DOCK_MARGIN_RIGHT_PX,
-            width: phone ? MINI_W_PHONE_PX : MINI_W_PX,
-            aspectRatio: '906 / 1016',
-            boxSizing: 'border-box',
-            border: '1px dashed var(--line-strong)',
-            borderRadius: 16,
-            background: 'var(--card)',
-            zIndex: 'var(--z-mini)',
-          }}
-        />
-      ) : null}
     </>
   );
 }

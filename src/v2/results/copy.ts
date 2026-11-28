@@ -89,11 +89,9 @@ export function mineOnCurveLabel(mineName: string, closureYear: number, lastYear
   return `${mineName}, ${when}: ${be === null ? DASH : usdPerT(be)}`;
 }
 
-/** "Off the scale: $43.31 in 2027." for the points above the chart's cap, or null. */
-export function offScaleText(points: { series: string; year: number; usdPerT: number }[], bothSeries: boolean): string | null {
-  if (points.length === 0) return null;
-  const items = points.map((p) => `${bothSeries ? `${p.series.toLowerCase()} ` : ''}${usdPerT(p.usdPerT)} in ${p.year}`);
-  return `Off the scale: ${items.join(', ')}.`;
+/** PLAN_V2_1 B7: one line when any value is above the chart's top; the numbers stay in the table. */
+export function clippedText(topUsdPerT: number): string {
+  return `Values above ${usdPrice(topUsdPerT)} are clipped; see the table.`;
 }
 
 export const SERIES = { power: 'Gas engines', flare: 'Flare' } as const;
@@ -153,3 +151,18 @@ export const TORNADO_LABELS: Record<TornadoKey, string> = {
   vam_conc: 'Ventilation methane',
   contingency: 'Contingency',
 };
+
+/* ---------- project economics (PLAN_V2_1 B5) ---------- */
+
+/** "28 (100-year, AR5)": which assessment a global warming potential comes from. */
+export function gwpLabel(gwp: number): string {
+  const source = gwp === 21 ? 'legacy CDM' : gwp === 28 ? 'AR5' : gwp === 29.8 ? 'AR6' : null;
+  return source === null ? `${gwp} (100-year)` : `${gwp} (100-year, ${source})`;
+}
+
+export const GWP_TIP =
+  'How many tonnes of CO2 one tonne of methane counts as over 100 years. The model uses 28, from the IPCC fifth assessment (AR5). The assumptions sheet offers the older 21 and the newer 29.8.';
+
+export const ECONOMICS_TITLE = 'Project economics';
+export const NPV_TITLE = 'What each credit price is worth over the project life';
+export const NPV_UNIT = 'net present value by credit price';

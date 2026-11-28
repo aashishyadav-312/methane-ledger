@@ -43,8 +43,12 @@ export function dataTag(source: 'record' | 'estimate'): string {
 }
 
 /** The one input that would let the model run, for a mine it cannot model. */
-export function fixHint(status: 'not_abatable' | 'no_output'): string {
-  return status === 'no_output'
-    ? 'Enter the coal output to model this mine.'
+export function fixHint(status: 'not_abatable' | 'no_output', type: MineV2['type'] = 'UG'): string {
+  if (status === 'no_output') return 'Enter the coal output to model this mine.';
+  return type === 'OC'
+    ? 'If the mine has a measured methane figure, enter it to model that gas.'
     : 'Set the gassiness grade to II or III if the mine has gassy underground workings.';
 }
+
+/** PLAN_V2_1 B2. */
+export const OPENCAST_NOTICE = 'Opencast mines have no drained gas or ventilation air to capture.';
