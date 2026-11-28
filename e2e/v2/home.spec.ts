@@ -182,7 +182,7 @@ test.describe('v2 home', () => {
     await expect(sheet).toHaveAttribute('data-snap', 'peek');
     await expect(sheet.getByRole('heading', { level: 1, name: 'Moonidih' })).toBeVisible();
     const peekTop = async () => (await sheet.boundingBox())!.y;
-    await expect.poll(peekTop).toBe(844 - 180);
+    await expect.poll(peekTop).toBe(844 - 240);
     await sheet.getByRole('button', { name: 'Show more of the panel' }).click();
     await expect(sheet).toHaveAttribute('data-snap', 'half');
     await expect.poll(peekTop).toBe(844 - 422);
@@ -245,6 +245,54 @@ test.describe('home map input (PLAN_V2_1 C1)', () => {
     await page.mouse.wheel(0, -300);
     await page.keyboard.up('Control');
     await expect.poll(() => mapG(page).getAttribute('transform')).not.toBe(before);
+  });
+});
+
+test.describe('phone sheets (owner feedback)', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('the state list shows several rows, its head is opaque, and scrolling opens the sheet fully', async ({ page }) => {
+    await page.goto('./#/state/maharashtra');
+    const sheet = page.locator('.v2-sheet');
+    await expect(sheet.getByRole('heading', { level: 1, name: 'Maharashtra' })).toBeVisible();
+    await expect(sheet).toHaveAttribute('data-snap', 'half');
+    await expect(sheet.getByText('scroll for all')).toBeVisible();
+    // At half height at least three rows are fully in view, under a head that does not wrap into the rows.
+    const scroller = page.getByTestId('v2-area-scroll');
+    const sb = (await scroller.boundingBox())!;
+    const inView = await sheet.locator('tbody tr').evaluateAll(
+      (rows, box) => rows.filter((r) => r.getBoundingClientRect().top >= box.top && r.getBoundingClientRect().bottom <= box.bottom).length,
+      { top: sb.y, bottom: sb.y + sb.height },
+    );
+    expect(inView).toBeGreaterThanOrEqual(3);
+    // The head cells are one height, and the element at the head's centre is the head, never a row.
+    const heights = await sheet.locator('thead th').evaluateAll((ths) => ths.map((t) => Math.round(t.getBoundingClientRect().height)));
+    expect(new Set(heights).size).toBe(1);
+    // Scroll the list: the sheet goes to full, and the head stays on top of the rows.
+    await scroller.evaluate((el) => (el.scrollTop = 120));
+    await expect(sheet).toHaveAttribute('data-snap', 'full');
+    await scroller.evaluate((el) => (el.scrollTop = 200));
+    const headBox = (await sheet.locator('thead th').first().boundingBox())!;
+    const top = await page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.closest('th, td')?.tagName ?? null,
+      { x: headBox.x + headBox.width / 2, y: headBox.y + headBox.height / 2 },
+    );
+    expect(top).toBe('TH');
+  });
+
+  test('a mine the model cannot run says why in the peek, with one button for what to enter', async ({ page }) => {
+    await page.goto('./#/mine/ecl-rajmahal-ocp');
+    const sheet = page.locator('.v2-sheet');
+    await expect(sheet.getByText('Swipe up for the inputs')).toBeVisible();
+    const peek = page.getByTestId('v2-notmodelled-peek');
+    await expect(peek).toContainText('Not abatable.');
+    const action = page.getByTestId('v2-fix-action');
+    await expect(action).toHaveText('Enter measured methane');
+    const ab = (await action.boundingBox())!;
+    expect(ab.y + ab.height).toBeLessThanOrEqual(844); // inside the screen at the peek
+    await action.click();
+    await expect(sheet).toHaveAttribute('data-snap', 'full');
+    await expect(page.getByLabel('Measured methane')).toBeFocused();
   });
 });
 

@@ -85,13 +85,18 @@
 .v2-area-table thead th {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
+  /* Every head cell is the same height and fully opaque, so no row ever shows through between them. */
+  height: 44px;
+  box-sizing: border-box;
+  padding-top: 4px;
+  padding-bottom: 4px;
   background: var(--card);
-  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 -1px 0 var(--line);
   font-size: 12px;
   font-weight: 600;
   color: var(--ink-2);
-  vertical-align: bottom;
+  vertical-align: middle;
 }
 
 .v2-area-table th:nth-child(1) {
@@ -211,4 +216,59 @@
   .v2-area-aside {
     transition: none;
   }
+}
+
+.v2-area-scrollhint {
+  display: none;
+}
+
+/* ---------- phone: a compact head and a list that is plainly scrollable ---------- */
+
+.v2-panel--sheet.v2-area .v2-area-head {
+  padding: 2px 20px 4px;
+}
+
+.v2-panel--sheet.v2-area .v2-area-title {
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.v2-panel--sheet.v2-area .v2-panel-facts {
+  font-size: 13px;
+}
+
+.v2-panel--sheet.v2-area .v2-area-scrollhint {
+  display: inline;
+}
+
+.v2-panel--sheet.v2-area .v2-panel-close {
+  width: 34px;
+  height: 34px;
+}
+
+/* The band counts are one row that scrolls sideways, not three rows of chips. */
+.v2-panel--sheet.v2-area .v2-area-bands {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 20px 8px;
+  font-size: 12px;
+}
+
+.v2-panel--sheet.v2-area .v2-area-bands::-webkit-scrollbar {
+  display: none;
+}
+
+.v2-panel--sheet.v2-area .v2-area-bands > li {
+  flex: none;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+/* The head is fixed above the list; the list's own padding must not push its sticky head down. */
+.v2-panel--sheet.v2-area .v2-panel-body.v2-area-body {
+  padding: 0 0 24px;
+  /* The last visible row fades out, which says the list goes on. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
 }
