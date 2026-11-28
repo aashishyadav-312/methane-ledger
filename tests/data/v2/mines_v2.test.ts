@@ -6,7 +6,7 @@ import minesV2 from '../../../src/generated/v2/mines_v2.json';
 
 const jsonPath = fileURLToPath(new URL('../../../src/generated/v2/mines_v2.json', import.meta.url));
 const mines = minesV2.mines;
-const MAX_JSON_BYTES = 220_000;
+const MAX_JSON_BYTES = 235_000;
 const COS_LAT0 = Math.cos((22 * Math.PI) / 180);
 
 describe('src/generated/v2/mines_v2.json', () => {

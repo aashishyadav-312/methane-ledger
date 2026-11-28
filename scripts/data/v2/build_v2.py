@@ -146,7 +146,7 @@ def read_gem(path=GEM_XLSX):
     c = dict(
         id=col("GEM Mine ID"), country=col("Country / Area"), name=col("Mine Name"), akas=col("Mine Name AKAs"),
         status=col("Status"), owners=col("Owners"), parent=col("Parent Company"), state=col("State, Province"),
-        lat=col("Latitude"), lon=col("Longitude"), accuracy=col("Location Accuracy"),
+        lat=col("Latitude"), lon=col("Longitude"), accuracy=col("Location Accuracy"), district=col("Prefecture, District"),
         methane=col("GEM Coal Mine Methane Emissions Estimate (MCM/yr)"),
     )
     best = {}
@@ -166,7 +166,7 @@ def read_gem(path=GEM_XLSX):
         akas = [a.strip() for a in re.split(r"[;,\n]", r[c["akas"]] or "") if a.strip()]
         best[gid] = dict(
             id=gid, name=str(r[c["name"]]).strip(), akas=akas, status=r[c["status"]], rank=rank,
-            state=(r[c["state"]] or "").strip(), lat=lat, lon=lon, accuracy=r[c["accuracy"]],
+            state=(r[c["state"]] or "").strip(), district=(str(r[c["district"]]).strip() if r[c["district"]] else "") or None, lat=lat, lon=lon, accuracy=r[c["accuracy"]],
             methane_mm3=to_float(r[c["methane"]]),
         )
     for g in best.values():
@@ -262,6 +262,7 @@ def build(gem_path=GEM_XLSX, overrides_path=OVERRIDES_CSV):
     for m in v1_map["mines"]:
         out = {k: v for k, v in m.items() if k not in DROPPED_V1_FIELDS}
         rate = (timeline.get(m["id"]) or {}).get("rateUsedMtPerYr")
+        target_year = (timeline.get(m["id"]) or {}).get("yearAtTarget")
         g, info = (None, dict(rule="no_gem_file", score="", km="", state_check="", note="")) if gem is None \
             else match_mine(m, gem, overrides)
         if g is not None:
@@ -271,6 +272,9 @@ def build(gem_path=GEM_XLSX, overrides_path=OVERRIDES_CSV):
                        gemMethaneMm3=None if g["methane_mm3"] is None else round(g["methane_mm3"], 3))
         else:
             out.update(lat=None, lon=None, positionQuality="coalfield", gemId=None, gemMethaneMm3=None)
+        out["district"] = g["district"] if g is not None else None
+        # Reserve run-out at Coal India's FY2026-27 target output (closure_timeline.json `yearAtTarget`).
+        out["expectedClosureYear"] = target_year if isinstance(target_year, int) else None
         out["degreeEstimate"] = degree_for(m)
         out["searchKey"] = search_key(m["name"])
         mines.append(out)
@@ -294,7 +298,8 @@ def build(gem_path=GEM_XLSX, overrides_path=OVERRIDES_CSV):
         note=("Positions are GEM coordinates where positionQuality is 'gem', else approximate and placed by coalfield. "
               "Closure year = reserve run-out at FY2025-26 output. gemMethaneMm3 is GEM's estimate in "
               "million m3 of CH4 a year, shown as a comparison and never as a model input. degreeEstimate is "
-              "an estimated gassiness grade by coalfield."),
+              "an estimated gassiness grade by coalfield. district is GEM's 'Prefecture, District' for matched mines. "
+              "expectedClosureYear is the year the reserve runs out at the FY2026-27 target output."),
         gemMethaneUnit=GEM_METHANE_UNIT,
         viewBox=v1_map["viewBox"], projection=v1_map["projection"], bands=v1_map["bands"], lens=v1_map["lens"],
         cities=v1_map["cities"],

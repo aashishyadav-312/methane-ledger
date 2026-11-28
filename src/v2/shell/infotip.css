@@ -1,0 +1,63 @@
+/* The "i" button and its popover (PLAN_V2_1 A4). */
+
+.v2-infotip {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.v2-infotip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1.5px solid var(--ink-2);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.v2-infotip-btn:hover,
+.v2-infotip-btn[aria-expanded='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.v2-infotip-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.v2-infotip-pop {
+  position: fixed;
+  z-index: var(--z-menu);
+  box-sizing: border-box;
+  width: 260px;
+  max-width: calc(100vw - 16px);
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pin);
+  color: var(--ink);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: normal;
+}
+
+.v2-infotip-pop[hidden] {
+  display: none;
+}

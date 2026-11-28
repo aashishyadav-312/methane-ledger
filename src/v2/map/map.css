@@ -189,6 +189,11 @@
   transition: opacity var(--mmv2-dim-ms) var(--mmv2-ease-out);
 }
 
+.mmv2-dot.is-out,
+.mmv2-closed.is-out {
+  opacity: var(--mmv2-area-dim, 0.3);
+}
+
 .has-sel .mmv2-dimmable {
   opacity: var(--mmv2-dim);
 }

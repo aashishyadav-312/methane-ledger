@@ -1,0 +1,174 @@
+/* The state and company view (PLAN_V2_1 A3). */
+
+.v2-area-aside {
+  position: absolute;
+  z-index: var(--z-panel);
+  top: 88px;
+  left: 16px;
+  bottom: 16px;
+  width: var(--v2-area-w);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: 0 18px 40px rgba(26, 25, 22, 0.14);
+}
+
+@starting-style {
+  .v2-area-aside {
+    opacity: 0;
+  }
+}
+
+.v2-area-aside {
+  transition: opacity var(--v2h-fade-ms, 150ms) linear;
+}
+
+.v2-area-head {
+  padding: 20px 20px 8px;
+}
+
+.v2-area-title {
+  font-size: 30px;
+}
+
+.v2-area-bands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0 20px 12px;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.v2-area-sort {
+  padding: 0 20px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.v2-area-sort .segmented {
+  width: 100%;
+}
+
+.v2-area-body {
+  padding: 0 0 12px;
+  gap: 0;
+}
+
+.v2-area-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.v2-area-table th,
+.v2-area-table td {
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+  font-weight: 400;
+}
+
+.v2-area-table td.num {
+  white-space: nowrap;
+}
+
+.v2-area-table th:first-child,
+.v2-area-table td:first-child {
+  padding-left: 20px;
+}
+
+.v2-area-table th:last-child,
+.v2-area-table td:last-child {
+  padding-right: 20px;
+}
+
+.v2-area-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  vertical-align: bottom;
+}
+
+.v2-area-table th:nth-child(1) {
+  width: 30%;
+}
+
+.v2-area-table th:nth-child(2) {
+  width: 18%;
+}
+
+.v2-area-table th:nth-child(3) {
+  width: 10%;
+}
+
+.v2-area-table th:nth-child(4) {
+  width: 19%;
+}
+
+.v2-area-year {
+  line-height: 1.25;
+}
+
+.v2-area-year > span {
+  margin-right: 4px;
+}
+
+.v2-area-table tbody tr {
+  cursor: pointer;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.v2-area-table tbody tr:hover {
+  background: var(--track);
+}
+
+.v2-area-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.v2-area-name a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.v2-area-name a:hover {
+  text-decoration: underline;
+}
+
+.v2-area-name a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.v2-area-table abbr {
+  text-decoration: none;
+}
+
+.v2-area .v2-panel-body {
+  overscroll-behavior: contain;
+}
+
+/* The search sits to the right of the panel while an area is open. */
+.v2-home[data-area='true']:not([data-phone='true']) .v2-home-lead[data-compact='true'] {
+  left: calc(var(--v2-area-w) + 32px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-area-aside {
+    transition: none;
+  }
+}

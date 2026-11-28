@@ -4,7 +4,7 @@
  */
 import { select, type Selection } from 'd3-selection';
 import { zoom as d3zoom, zoomIdentity, zoomTransform, type D3ZoomEvent, type ZoomBehavior } from 'd3-zoom';
-import type { MapTransform } from '../contracts';
+import type { MapBounds, MapTransform } from '../contracts';
 import {
   centredAt,
   constrainTransform,
@@ -19,7 +19,16 @@ import {
   type Size,
   type ViewBox,
 } from './geometry';
-import { DBLCLICK_ZOOM_MS, DOCK, DOT_SIZES, FLY, HOLLOW_MIN_ZOOM, REDUCED_CROSSFADE_MS, ZOOM_EXTENT } from './motion';
+import {
+  DBLCLICK_ZOOM_MS,
+  DOCK,
+  DOT_SIZES,
+  FIT_BOUNDS_MARGIN,
+  FLY,
+  HOLLOW_MIN_ZOOM,
+  REDUCED_CROSSFADE_MS,
+  ZOOM_EXTENT,
+} from './motion';
 
 export type WheelMode = 'zoom' | 'modifier';
 
@@ -234,6 +243,26 @@ export class MapController {
     this.saved ??= this.get();
     const anchor = flyAnchor(this.size, this.insets.top, offsetRight, offsetBottom);
     const target = this.constrained(centredAt(x, y, this.fit.k * FLY.zoom, anchor));
+    return this.animateTo(target, anchor);
+  }
+
+  /**
+   * PLAN_V2_1 A3: fit a box of map units inside the map area, less `insetLeft` (a left panel) and `insetBottom`
+   * (a phone sheet), with a margin. Never zooms in past the fly-to zoom, and never out past the fitted India view.
+   */
+  fitBoundsTo(bounds: MapBounds, insetLeft = 0, insetBottom = 0): Promise<void> {
+    // Mid-way through a reset to India (a mine closing as an area opens): go back to the fitted view, not to this frame.
+    this.saved ??= this.fly ? this.fit : this.get();
+    const availW = Math.max(1, this.size.width - Math.max(insetLeft, 0) - this.insets.right);
+    const top = this.insets.top;
+    const availH = Math.max(1, this.size.height - top - insetBottom - this.insets.bottom);
+    const bw = Math.max(1, bounds.x1 - bounds.x0);
+    const bh = Math.max(1, bounds.y1 - bounds.y0);
+    const pad = 1 - 2 * FIT_BOUNDS_MARGIN;
+    const raw = Math.min((availW * pad) / bw, (availH * pad) / bh);
+    const k = Math.min(Math.max(raw, this.fit.k), this.fit.k * FLY.zoom);
+    const anchor: [number, number] = [Math.max(insetLeft, 0) + availW / 2, top + availH / 2];
+    const target = this.constrained(centredAt((bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2, k, anchor));
     return this.animateTo(target, anchor);
   }
 

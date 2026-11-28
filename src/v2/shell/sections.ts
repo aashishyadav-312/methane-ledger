@@ -34,6 +34,8 @@ export const INSTITUTE_LINE = 'Nicholas Institute, Duke University';
 const SECTION_FOR_ROUTE: Partial<Record<Route['name'], NavSection>> = {
   map: 'map',
   mine: 'map',
+  state: 'map',
+  company: 'map',
   data: 'data',
   compare: 'compare',
   method: 'method',

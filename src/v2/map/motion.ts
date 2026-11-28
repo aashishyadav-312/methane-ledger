@@ -22,7 +22,9 @@ import {
   FLY_MIN_MS,
   FLY_RHO,
   FLY_TARGET_K,
+  MAP_AREA_DIM_OPACITY,
   MAP_DIM_OPACITY,
+  MAP_FIT_BOUNDS_MARGIN_SHARE,
   MAP_HOLLOW_MIN_K,
   MAP_LABEL_COUNT,
   MAP_LABEL_MIN_K,
@@ -69,6 +71,10 @@ export const REDUCED_CROSSFADE_MS = TOKEN_REDUCED_CROSSFADE_MS;
 export const HOVER = { scale: DOT_HOVER_SCALE, ms: DOT_HOVER_MS, tooltipFadeMs: TOOLTIP_FADE_MS } as const;
 
 /** DESIGN_V2 "Motion", select: other dots fade to 45%, over the 320 ms of the panel slide they go with. */
+/** PLAN_V2_1 A3: dots outside the area on show, and the margin around a fitted area. */
+export const AREA_DIM_OPACITY = MAP_AREA_DIM_OPACITY;
+export const FIT_BOUNDS_MARGIN = MAP_FIT_BOUNDS_MARGIN_SHARE;
+
 export const SELECT = { dimOpacity: MAP_DIM_OPACITY, fadeMs: PANEL_SLIDE_MS } as const;
 
 /** DESIGN_V2 tokens `--ease-out` and `--ease-drawer`, as control points. */
