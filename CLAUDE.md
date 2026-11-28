@@ -19,6 +19,7 @@ Moonidih (BCCL).
 ## v2 (map-first app)
 
 - The plan is `docs/PLAN_V2.md`, on the long-lived branch `v2`. PRs go into `v2`, never `main`.
+- Follow-up fixes after the v2 launch: `docs/PLAN_V2_1.md`.
 - The design is `docs/DESIGN_V2.md` plus the mockups in `design/v2/*.dc.html` (reference only).
 - All v2 UI code lives in `src/v2/**`. The cross-step contract is `src/v2/contracts.ts`: add to it, never change signatures.
 - v1 code under `src/pages/**` stays working. v1 is served at the site root, v2 at `/methane-ledger/v2/`.
