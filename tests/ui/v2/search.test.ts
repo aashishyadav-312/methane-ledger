@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import minesV2 from '../../../src/generated/v2/mines_v2.json';
 import minesMap from '../../../src/generated/mines_map.json';
-import { detailText, runoutText } from '../../../src/v2/search';
+import { detailText, groupLabel, runoutText } from '../../../src/v2/search';
 import {
   coalfieldName,
   damerauLevenshtein,
@@ -77,7 +78,13 @@ describe('rank', () => {
     const { results, total } = rank('mo', mines);
     expect(results[0].mine.id).toBe('bccl-moonidih');
     expect(total).toBeGreaterThanOrEqual(4);
-    expect(results.length).toBeLessThanOrEqual(8);
+    expect(results.length).toBe(total); // no cap
+  });
+
+  it('lists every match, with no cap', () => {
+    const { results, total } = rank('a', mines);
+    expect(total).toBeGreaterThan(100);
+    expect(results).toHaveLength(total);
   });
 
   it('ties go to the closing-soonest band, then the shorter name, then alphabetical', () => {
@@ -142,9 +149,9 @@ describe('rank', () => {
   });
 
   it('returns nothing for an empty or punctuation-only query, and counts every match in total', () => {
-    expect(rank('', mines)).toEqual({ results: [], total: 0 });
-    expect(rank(' -- ', mines)).toEqual({ results: [], total: 0 });
-    expect(rank('xyzzy', mines)).toEqual({ results: [], total: 0 });
+    expect(rank('', mines)).toEqual({ results: [], total: 0, groups: [] });
+    expect(rank(' -- ', mines)).toEqual({ results: [], total: 0, groups: [] });
+    expect(rank('xyzzy', mines)).toEqual({ results: [], total: 0, groups: [] });
     const all = rank('a', mines, 3);
     expect(all.results).toHaveLength(3);
     expect(all.total).toBeGreaterThan(3);
@@ -184,5 +191,55 @@ describe('result row text', () => {
     expect(detailText({ ...base, type: 'UG' })).toBe('BCCL, Jharkhand, underground');
     expect(detailText({ ...base, type: 'OC' })).toBe('BCCL, Jharkhand, opencast');
     expect(detailText({ ...base, type: 'Mixed' })).toBe('BCCL, Jharkhand, mixed');
+  });
+});
+
+describe('state and company groups (PLAN_V2_1 A2)', () => {
+  const v2mines = minesV2.mines as unknown as SearchableMine[];
+
+  it('"maharashtra" gives a state group row first, then all 44 mines in run-out order', () => {
+    const { groups, results, total } = rank('maharashtra', v2mines);
+    expect(groups[0]).toMatchObject({ name: 'Maharashtra', kind: 'state', count: 44, area: { kind: 'state', key: 'maharashtra' } });
+    expect(groupLabel(groups[0])).toBe('Maharashtra, state, 44 mines');
+    expect(total).toBe(44);
+    expect(results.every((r) => r.mine.state === 'Maharashtra' && r.matchedField === 'state')).toBe(true);
+    const years = results.map((r) => r.mine.runoutYear ?? Number.POSITIVE_INFINITY);
+    expect(years).toEqual([...years].sort((a, b) => a - b));
+  });
+
+  it('"bccl" gives a company group row and the 31 BCCL mines, soonest first', () => {
+    const { groups, results } = rank('bccl', v2mines);
+    expect(groups[0]).toMatchObject({ name: 'BCCL', kind: 'Bharat Coking Coal', count: 31, area: { kind: 'company', key: 'BCCL' } });
+    expect(groupLabel(groups[0])).toBe('BCCL, Bharat Coking Coal, 31 mines');
+    expect(results).toHaveLength(31);
+    expect(results[0].mine.runoutYear).toBe(Math.min(...results.map((r) => r.mine.runoutYear ?? Infinity)));
+  });
+
+  it('finds a company by its full name, and a state by a word of its name', () => {
+    expect(rank('bharat coking', v2mines).groups[0].area).toEqual({ kind: 'company', key: 'BCCL' });
+    expect(rank('madhya', v2mines).groups[0].area).toEqual({ kind: 'state', key: 'madhya-pradesh' });
+  });
+
+  it('"mo" still puts Moonidih first and has no group row', () => {
+    const { groups, results } = rank('mo', v2mines);
+    expect(groups).toEqual([]);
+    expect(results[0].mine.id).toBe('bccl-moonidih');
+  });
+
+  it('puts mines matched by name ahead of mines matched by state or company', () => {
+    const rows = [
+      mine({ id: 'late', name: 'Zeta', state: 'Alpha Pradesh', runoutYear: 2030 }),
+      mine({ id: 'name', name: 'Alpha Colliery', state: 'Odisha', runoutYear: 2090 }),
+    ];
+    expect(rank('alpha', rows).results.map((r) => r.mine.id)).toEqual(['name', 'late']);
+  });
+
+  it('puts mines with no run-out year last, then sorts by name', () => {
+    const rows = [
+      mine({ id: 'c', name: 'C', state: 'Alpha', runoutYear: null }),
+      mine({ id: 'b', name: 'B', state: 'Alpha', runoutYear: 2040 }),
+      mine({ id: 'a', name: 'A', state: 'Alpha', runoutYear: 2040 }),
+    ];
+    expect(rank('alpha', rows).results.map((r) => r.mine.id)).toEqual(['a', 'b', 'c']);
   });
 });

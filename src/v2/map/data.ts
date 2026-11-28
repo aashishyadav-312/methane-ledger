@@ -65,6 +65,8 @@ const MineSchema = z.object({
   positionQuality: z.enum(['gem', 'coalfield']).optional(),
   gemMethaneMm3: z.number().nullable().optional(),
   searchKey: z.string().optional(),
+  district: z.string().nullable().optional(),
+  expectedClosureYear: z.number().nullable().optional(),
 });
 
 const ClosedSchema = z.object({

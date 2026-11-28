@@ -11,3 +11,13 @@ export {
   type RankedMine,
   type SearchableMine,
 } from './rank';
+export {
+  COMPANY_NAMES,
+  areaPath,
+  groupLabel,
+  stateSlug,
+  statesOf,
+  type AreaGroup,
+  type AreaRef,
+} from './areas';
+export { matchAreas } from './rank';

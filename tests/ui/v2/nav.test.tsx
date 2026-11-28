@@ -275,7 +275,7 @@ describe('MineSearch', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
     await user.type(box(), 'mo');
     const options = screen.getAllByRole('option');
-    expect(options.length).toBeLessThanOrEqual(8);
+    expect(options.length).toBeGreaterThanOrEqual(4);
     expect(options[0].textContent).toContain('Moonidih');
     expect(options[0].textContent).toContain('BCCL, Jharkhand, underground');
     expect(options[0].textContent).toContain('runs out 2034');

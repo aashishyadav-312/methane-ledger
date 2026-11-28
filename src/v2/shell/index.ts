@@ -10,3 +10,4 @@ export {
   type NavSection,
 } from './sections';
 export { PHONE_QUERY, useMediaQuery } from './useMediaQuery';
+export { InfoTip, type InfoTipProps } from './InfoTip';

@@ -112,6 +112,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  /* PLAN_V2_1 A2: every match is listed, so the list scrolls. */
+  max-height: 60vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .v2-search-list[hidden] {
@@ -131,6 +135,19 @@
 
 .v2-search-row[aria-selected='true'] {
   background: var(--track);
+}
+
+.v2-search-group {
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 10px 10px 0 0;
+}
+
+.v2-search-groupmark {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
 }
 
 .v2-search-text {

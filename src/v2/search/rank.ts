@@ -1,4 +1,5 @@
 import type { MineId, MineV2 } from '../contracts';
+import { COMPANY_NAMES, stateSlug, type AreaGroup } from './areas';
 
 /*
  * Mine search ranking (PLAN_V2 Appendix G). Pure: no React, no browser. The scoring numbers below are the
@@ -30,10 +31,12 @@ export interface RankedMine<M extends SearchableMine = SearchableMine> {
 }
 
 export interface RankResult<M extends SearchableMine = SearchableMine> {
-  /** The top matches, best first, at most `limit`. */
+  /** Every match (PLAN_V2_1 A2: no cap), or the first `limit` when one is given. */
   results: RankedMine<M>[];
   /** How many mines match in all (the "N" in "N of 311"). */
   total: number;
+  /** The states and subsidiaries the query names, to show as group rows above the mines. */
+  groups: AreaGroup[];
 }
 
 /** Appendix G "Fields": the weight of each searched field. */
@@ -45,8 +48,8 @@ export const MATCH_SCORE = { exact: 100, prefix: 80, wordPrefix: 60, substring: 
 /** A one-letter typo only counts for queries of at least this many characters. */
 export const TYPO_MIN_QUERY_CHARS = 5;
 
-/** Appendix G "Show": the number of rows in the results list. */
-export const RESULT_LIMIT = 8;
+/** PLAN_V2_1 A2: the list shows every match, so there is no row cap unless a caller passes one. */
+export const RESULT_LIMIT = Number.POSITIVE_INFINITY;
 
 /** Appendix G "Normalise": words dropped from mine names unless the query itself contains them. */
 const DROPPED_WORDS: ReadonlySet<string> = new Set([
@@ -209,9 +212,53 @@ function compareRanked(a: RankedMine, b: RankedMine): number {
   );
 }
 
+/** Soonest run-out first, mines with no year last, then by name. */
+function compareRunout(a: RankedMine, b: RankedMine): number {
+  const ay = a.mine.runoutYear ?? Number.POSITIVE_INFINITY;
+  const by = b.mine.runoutYear ?? Number.POSITIVE_INFINITY;
+  if (ay !== by) return ay < by ? -1 : 1;
+  return a.mine.name.localeCompare(b.mine.name) || a.mine.id.localeCompare(b.mine.id);
+}
+
+/** A group row needs a prefix, exact or (for a state, one more word) word-prefix match, or a one-letter typo. */
+const GROUP_MIN_SCORE = MATCH_SCORE.prefix;
+
+function groupScore(query: string, name: string, wordPrefix: boolean): number {
+  const score = scoreField(query, fold(name));
+  if (score === MATCH_SCORE.typo) return score;
+  return score >= (wordPrefix ? MATCH_SCORE.wordPrefix : GROUP_MIN_SCORE) ? score : 0;
+}
+
 /**
- * Rank `mines` for a typed query. An empty query matches nothing. Ties go to the closing-soonest band, then the
- * shorter name, then alphabetical.
+ * The state and subsidiary group rows for a folded query: a state by name, a subsidiary by short code or full name.
+ * Each carries the number of mines in `mines` that belong to it.
+ */
+export function matchAreas(foldedQuery: string, mines: readonly Pick<SearchableMine, 'company' | 'state'>[]): AreaGroup[] {
+  if (foldedQuery.length < 2) return [];
+  const scored: { group: AreaGroup; score: number }[] = [];
+  const states = new Map<string, { name: string; count: number }>();
+  const companies = new Map<string, number>();
+  for (const m of mines) {
+    const slug = stateSlug(m.state);
+    states.set(slug, { name: m.state, count: (states.get(slug)?.count ?? 0) + 1 });
+    companies.set(m.company, (companies.get(m.company) ?? 0) + 1);
+  }
+  for (const [slug, { name, count }] of states) {
+    const score = groupScore(foldedQuery, name, true);
+    if (score > 0) scored.push({ score, group: { area: { kind: 'state', key: slug }, name, kind: 'state', count } });
+  }
+  for (const [code, count] of companies) {
+    const full = COMPANY_NAMES[code] ?? code;
+    const score = Math.max(groupScore(foldedQuery, code, false), groupScore(foldedQuery, full, false));
+    if (score > 0) scored.push({ score, group: { area: { kind: 'company', key: code }, name: code, kind: full, count } });
+  }
+  return scored.sort((a, b) => b.score - a.score || a.group.name.localeCompare(b.group.name)).map((s) => s.group);
+}
+
+/**
+ * Rank `mines` for a typed query. An empty query matches nothing. Mines matched by name come first, best score
+ * first; ties go to the closing-soonest band, then the shorter name, then alphabetical. Mines matched only by
+ * company, state or coalfield follow, soonest run-out first (PLAN_V2_1 A2).
  */
 export function rank<M extends SearchableMine>(
   rawQuery: string,
@@ -219,15 +266,18 @@ export function rank<M extends SearchableMine>(
   limit: number = RESULT_LIMIT,
 ): RankResult<M> {
   const foldedQuery = fold(rawQuery);
-  if (foldedQuery === '') return { results: [], total: 0 };
+  if (foldedQuery === '') return { results: [], total: 0, groups: [] };
   const keep = keptWords(foldedQuery);
-  const matched: RankedMine<M>[] = [];
+  const named: RankedMine<M>[] = [];
+  const grouped: RankedMine<M>[] = [];
   for (const mine of mines) {
     const { score, field } = bestField(mine, foldedQuery, keep);
-    if (score > 0) matched.push({ mine, score, matchedField: field });
+    if (score > 0) (field === 'name' ? named : grouped).push({ mine, score, matchedField: field });
   }
-  matched.sort(compareRanked);
-  return { results: matched.slice(0, limit), total: matched.length };
+  named.sort(compareRanked);
+  grouped.sort(compareRunout);
+  const matched = [...named, ...grouped];
+  return { results: matched.slice(0, limit), total: matched.length, groups: matchAreas(foldedQuery, mines) };
 }
 
 /**

@@ -37,6 +37,7 @@ import {
   EASE_OUT,
   HIT_PX,
   HOVER,
+  AREA_DIM_OPACITY,
   KEY_PAN_FRACTION,
   LABELS,
   PRESS,
@@ -73,6 +74,8 @@ export interface MineMapV2Props {
   onSelect?: (id: MineId) => void;
   /** Room the fitted India view leaves for the header and floating UI, in px. `top` is also the header height. */
   insets?: Partial<Insets>;
+  /** PLAN_V2_1 A3: when set, the dots of mines outside this set drop to 30% (a state or company view). */
+  focusIds?: ReadonlySet<MineId> | null;
   /** "modifier": the wheel scrolls the page unless Ctrl or ⌘ is held (pinch still zooms). */
   wheel?: WheelMode;
   /** Appendix E docking progress, 0 to 1. A motion value is applied without re-rendering. */
@@ -135,6 +138,7 @@ const CSS_VARS: Record<string, string> = {
   '--mmv2-hover-scale': String(HOVER.scale),
   '--mmv2-tip-ms': `${HOVER.tooltipFadeMs}ms`,
   '--mmv2-dim': String(SELECT.dimOpacity),
+  '--mmv2-area-dim': String(AREA_DIM_OPACITY),
   '--mmv2-dim-ms': `${SELECT.fadeMs}ms`,
   '--mmv2-ease-out': `cubic-bezier(${EASE_OUT.join(', ')})`,
   '--mmv2-press-ms': `${PRESS.ms}ms`,
@@ -156,6 +160,7 @@ export function MineMapV2({
   selectedId = null,
   onSelect,
   insets: insetsProp,
+  focusIds = null,
   wheel = 'zoom',
   dockProgress = 0,
   onDockClick,
@@ -297,6 +302,16 @@ export function MineMapV2({
     return () => ro.disconnect();
   }, [insetsKey, data]);
 
+  // A state or company view: the mines outside it go to 30%. Classes are set on the circles, which React renders once.
+  useLayoutEffect(() => {
+    const root = dotsGRef.current;
+    if (!root) return;
+    for (const el of root.querySelectorAll<SVGElement>('.mmv2-dot[data-id]')) {
+      el.classList.toggle('is-out', focusIds !== null && !focusIds.has(el.dataset.id ?? ''));
+    }
+    for (const el of root.querySelectorAll<SVGElement>('.mmv2-closed')) el.classList.toggle('is-out', focusIds !== null);
+  }, [focusIds, data, selectedId]);
+
   // A new selection re-labels at once.
   useEffect(() => {
     relabel();
@@ -348,6 +363,8 @@ export function MineMapV2({
         return ctl.flyToPoint(m.x, m.y, opts?.offsetRight ?? 0, opts?.offsetBottom ?? 0);
       },
       reset: () => ctrlRef.current?.reset() ?? Promise.resolve(),
+      fitBounds: (bounds, opts) =>
+        ctrlRef.current?.fitBoundsTo(bounds, opts?.insetLeft ?? 0, opts?.insetBottom ?? 0) ?? Promise.resolve(),
       showAll: () => ctrlRef.current?.showAll() ?? Promise.resolve(),
       zoomBy(factor) {
         ctrlRef.current?.zoomBy(factor);

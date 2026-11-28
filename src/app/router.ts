@@ -6,6 +6,8 @@ import { useMemo, useSyncExternalStore } from 'react';
 export type Route =
   | { name: 'map' }
   | { name: 'mine'; id: string }
+  | { name: 'state'; slug: string }
+  | { name: 'company'; code: string }
   | { name: 'compare' }
   | { name: 'method' }
   | { name: 'assumptions' }
@@ -44,6 +46,19 @@ export function parseHash(hash: string): RouteLocation {
   if (fixed) return { route: fixed, path, query };
 
   const parts = path.split('/'); // ['', 'mine', 'id']
+  if (parts.length === 3 && (parts[1] === 'state' || parts[1] === 'company') && parts[2] !== '') {
+    try {
+      const key = decodeURIComponent(parts[2]);
+      // A state is a lower-case slug, a subsidiary its upper-case short name (`#/company/bccl` works too).
+      return {
+        route: parts[1] === 'state' ? { name: 'state', slug: key.toLowerCase() } : { name: 'company', code: key.toUpperCase() },
+        path,
+        query,
+      };
+    } catch {
+      // A malformed escape falls through to "not found".
+    }
+  }
   if (parts.length === 3 && parts[1] === 'mine' && parts[2] !== '') {
     try {
       return { route: { name: 'mine', id: decodeURIComponent(parts[2]) }, path, query };
@@ -62,6 +77,14 @@ export function routeHref(path: string, query?: QueryValues): string {
   for (const [key, value] of Object.entries(query ?? {})) params.set(key, String(value));
   const text = params.toString();
   return `#${path}${text ? `?${text}` : ''}`;
+}
+
+export function stateHref(slug: string): string {
+  return routeHref(`/state/${encodeURIComponent(slug)}`);
+}
+
+export function companyHref(code: string): string {
+  return routeHref(`/company/${encodeURIComponent(code)}`);
 }
 
 export function mineHref(id: string, query?: QueryValues): string {

@@ -1,19 +1,9 @@
 // Words for the v2 inputs panel. DESIGN_V2 "Copy": sentence case, no all-caps labels, no middle dots, no arrows.
 import type { GassinessDegree } from '../../model/types';
 import type { MineV2 } from '../contracts';
-import { coalfieldName } from '../search';
+import { COMPANY_NAMES, coalfieldName } from '../search';
 
-/** Coal India subsidiaries by their short name, as on the v1 mine page. */
-const SUBSIDIARIES: Record<string, string> = {
-  BCCL: 'Bharat Coking Coal',
-  CCL: 'Central Coalfields',
-  ECL: 'Eastern Coalfields',
-  MCL: 'Mahanadi Coalfields',
-  NCL: 'Northern Coalfields',
-  SECL: 'South Eastern Coalfields',
-  WCL: 'Western Coalfields',
-  NEC: 'North Eastern Coalfields',
-};
+const SUBSIDIARIES = COMPANY_NAMES;
 
 const TYPE_WORDS: Record<MineV2['type'], string> = { UG: 'Underground', OC: 'Opencast', Mixed: 'Underground and opencast' };
 

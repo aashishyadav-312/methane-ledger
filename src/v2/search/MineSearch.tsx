@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { MineId } from '../contracts';
+import { type AreaGroup, type AreaRef } from './areas';
 import { matchRange, rank, type RankedMine, type SearchableMine } from './rank';
 import './search.css';
 
@@ -8,6 +9,8 @@ export interface MineSearchProps<M extends SearchableMine = SearchableMine> {
   mines: readonly M[];
   /** Called with the chosen mine's id (Enter on the active row, or a click). */
   onSelect(id: MineId): void;
+  /** Called with a state or subsidiary when its group row is chosen. Without it no group rows are shown. */
+  onSelectArea?(area: AreaRef): void;
   placeholder?: string;
   /** Focus the box on mount. */
   autoFocus?: boolean;
@@ -26,6 +29,9 @@ export function runoutText(mine: Pick<SearchableMine, 'runoutYear' | 'runoutLabe
 export function detailText(mine: SearchableMine): string {
   return [mine.company, mine.state, TYPE_WORDS[mine.type] ?? mine.type.toLowerCase()].join(', ');
 }
+
+/** One option of the list: a group row (state or subsidiary) or a mine. */
+type Option<M extends SearchableMine> = { kind: 'group'; group: AreaGroup } | { kind: 'mine'; ranked: RankedMine<M> };
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -52,6 +58,7 @@ function HighlightedName({ name, query }: { name: string; query: string }) {
 export function MineSearch<M extends SearchableMine = SearchableMine>({
   mines,
   onSelect,
+  onSelectArea,
   placeholder = 'Search a mine, company or state',
   autoFocus = false,
   className,
@@ -65,10 +72,28 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
   const [active, setActive] = useState(0);
   const [focused, setFocused] = useState(false);
 
-  const { results, total } = useMemo(() => rank(query, mines), [query, mines]);
+  const ranked = useMemo(() => rank(query, mines), [query, mines]);
+  const { total } = ranked;
+  // Group rows come first, so they are the first options (PLAN_V2_1 A2).
+  const options = useMemo<Option<M>[]>(
+    () => [
+      ...(onSelectArea ? ranked.groups.map((group): Option<M> => ({ kind: 'group', group })) : []),
+      ...ranked.results.map((r): Option<M> => ({ kind: 'mine', ranked: r })),
+    ],
+    [ranked, onSelectArea],
+  );
+  const groupQuery = onSelectArea !== undefined && ranked.groups.length > 0;
   const hasQuery = query.trim() !== '';
   const listOpen = open && hasQuery;
-  const activeIndex = Math.min(active, Math.max(results.length - 1, 0));
+  const activeIndex = Math.min(active, Math.max(options.length - 1, 0));
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // Keep the active row in view when the arrow keys move through a long list.
+  useEffect(() => {
+    if (!listOpen) return;
+    const row = listRef.current?.children[activeIndex];
+    if (row instanceof HTMLElement && typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'nearest' });
+  }, [listOpen, activeIndex]);
 
   useEffect(() => {
     if (autoFocus) inputRef.current?.focus();
@@ -88,12 +113,17 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
   }, []);
 
   const choose = useCallback(
-    (ranked: RankedMine<M>) => {
-      setQuery(ranked.mine.name);
+    (option: Option<M>) => {
       setOpen(false);
-      onSelect(ranked.mine.id);
+      if (option.kind === 'mine') {
+        setQuery(option.ranked.mine.name);
+        onSelect(option.ranked.mine.id);
+      } else {
+        setQuery(option.group.name);
+        onSelectArea?.(option.group.area);
+      }
     },
-    [onSelect],
+    [onSelect, onSelectArea],
   );
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -106,15 +136,15 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
           setOpen(true);
           return;
         }
-        if (results.length === 0) return;
+        if (options.length === 0) return;
         const step = event.key === 'ArrowDown' ? 1 : -1;
-        setActive((activeIndex + step + results.length) % results.length);
+        setActive((activeIndex + step + options.length) % options.length);
         return;
       }
       case 'Enter': {
-        if (!listOpen || results.length === 0) return;
+        if (!listOpen || options.length === 0) return;
         event.preventDefault();
-        choose(results[activeIndex]);
+        choose(options[activeIndex]);
         return;
       }
       case 'Escape': {
@@ -130,8 +160,8 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
     }
   };
 
-  const countText = hasQuery ? `${total} of ${mines.length}` : '';
-  const activeId = listOpen && results.length > 0 ? `${listId}-${activeIndex}` : undefined;
+  const countText = hasQuery ? (groupQuery ? `${total} mines` : `${total} of ${mines.length}`) : '';
+  const activeId = listOpen && options.length > 0 ? `${listId}-${activeIndex}` : undefined;
 
   return (
     <div className={['v2-search', className].filter(Boolean).join(' ')}>
@@ -148,7 +178,7 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
           id={inputId}
           type="text"
           role="combobox"
-          aria-expanded={listOpen && results.length > 0}
+          aria-expanded={listOpen && options.length > 0}
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={activeId}
@@ -185,36 +215,58 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
       </div>
 
       <div className="sr-only" role="status">
-        {hasQuery ? (total === 0 ? 'No mines match' : `${total} of ${mines.length} mines match`) : ''}
+        {hasQuery ? (total === 0 ? 'No mines match' : groupQuery ? `${total} mines` : `${total} of ${mines.length} mines match`) : ''}
       </div>
 
       {listOpen ? (
         <div className="v2-search-panel">
-          <ul id={listId} role="listbox" aria-label="Matching mines" className="v2-search-list" hidden={results.length === 0}>
-            {results.map(({ mine }, index) => (
-              <li
-                key={mine.id}
-                id={`${listId}-${index}`}
-                role="option"
-                aria-selected={index === activeIndex}
-                className="v2-search-row"
+          <ul
+            ref={listRef}
+            id={listId}
+            role="listbox"
+            aria-label="Matching mines"
+            className="v2-search-list"
+            hidden={options.length === 0}
+          >
+            {options.map((option, index) => {
+              const rowProps = {
+                id: `${listId}-${index}`,
+                role: 'option' as const,
+                'aria-selected': index === activeIndex,
                 // A press must not blur the input, or the list would close before the click lands.
-                onMouseDown={(event) => event.preventDefault()}
-                onMouseEnter={() => setActive(index)}
-                onClick={() => choose(results[index])}
-              >
-                <span className={`v2-dot v2-dot--${mine.band}`} aria-hidden="true" />
-                <span className="v2-search-text">
-                  <span className="v2-search-name">
-                    <HighlightedName name={mine.name} query={query} />
+                onMouseDown: (event: { preventDefault(): void }) => event.preventDefault(),
+                onMouseEnter: () => setActive(index),
+                onClick: () => choose(option),
+              };
+              if (option.kind === 'group') {
+                const { group } = option;
+                return (
+                  <li key={`group-${group.area.kind}-${group.area.key}`} {...rowProps} className="v2-search-row v2-search-group">
+                    <span className="v2-search-groupmark" aria-hidden="true" />
+                    <span className="v2-search-text">
+                      <span className="v2-search-name">
+                        <strong>{group.name}</strong>, {group.kind}, {group.count} {group.count === 1 ? 'mine' : 'mines'}
+                      </span>
+                    </span>
+                  </li>
+                );
+              }
+              const { mine } = option.ranked;
+              return (
+                <li key={mine.id} {...rowProps} className="v2-search-row">
+                  <span className={`v2-dot v2-dot--${mine.band}`} aria-hidden="true" />
+                  <span className="v2-search-text">
+                    <span className="v2-search-name">
+                      <HighlightedName name={mine.name} query={query} />
+                    </span>
+                    <span className="v2-search-detail">{detailText(mine)}</span>
                   </span>
-                  <span className="v2-search-detail">{detailText(mine)}</span>
-                </span>
-                <span className="v2-search-runout num">{runoutText(mine)}</span>
-              </li>
-            ))}
+                  <span className="v2-search-runout num">{runoutText(mine)}</span>
+                </li>
+              );
+            })}
           </ul>
-          {results.length === 0 ? (
+          {options.length === 0 ? (
             <p className="v2-search-empty">No mine matches &apos;{query.trim()}&apos;. Try a company or state.</p>
           ) : null}
         </div>

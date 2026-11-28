@@ -10,8 +10,11 @@ import {
   Suspense,
   type CSSProperties,
 } from 'react';
-import { mineHref, useRouteLocation } from '../../app/router';
+import { companyHref, mineHref, stateHref, useRouteLocation } from '../../app/router';
+import { AreaPanel, areaBounds, resolveArea } from '../area';
 import type { MineId, SmogMode } from '../contracts';
+import { AREA_PANEL_W_PX } from '../motion/tokens';
+import type { AreaRef } from '../search/areas';
 import { loadMapV2, MineMapV2, ZoomControls, type MineMapHandle } from '../map';
 import { nextDocked } from '../map/geometry';
 import {
@@ -51,6 +54,7 @@ const CSS_VARS = {
   '--v2h-sheet-radius': `${RESULTS_SHEET_RADIUS_PX}px`,
   '--v2h-sheet-shadow': RESULTS_SHEET_SHADOW,
   '--v2h-peek': `${SHEET_PEEK_PX}px`,
+  '--v2-area-w': `${AREA_PANEL_W_PX}px`,
 } as CSSProperties;
 
 interface Shown {
@@ -72,6 +76,19 @@ export function HomeV2() {
   const { route, query } = useRouteLocation();
   const data = useMemo(() => loadMapV2(), []);
   const routeId = route.name === 'mine' && data.byId.has(route.id) ? route.id : null;
+  // `#/state/:slug` and `#/company/:code`: the map stays mounted and the area panel opens (PLAN_V2_1 A3).
+  const areaRef = useMemo<AreaRef | null>(
+    () =>
+      route.name === 'state'
+        ? { kind: 'state', key: route.slug }
+        : route.name === 'company'
+          ? { kind: 'company', key: route.code }
+          : null,
+    [route],
+  );
+  const area = useMemo(() => (areaRef ? resolveArea(areaRef, data.mines) : null), [areaRef, data]);
+  const areaKey = area ? `${area.ref.kind}:${area.ref.key}` : null;
+  const focusIds = useMemo(() => (area ? new Set(area.mines.map((m) => m.id)) : null), [area]);
   const phone = useMediaQuery(HOME_PHONE_QUERY);
   const reduced = useReducedMotion();
   const freeze = useFrozenClock();
@@ -138,6 +155,25 @@ export function HomeV2() {
     // `jump` and `still` only shape the first move; a change to them is not a new selection.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeId, mapApi, phone]);
+
+  // An area opens: fit the map to it, left of its panel (above the sheet on a phone). It closes: back to India.
+  const fittedArea = useRef<string | null>(null);
+  useEffect(() => {
+    if (!mapApi) return;
+    const before = fittedArea.current;
+    if (area && !routeId) {
+      fittedArea.current = areaKey;
+      const bounds = areaBounds(area, data.coalStates, data.viewBox);
+      const opts = phone ? { insetBottom: SHEET_PEEK_PX } : { insetLeft: AREA_PANEL_W_PX + 32 };
+      if (bounds) void mapApi.fitBounds(bounds, opts);
+      else if (before) void mapApi.reset(); // a company too spread out to zoom to
+      return;
+    }
+    fittedArea.current = null;
+    if (before && !routeId) void mapApi.reset();
+    // `area` follows `areaKey`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [areaKey, routeId, mapApi, phone]);
 
   // The page-load sequence, once.
   const mapWrapRef = useRef<HTMLDivElement>(null);
@@ -207,13 +243,18 @@ export function HomeV2() {
     const href = mineHref(id);
     if (window.location.hash !== href) window.location.hash = href;
   }, []);
+  const selectArea = useCallback((ref: AreaRef) => {
+    const href = ref.kind === 'state' ? stateHref(ref.key) : companyHref(ref.key);
+    if (window.location.hash !== href) window.location.hash = href;
+  }, []);
   const close = useCallback(() => {
     window.location.hash = '#/';
   }, []);
 
   // Esc closes the mine, unless something on top of it (the search, a menu, the assumptions sheet) took it.
+  const closable = routeId !== null || area !== null;
   useEffect(() => {
-    if (!routeId) return;
+    if (!closable) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       if (document.querySelector('[aria-modal="true"]')) return;
@@ -222,7 +263,7 @@ export function HomeV2() {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [routeId, close]);
+  }, [closable, close]);
 
   const behavior: ScrollBehavior = still ? 'auto' : 'smooth';
   const scrollToResults = () => {
@@ -236,6 +277,7 @@ export function HomeV2() {
       className="v2-home"
       style={CSS_VARS}
       data-open={open ? 'true' : undefined}
+      data-area={area ? 'true' : undefined}
       data-phone={phone ? 'true' : undefined}
       data-still={still ? 'true' : undefined}
       data-docked={docked ? 'true' : undefined}
@@ -246,6 +288,7 @@ export function HomeV2() {
             ref={setMap}
             data={data}
             selectedId={selectedId}
+            focusIds={focusIds}
             onSelect={select}
             insets={phone ? HOME_INSETS_PHONE : HOME_INSETS_DESKTOP}
             wheel={geom ? 'modifier' : 'zoom'}
@@ -253,14 +296,14 @@ export function HomeV2() {
             reducedMotion={reduced || jump}
             smog={<SmogLayer emitters={emitters} viewBox={data.viewBox} mode={smogMode} map={mapApi} />}
           >
-            {!phone && !open ? <Legend data={data} /> : null}
+            {!phone && !open && !area ? <Legend data={data} /> : null}
             {!phone ? <ZoomControls map={mapRef} /> : null}
           </MineMapV2>
         </div>
         <span ref={rippleRef} className="v2-ripple" aria-hidden="true" />
 
-        <div ref={leadRef} className="v2-home-lead" data-compact={open ? 'true' : undefined}>
-          {open ? null : (
+        <div ref={leadRef} className="v2-home-lead" data-compact={open || area ? 'true' : undefined}>
+          {open || area ? null : (
             <>
               <h1 className="v2-home-h1">Which closing mines can pay for their own methane?</h1>
               {phone ? null : (
@@ -275,6 +318,7 @@ export function HomeV2() {
             <MineSearch
               mines={data.mines}
               onSelect={select}
+              onSelectArea={selectArea}
               placeholder={phone ? `Search ${data.mines.length} mines` : undefined}
               className="v2-home-search"
             />
@@ -285,6 +329,18 @@ export function HomeV2() {
             ) : null}
           </div>
         </div>
+
+        {area && !routeId ? (
+          <AreaPanel
+            key={areaKey}
+            area={area}
+            phone={phone}
+            still={still}
+            stageHeight={stageH}
+            instant={jump}
+            onClose={close}
+          />
+        ) : null}
 
         {shown ? (
           <Suspense fallback={null}>

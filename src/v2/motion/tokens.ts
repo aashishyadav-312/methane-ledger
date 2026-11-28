@@ -54,6 +54,14 @@ export const MAP_LABEL_COUNT = 12;
 /** Coalfield-position mines get a hollow centre past this zoom. */
 export const MAP_HOLLOW_MIN_K = 4;
 export const MAP_DIM_OPACITY = 0.45;
+/** PLAN_V2_1 A3: dots outside the state or company on show. */
+export const MAP_AREA_DIM_OPACITY = 0.3;
+/** PLAN_V2_1 A3: the share of the map area left empty on each side of a fitted state or company. */
+export const MAP_FIT_BOUNDS_MARGIN_SHARE = 0.08;
+/** PLAN_V2_1 A3: a company whose mines span more than this share of India's width is not zoomed to. */
+export const MAP_AREA_MAX_WIDTH_SHARE = 0.5;
+/** PLAN_V2_1 A3: the area panel's width. */
+export const AREA_PANEL_W_PX = 420;
 
 export const FLY_TARGET_K = 6;
 export const FLY_RHO = 1.2;
