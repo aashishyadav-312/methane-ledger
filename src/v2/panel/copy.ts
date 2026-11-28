@@ -50,5 +50,11 @@ export function fixHint(status: 'not_abatable' | 'no_output', type: MineV2['type
     : 'Set the gassiness grade to II or III if the mine has gassy underground workings.';
 }
 
+/** The button in the peek of a mine the model cannot run: what to enter. */
+export function fixAction(status: 'not_abatable' | 'no_output', type: MineV2['type']): string {
+  if (status === 'no_output') return 'Enter the coal output';
+  return type === 'OC' ? 'Enter measured methane' : 'Set the gassiness grade';
+}
+
 /** PLAN_V2_1 B2. */
 export const OPENCAST_NOTICE = 'Opencast mines have no drained gas or ventilation air to capture.';

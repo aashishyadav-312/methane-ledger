@@ -17,6 +17,7 @@ import {
 } from '../../state/url';
 import type { MineV2 } from '../contracts';
 import { BottomSheet, MinePanel } from '../panel';
+import { fixAction } from '../panel/copy';
 import {
   decodeChoices,
   encodeChoices,
@@ -194,6 +195,16 @@ export function MineSession({
     onScrollToResults();
   };
 
+  // A mine the model cannot run has no Run button, so the peek says why and offers the one thing to enter.
+  const openInputs = () => {
+    if (phone) setSnap('full');
+    // After the sheet has opened, the first control of the "why" section takes focus.
+    setTimeout(() => {
+      document.querySelector<HTMLElement>('.v2-panel-reason input, .v2-panel-reason .segmented button')?.focus({ preventScroll: false });
+    }, 60);
+  };
+  const stuck = pb.picked.status === 'no_output' ? 'no_output' : 'not_abatable';
+
   const footer =
     base && view ? (
       <ModelRun
@@ -208,7 +219,16 @@ export function MineSession({
         onSeeResults={seeResults}
         onBackToMap={onScrollToTop}
       />
-    ) : null;
+    ) : (
+      <>
+        <p className="v2-notmodelled" data-testid="v2-notmodelled-peek">
+          <strong>{stuck === 'no_output' ? 'No recent output.' : 'Not abatable.'}</strong> {pb.picked.reason}
+        </p>
+        <button type="button" className="v2-run v2-press" data-testid="v2-fix-action" onClick={openInputs}>
+          {fixAction(stuck, mine.type)}
+        </button>
+      </>
+    );
 
   const content = (handle?: ReactNode) => (
     <MinePanel
@@ -247,6 +267,7 @@ export function MineSession({
             still={still}
             instant={initialRan}
             labelledBy={headingId}
+            hint="Swipe up for the inputs"
           >
             {(handle) => content(handle)}
           </BottomSheet>

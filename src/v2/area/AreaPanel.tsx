@@ -34,6 +34,9 @@ export const EXPECTED_CLOSURE_TIP =
 
 const TYPE_LONG = { UG: 'Underground', OC: 'Opencast', Mixed: 'Mixed' } as const;
 
+/** A phone's list opens the sheet fully once it has been scrolled this far. */
+const AUTO_EXPAND_SCROLL_PX = 12;
+
 const SORT_WORDS: Record<AreaSortKey, string> = {
   name: 'by mine name',
   company: 'by company',
@@ -116,6 +119,7 @@ export function AreaPanel({ area, phone, still, stageHeight, instant, onClose }:
           </h1>
           <p className="v2-panel-facts">
             {area.subtitle}, <span className="num">{count}</span> {count === 1 ? 'mine' : 'mines'}
+            {phone && count > 1 ? <span className="v2-area-scrollhint">, scroll for all</span> : null}
           </p>
         </div>
         <button type="button" className="v2-panel-close v2-press" aria-label={`Close ${area.title}`} onClick={onClose}>
@@ -131,7 +135,14 @@ export function AreaPanel({ area, phone, still, stageHeight, instant, onClose }:
           </li>
         ))}
       </ul>
-      <div className="v2-panel-body v2-area-body">
+      <div
+        className="v2-panel-body v2-area-body"
+        data-testid="v2-area-scroll"
+        // On a phone the first scroll through the list opens the sheet to its full height, so more rows are in view.
+        onScroll={(e) => {
+          if (phone && snap !== 'full' && e.currentTarget.scrollTop > AUTO_EXPAND_SCROLL_PX) setSnap('full');
+        }}
+      >
         <table className="v2-area-table" data-testid="v2-area-table">
           <caption className="sr-only">Mines in {area.title}, {SORT_WORDS[sort.key]}, {sort.dir === 'asc' ? 'ascending' : 'descending'}</caption>
           <thead>
@@ -185,6 +196,7 @@ export function AreaPanel({ area, phone, still, stageHeight, instant, onClose }:
           still={still}
           instant={instant}
           labelledBy={headingId}
+          hint="Swipe up for the list"
         >
           {(handle) => content(handle)}
         </BottomSheet>

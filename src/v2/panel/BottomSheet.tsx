@@ -24,6 +24,8 @@ export interface BottomSheetProps {
   /** Start at the snap point instead of sliding in (a mine opened from a link: only the map animates on load). */
   instant?: boolean;
   labelledBy: string;
+  /** A short line under the grabber while the sheet is at its peek, so it is clear the sheet can be pulled up. */
+  hint?: string;
   /** The panel content; it receives the grabber to place above its heading. */
   children: (handle: ReactNode) => ReactNode;
 }
@@ -49,6 +51,7 @@ export function BottomSheet({
   still,
   instant = false,
   labelledBy,
+  hint,
   children,
 }: BottomSheetProps) {
   const heights = snapHeights(stageHeight);
@@ -158,6 +161,7 @@ export function BottomSheet({
       }}
     >
       <span aria-hidden="true" />
+      {hint && snap === 'peek' ? <small className="v2-sheet-hint">{hint}</small> : null}
     </button>
   );
 

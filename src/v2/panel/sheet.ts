@@ -6,8 +6,8 @@
 export type SheetSnap = 'peek' | 'half' | 'full';
 export const SHEET_SNAPS: readonly SheetSnap[] = ['peek', 'half', 'full'];
 
-/** PLAN_V2 Step 6: the peek shows 180px of the sheet (name, the result and the main button). */
-export const SHEET_PEEK_PX = 180;
+/** The peek shows 240px of the sheet: a swipe hint, the name, the result or the reason, and the main button. */
+export const SHEET_PEEK_PX = 240;
 /** Half: this share of the stage's height. */
 export const SHEET_HALF_SHARE = 0.5;
 /** Full: the sheet stops this far below the top of the stage, under the 60px phone header (V2-Phone). */
