@@ -60,6 +60,22 @@ export const MAP_AREA_DIM_OPACITY = 0.3;
 export const MAP_FIT_BOUNDS_MARGIN_SHARE = 0.08;
 /** PLAN_V2_1 A3: a company whose mines span more than this share of India's width is not zoomed to. */
 export const MAP_AREA_MAX_WIDTH_SHARE = 0.5;
+/** PLAN_V2_1 B3: the mini map in the results' summary bar. */
+export const MINI_MAP_PX = 72;
+export const MINI_MAP_PHONE_PX = 44;
+export const MINI_MAP_MARGIN_SHARE = 0.08;
+export const MINI_MAP_DOT_PX = 5;
+export const MINI_MAP_RING_PX = 2;
+/** PLAN_V2_1 B3: the summary bar's height limits. */
+export const SUMMARY_BAR_MAX_PX = 96;
+export const SUMMARY_BAR_PHONE_MAX_SHARE = 0.15;
+/** The state view's dots are this much bigger, so they can be read. */
+export const MAP_AREA_DOT_BOOST = 1.25;
+/** The state view's outline and district lines, px. */
+export const MAP_AREA_STATE_LINE_PX = 2;
+export const MAP_AREA_DISTRICT_LINE_PX = 1;
+/** The smallest box the map fits for an area, in map units, so a tight cluster does not fill the screen. */
+export const MAP_AREA_MIN_BOX = 36;
 /** PLAN_V2_1 A3: the area panel's width. */
 export const AREA_PANEL_W_PX = 420;
 

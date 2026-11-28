@@ -21,6 +21,7 @@ import { loadMapV2, type MapDataV2 } from './data';
 import { Dock } from './dock';
 import { NO_INSETS, pickLabels, toScreen, type Insets, type LabelCandidate, type PlacedLabel } from './geometry';
 import {
+  AreaLayer,
   BaseLayer,
   CitiesLayer,
   DotsLayer,
@@ -38,6 +39,7 @@ import {
   HIT_PX,
   HOVER,
   AREA_DIM_OPACITY,
+  AREA_DOT_BOOST,
   KEY_PAN_FRACTION,
   LABELS,
   PRESS,
@@ -45,6 +47,7 @@ import {
   SELECT,
   ZOOM_STEP_FACTOR,
 } from './motion';
+import { MAP_AREA_DISTRICT_LINE_PX, MAP_AREA_STATE_LINE_PX } from '../motion/tokens';
 import './map.css';
 
 /** What the map's ref exposes: the `MapApi` contract plus a few extras for the zoom buttons and the smog layer. */
@@ -76,6 +79,8 @@ export interface MineMapV2Props {
   insets?: Partial<Insets>;
   /** PLAN_V2_1 A3: when set, the dots of mines outside this set drop to 30% (a state or company view). */
   focusIds?: ReadonlySet<MineId> | null;
+  /** The state view's lines: the state's own path (drawn dark) and its districts (grey). */
+  areaLines?: { stateD: string | null; districts: readonly { name: string; d: string }[] } | null;
   /** "modifier": the wheel scrolls the page unless Ctrl or ⌘ is held (pinch still zooms). */
   wheel?: WheelMode;
   /** Appendix E docking progress, 0 to 1. A motion value is applied without re-rendering. */
@@ -139,6 +144,9 @@ const CSS_VARS: Record<string, string> = {
   '--mmv2-tip-ms': `${HOVER.tooltipFadeMs}ms`,
   '--mmv2-dim': String(SELECT.dimOpacity),
   '--mmv2-area-dim': String(AREA_DIM_OPACITY),
+  '--mmv2-area-boost-on': String(AREA_DOT_BOOST),
+  '--mmv2-state-px': `${MAP_AREA_STATE_LINE_PX}px`,
+  '--mmv2-district-px': `${MAP_AREA_DISTRICT_LINE_PX}px`,
   '--mmv2-dim-ms': `${SELECT.fadeMs}ms`,
   '--mmv2-ease-out': `cubic-bezier(${EASE_OUT.join(', ')})`,
   '--mmv2-press-ms': `${PRESS.ms}ms`,
@@ -161,6 +169,7 @@ export function MineMapV2({
   onSelect,
   insets: insetsProp,
   focusIds = null,
+  areaLines = null,
   wheel = 'zoom',
   dockProgress = 0,
   onDockClick,
@@ -520,7 +529,7 @@ export function MineMapV2({
     else window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   };
 
-  const rootClass = ['mmv2', reduced ? 'is-reduced' : '', className ?? ''].filter(Boolean).join(' ');
+  const rootClass = ['mmv2', reduced ? 'is-reduced' : '', focusIds ? 'has-area' : '', className ?? ''].filter(Boolean).join(' ');
 
   return (
     <div ref={anchorRef} className={rootClass} style={rootStyle} data-docked={docked ? 'true' : undefined}>
@@ -543,6 +552,7 @@ export function MineMapV2({
             <svg className="mmv2-svg mmv2-base" aria-hidden="true">
               <g ref={baseGRef}>
                 <BaseLayer data={data} />
+                <AreaLayer stateD={areaLines?.stateD ?? null} districts={areaLines?.districts ?? []} />
               </g>
             </svg>
             <div ref={smogRef} className="mmv2-smog" data-smog-slot="">

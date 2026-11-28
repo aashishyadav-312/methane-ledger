@@ -1,19 +1,47 @@
 import { scaleLinear } from 'd3-scale';
+import { useState } from 'react';
 import { DASH, usdPerT } from '../../../lib/format';
 import type { ClosureCurve } from '../../../model/types';
 import {
+  clippedText,
   crossoverLabel,
   flareZoneLabel,
   mineOnCurveLabel,
-  offScaleText,
   SERIES,
   usdPrice,
 } from '../copy';
 import { lineProgress, useMorph } from '../motion';
 import { DataTable, Legend, textWidthPx } from './frame';
 
-/** PLAN_V2 Appendix C: the y axis is capped at $30 a tonne; higher values are noted as off the scale. */
-export const CLOSURE_Y_CAP_USD_PER_T = 30;
+/** PLAN_V2_1 B7: the y axis tops out at least here, and never above `CLOSURE_Y_CEILING_USD_PER_T`. */
+export const CLOSURE_Y_FLOOR_USD_PER_T = 30;
+export const CLOSURE_Y_CEILING_USD_PER_T = 200;
+/** The top is at least this multiple of the mine's own break-even, so its ringed point is never on the edge. */
+export const CLOSURE_Y_BREAKEVEN_MARGIN = 1.25;
+const CLIP_ARROW_PX = 4;
+
+/** The p-th share (0 to 1) of the sorted values, by linear interpolation. */
+export function quantile(sorted: readonly number[], p: number): number {
+  if (sorted.length === 0) return 0;
+  const at = (sorted.length - 1) * p;
+  const lo = Math.floor(at);
+  const hi = Math.ceil(at);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (at - lo);
+}
+
+/**
+ * The y axis' top before rounding up to a tick: the larger of $30, 1.25 times the mine's break-even and the curves'
+ * 25th-percentile value, capped at $200 (PLAN_V2_1 B7).
+ */
+export function closureYTarget(curveValues: readonly number[], breakevenUsdPerT: number | null): number {
+  const sorted = [...curveValues].sort((a, b) => a - b);
+  const wanted = Math.max(
+    CLOSURE_Y_FLOOR_USD_PER_T,
+    CLOSURE_Y_BREAKEVEN_MARGIN * (breakevenUsdPerT ?? 0),
+    quantile(sorted, 0.25),
+  );
+  return Math.min(CLOSURE_Y_CEILING_USD_PER_T, wanted);
+}
 
 const HEIGHT_PX = 340;
 const PAD_TOP_PX = 16;
@@ -96,9 +124,10 @@ export function ClosureChart({
 
   const finite = [...curve.power, ...curve.flare].filter((v): v is number => v !== null);
   const lo = Math.min(0, ...finite);
-  const hi = Math.min(CLOSURE_Y_CAP_USD_PER_T, Math.max(...finite, ...markets.map((m) => m.usdPerT), 1));
+  const hi = closureYTarget(finite, breakevenUsdPerT);
   const y = scaleLinear().domain([lo, hi]).nice(Y_TICKS).range([bottom, top]);
-  const yTop = y.domain()[1];
+  const yTop = Math.min(y.domain()[1], CLOSURE_Y_CEILING_USD_PER_T);
+  y.domain([y.domain()[0], yTop]);
   const capY = (v: number) => y(Math.min(v, yTop));
   const x = scaleLinear()
     .domain([first, last === first ? first + 1 : last])
@@ -145,8 +174,9 @@ export function ClosureChart({
     ...curve.power.flatMap((v, i) => (v !== null && v > yTop ? [{ series: SERIES.power, year: curve.years[i], usdPerT: v }] : [])),
     ...curve.flare.flatMap((v, i) => (v !== null && v > yTop ? [{ series: SERIES.flare, year: curve.years[i], usdPerT: v }] : [])),
   ];
-  const bothOff = new Set(off.map((p) => p.series)).size > 1;
-  const offText = offScaleText(off, bothOff);
+  const offText = off.length > 0 ? clippedText(yTop) : null;
+  const clippedXs = [...new Set(off.map((p) => Math.round(x(p.year))))];
+  const [showNumbers, setShowNumbers] = useState(false);
 
   const ariaLabel = `Break-even credit price for ${mineName} by last year of mining, ${first} to ${last}, gas engines against a flare${
     crossover === null ? '' : `; engines are cheaper from ${crossover}`
@@ -224,6 +254,14 @@ export function ClosureChart({
           strokeDasharray="1 1"
           strokeDashoffset={1 - drawn}
         />
+        {clippedXs.map((cx) => (
+          <path
+            key={cx}
+            className="v2r-clip-arrow"
+            data-testid="closure-clip-arrow"
+            d={`M${cx} ${top - 2}l${-CLIP_ARROW_PX} ${CLIP_ARROW_PX * 1.6}h${CLIP_ARROW_PX * 2}z`}
+          />
+        ))}
         <g opacity={drawn}>
           {powerLabel ? (
             <text className="v2r-series-label v2r-series-label--power" x={powerLabel.x} y={powerLabel.y}>
@@ -260,7 +298,17 @@ export function ClosureChart({
           {offText}
         </p>
       ) : null}
+      <button
+        type="button"
+        className="v2r-toggle"
+        aria-expanded={showNumbers}
+        data-testid="closure-show-numbers"
+        onClick={() => setShowNumbers((s) => !s)}
+      >
+        {showNumbers ? 'Hide the numbers' : 'Show the numbers'}
+      </button>
       <DataTable
+        visible={showNumbers}
         caption={ariaLabel}
         head={['Last year of mining', `${SERIES.power}, US$ a tonne`, `${SERIES.flare}, US$ a tonne`]}
         rows={curve.years.map((yr, i) => ({

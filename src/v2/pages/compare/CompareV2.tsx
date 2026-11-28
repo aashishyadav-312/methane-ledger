@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { InfoTip } from '../../shell/InfoTip';
+import { breakevenCell, freeTip, PAYS_WITHOUT_CREDITS } from '../../results/breakeven';
 import { mineHref, routeHref } from '../../../app/router';
 import { splitLines } from '../../../components/charts/SupplyCurve';
 import { PriceControl, type PriceChip } from '../../../components/inputs/PriceControl';
@@ -243,7 +245,7 @@ export function CompareV2() {
                 priceLabel={`Your price ${usdPrice(view.priceUsdPerT)}`}
                 lines={allLines}
                 topUsdPerT={topUsdPerT}
-                formatPrice={usdPrice}
+                formatPrice={(x) => usdPrice(Math.max(0, x))}
                 formatCredits={tonnes}
                 markedIds={shown}
                 ariaLabel={`Supply curve: ${bars.length} ${noun} sorted by the credit price each needs to break even, against your price of ${usdPrice(view.priceUsdPerT)} a tonne.`}
@@ -342,7 +344,16 @@ export function CompareV2() {
                             <InputsTag source={r.source} />
                           </span>
                         </th>
-                        <td className="num num-col">{usdPerT(r.breakevenUsdPerT)}</td>
+                        <td className="num num-col">
+                          {breakevenCell(r.breakevenUsdPerT)}
+                          {r.breakevenUsdPerT < 0 ? (
+                            <span className="compare-free">
+                              {' '}
+                              {PAYS_WITHOUT_CREDITS}
+                              <InfoTip label="Why is the break-even zero?">{freeTip(r.breakevenUsdPerT)}</InfoTip>
+                            </span>
+                          ) : null}
+                        </td>
                         <td className="num num-col">{tonnes(r.erTotalTco2e)}</td>
                         <td>{verdictPill(r, view.priceUsdPerT)}</td>
                       </tr>
@@ -396,7 +407,10 @@ function SideBySide({ rows, view }: { rows: CompareRow[]; view: MineView }) {
     return s && s.status === 'ok' && s.breakevenUsdPerT !== null ? usdPerT(s.breakevenUsdPerT) : DASH;
   };
   const table: { label: string; cell: (r: CompareRow) => string }[] = [
-    { label: 'Break-even credit price', cell: (r) => usdPerT(r.breakevenUsdPerT) },
+    {
+      label: 'Break-even credit price',
+      cell: (r) => (r.breakevenUsdPerT < 0 ? `${breakevenCell(r.breakevenUsdPerT)}, ${PAYS_WITHOUT_CREDITS.toLowerCase()}` : usdPerT(r.breakevenUsdPerT)),
+    },
     { label: `Credits over ${view.creditingYears} years`, cell: (r) => tonnes(r.erTotalTco2e) },
     { label: `Net present value at ${usdPrice(view.priceUsdPerT)}`, cell: (r) => usdM(r.npvUsd) },
     { label: 'Build cost', cell: (r) => usdM(r.capexUsd) },

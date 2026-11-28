@@ -14,7 +14,7 @@ const GAP_PX = 6;
 const EDGE_PX = 8;
 
 /**
- * A 20px circled "i" button with a popover (`role="tooltip"`). The popover opens on click, focus and hover, and
+ * A small superscript info mark (a 20px target around an 11px icon) with a popover (`role="tooltip"`). The popover opens on click, focus and hover, and
  * closes on Esc and on a click outside it (PLAN_V2_1 A4). Esc is taken here, so it does not also close the view
  * the tip sits in.
  */
@@ -80,7 +80,11 @@ export function InfoTip({ children, label, className }: InfoTipProps) {
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
       >
-        <span aria-hidden="true">i</span>
+        <svg aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2">
+          <circle cx="6" cy="6" r="5.2" />
+          <path d="M6 5.3v3.2" strokeLinecap="round" />
+          <circle cx="6" cy="3.5" r="0.45" fill="currentColor" stroke="none" />
+        </svg>
       </button>
       <span
         ref={tip}

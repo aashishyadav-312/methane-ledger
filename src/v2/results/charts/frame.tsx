@@ -14,8 +14,8 @@ export interface ChartCardProps {
   title: string;
   /** Small text at the right of the title, for example the unit. */
   unit?: string;
-  /** The closure chart is a wide card with a large display title and a lede. */
-  wide?: boolean;
+  /** Extra class names for the card, for example a grid span. */
+  className?: string;
   lede?: string;
   children: ReactNode;
   footer?: ReactNode;
@@ -24,16 +24,16 @@ export interface ChartCardProps {
 }
 
 /** A chart card: the title (an h2), the unit, the figure and an optional footer. */
-export function ChartCard({ id, title, unit, wide, lede, children, footer, revealRef }: ChartCardProps) {
+export function ChartCard({ id, title, unit, className, lede, children, footer, revealRef }: ChartCardProps) {
   return (
     <section
       ref={revealRef}
-      className={`v2r-card v2r-chart${wide ? ' v2r-chart--wide' : ''}`}
+      className={`v2r-card v2r-chart${className ? ` ${className}` : ''}`}
       aria-labelledby={`${id}-title`}
       data-testid={id}
     >
       <div className="v2r-chart-head">
-        <h2 id={`${id}-title`} className={wide ? 'v2r-chart-title-lg' : 'v2r-chart-title'}>
+        <h2 id={`${id}-title`} className="v2r-chart-title">
           {title}
         </h2>
         {unit ? <span className="v2r-chart-unit">{unit}</span> : null}
@@ -46,15 +46,17 @@ export function ChartCard({ id, title, unit, wide, lede, children, footer, revea
 }
 
 export interface DataTableProps {
+  /** Shown to everyone (the "Show the numbers" toggle); otherwise for screen readers only. */
+  visible?: boolean;
   caption: string;
   head: string[];
   rows: { key: string; cells: (string | number)[] }[];
 }
 
 /** The chart's numbers for screen readers. The wrapper clips: overflow does not clip a box with display: table. */
-export function DataTable({ caption, head, rows }: DataTableProps) {
+export function DataTable({ visible = false, caption, head, rows }: DataTableProps) {
   return (
-    <div className="sr-only">
+    <div className={visible ? 'v2r-table' : 'sr-only'}>
       <table>
         <caption>{caption}</caption>
         <thead>

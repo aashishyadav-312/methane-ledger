@@ -41,7 +41,6 @@ async function search(page: Page, text: string) {
 
 const panel = (page: Page) => page.getByTestId('v2-panel');
 const mapG = (page: Page) => page.locator('.mmv2-base g').first();
-const dock = (page: Page) => page.locator('.mmv2-dock');
 
 async function scrollToResults(page: Page) {
   const top = await page.getByTestId('v2-results').evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
@@ -83,28 +82,50 @@ test.describe('v2 home', () => {
     await search(page, OPENCAST.name);
     await expect(panel(page).getByRole('heading', { level: 1, name: OPENCAST.name })).toBeVisible();
     await expect(page.getByTestId('v2-not-modelled')).toHaveText(/not abatable/i);
-    await expect(panel(page).getByRole('group', { name: 'Gassiness grade' })).toBeVisible();
+    await expect(panel(page).getByRole('group', { name: 'Gassiness grade' })).toHaveCount(0);
+    await expect(panel(page).getByTestId('v2-opencast')).toContainText('Opencast mines have no drained gas or ventilation air to capture.');
+    await expect(panel(page).getByLabel('Measured methane')).toBeVisible();
     await expect(panel(page).getByRole('button', { name: 'Run the model' })).toHaveCount(0);
   });
 
-  test('scroll to the results: the mini map docks at top right; scroll up: the full map is back', async ({ page }) => {
+  test('a grade in the link does not give an opencast mine gas: the notice, not a result', async ({ page }) => {
+    await page.goto('./#/mine/ecl-rajmahal-ocp?deg=3');
+    await expect(panel(page).getByTestId('v2-opencast')).toContainText(
+      'Opencast mines have no drained gas or ventilation air to capture.',
+    );
+    await expect(page.getByTestId('v2-not-modelled')).toBeVisible();
+    await expect(panel(page).getByRole('group', { name: 'Gassiness grade' })).toHaveCount(0);
+    await expect(page.getByTestId('v2-breakeven')).toHaveCount(0);
+    await panel(page).getByLabel('Measured methane').fill('4');
+    await expect(panel(page).getByRole('button', { name: 'Run the model' })).toBeVisible();
+  });
+
+  test('the project economics group sets the discount rate, and the results show it', async ({ page }) => {
+    await page.goto('./#/');
+    await search(page, 'moo');
+    const econ = panel(page).getByTestId('v2-economics');
+    await expect(econ.getByRole('group', { name: 'Discount rate' }).getByRole('button', { name: '10%' })).toHaveAttribute('aria-pressed', 'true');
+    await econ.getByRole('group', { name: 'Discount rate' }).getByRole('button', { name: '12%' }).click();
+    await panel(page).getByRole('button', { name: 'Run the model' }).click();
+    await expect(page.getByTestId('econ-discount')).toContainText('12%');
+    await expect(econ.getByTestId('v2-gwp-line')).toContainText('GWP 28 (100-year, AR5)');
+  });
+
+  test('the results have a summary bar with a mini map of the mine; the map does not dock', async ({ page }) => {
     await page.goto(`./#/mine/${MOONIDIH}`);
     await expect(page.getByTestId('v2-breakeven')).toBeVisible();
     await expect(page.getByTestId('v2-results')).toBeVisible();
     await scrollToResults(page);
-    await expect(page.locator('.mmv2[data-docked="true"]')).toHaveCount(1);
-    const vw = page.viewportSize()!.width;
-    await expect
-      .poll(async () => {
-        const b = await dock(page).boundingBox();
-        return b ? [Math.round(b.x + b.width), Math.round(b.y), Math.round(b.width)] : null;
-      })
-      .toEqual([vw - 24, 16, 184]);
-    await expect(page.getByRole('button', { name: /Back to the map/ })).toBeVisible();
-
-    await page.evaluate(() => window.scrollTo(0, 0));
     await expect(page.locator('.mmv2[data-docked="true"]')).toHaveCount(0);
-    await expect.poll(async () => (await dock(page).boundingBox())?.width).toBe(vw);
+    const mini = page.getByTestId('results-minimap');
+    await expect(mini).toBeVisible();
+    await expect(mini).toContainText('Jharkhand');
+    const bar = (await page.getByTestId('results-summary').boundingBox())!;
+    expect(bar.height).toBeLessThanOrEqual(96);
+    expect((await mini.locator('svg').boundingBox())!.width).toBe(72);
+    // The whole card is a link back to the map: it scrolls to the top.
+    await mini.click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   });
 
   test('Esc closes the panel and goes back to all of India', async ({ page }) => {
@@ -129,7 +150,7 @@ test.describe('v2 home', () => {
     await expect(panel(page)).toBeVisible();
   });
 
-  test('with reduced motion: no fly-to, and docking is a crossfade', async ({ page }) => {
+  test('with reduced motion: no fly-to', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./#/');
     // The map jumps: sampled every frame, it shows only the fitted view and then the mine's view, nothing between.
@@ -150,16 +171,6 @@ test.describe('v2 home', () => {
     expect(seen).toHaveLength(2);
     await panel(page).getByRole('button', { name: 'Run the model' }).click();
     await expect(page.getByTestId('v2-results')).toBeVisible();
-
-    const vh = page.viewportSize()!.height;
-    const top = await page.getByTestId('v2-results').evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    // p = 0.3: no travel, the full map stays in place.
-    await page.evaluate((y) => window.scrollTo(0, y), top - vh + 0.3 * vh);
-    await page.waitForTimeout(400);
-    expect(await dock(page).evaluate((el) => el.style.transform)).toBe('');
-    // p = 1: the mini card, without the travel in between.
-    await scrollToResults(page);
-    await expect(page.locator('.mmv2[data-docked="true"]')).toHaveCount(1);
   });
 
   test('phone: search on top, a bottom sheet with three snap points, results below', async ({ browser }) => {
@@ -176,13 +187,13 @@ test.describe('v2 home', () => {
     await expect(sheet).toHaveAttribute('data-snap', 'half');
     await expect.poll(peekTop).toBe(844 - 422);
 
-    // A fast flick up on the head projects past half to full.
-    const head = sheet.locator('.v2-panel-head');
+    // A fast flick up on the grabber (the sheet's top 28px) projects past half to full.
+    const head = sheet.locator('.v2-sheet-grabber');
     const hb = (await head.boundingBox())!;
-    await page.mouse.move(hb.x + 40, hb.y + 10);
+    await page.mouse.move(hb.x + 40, hb.y + 22);
     await page.mouse.down();
     for (let i = 1; i <= 5; i++) {
-      await page.mouse.move(hb.x + 40, hb.y + 10 - i * 12);
+      await page.mouse.move(hb.x + 40, hb.y + 22 - i * 12);
       await page.waitForTimeout(16);
     }
     await page.mouse.up();
@@ -192,12 +203,56 @@ test.describe('v2 home', () => {
     await expect(page.getByTestId('v2-breakeven')).toHaveText(new RegExp(`^\\${money(MOONIDIH_BE)}`));
     await expect(page.getByTestId('v2-results')).toBeVisible();
     await scrollToResults(page);
-    await expect
-      .poll(async () => {
-        const b = await dock(page).boundingBox();
-        return b ? [Math.round(b.x + b.width), Math.round(b.y), Math.round(b.width)] : null;
-      })
-      .toEqual([390 - 12, 12, 120]);
+    // PLAN_V2_1 B3: a summary bar of at most 15% of the viewport, with a 44px mini map that links to the top.
+    const bar = (await page.getByTestId('results-summary').boundingBox())!;
+    expect(bar.height).toBeLessThanOrEqual(0.15 * 844);
+    const mini = page.getByTestId('results-minimap');
+    await expect(mini).toBeVisible();
+    expect((await mini.locator('svg').boundingBox())!.width).toBe(44);
+    await mini.click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await ctx.close();
+  });
+});
+
+test.describe('phone sheet scrolling (PLAN_V2_1 B1)', () => {
+  test('a swipe up on the price chips reaches the results, and "See the results" puts the headline in view', async ({
+    browser,
+  }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.goto('./#/mine/bccl-moonidih');
+    const sheet = page.locator('.v2-sheet');
+    await expect(sheet.getByRole('heading', { level: 1, name: 'Moonidih' })).toBeVisible();
+    await sheet.getByRole('button', { name: 'Show more of the panel' }).click();
+    await sheet.getByRole('button', { name: 'Show more of the panel' }).click();
+    await expect(sheet).toHaveAttribute('data-snap', 'full');
+    await sheet.getByRole('button', { name: 'Run the model' }).click();
+    await expect(page.getByTestId('v2-results')).toBeVisible();
+
+    // Touch swipes that start on the benchmark price chips, in the lower half of the sheet: the body scrolls to its end,
+    // then the scroll carries on to the page.
+    const chips = sheet.getByRole('group', { name: 'Benchmark prices' });
+    await chips.scrollIntoViewIfNeeded();
+    const b = (await chips.boundingBox())!;
+    const x = Math.round(b.x + b.width / 2);
+    const y = Math.round(b.y + b.height / 2);
+    const cdp = await ctx.newCDPSession(page);
+    const dist = -400;
+    for (let swipe = 0; swipe < 7; swipe++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let i = 1; i <= 10; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + (dist * i) / 10 }] });
+        await page.waitForTimeout(16);
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(350);
+    }
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await sheet.getByRole('button', { name: 'See the results' }).click();
+    await expect(page.getByTestId('results-breakeven')).toBeInViewport();
     await ctx.close();
   });
 });
@@ -230,27 +285,7 @@ test.describe('screenshots', () => {
     await settle(page);
     await page.screenshot({ path: `${OUT}/v2-mine-1440.png` });
 
-    // Docking contact sheet at p = 0, 0.5 and 1.
-    const vh = 900;
-    const top = await page.getByTestId('v2-results').evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    const frames: string[] = [];
-    for (const p of [0, 0.5, 1]) {
-      await page.evaluate((y) => window.scrollTo(0, y), top - vh + p * vh);
-      await page.waitForTimeout(800);
-      frames.push((await page.screenshot()).toString('base64'));
-    }
-    const sheet = await ctx.newPage();
-    await sheet.setViewportSize({ width: 3 * 648 + 8, height: 460 });
-    await sheet.setContent(
-      `<body style="margin:0;font:14px sans-serif;background:#fff"><div style="display:flex;gap:8px;padding:8px">${frames
-        .map(
-          (b, i) =>
-            `<figure style="margin:0;width:640px"><img style="width:100%;display:block;border:1px solid #ccc" src="data:image/png;base64,${b}"><figcaption>p = ${[0, 0.5, 1][i]}</figcaption></figure>`,
-        )
-        .join('')}</div></body>`,
-    );
-    await sheet.screenshot({ path: `${OUT}/v2-dock-frames.png`, fullPage: true });
-
+    await scrollToResults(page);
     await page.screenshot({ path: `${OUT}/v2-results-1440.png` });
     writeFileSync(`${OUT}/README.txt`, 'Step 6 screenshots, from e2e/v2/home.spec.ts with V2_HOME_SHOTS=1.\n');
     await ctx.close();

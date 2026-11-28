@@ -1,4 +1,3 @@
-import { useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react';
 import {
   useCallback,
   useEffect,
@@ -11,14 +10,13 @@ import {
   type CSSProperties,
 } from 'react';
 import { companyHref, mineHref, stateHref, useRouteLocation } from '../../app/router';
-import { AreaPanel, areaBounds, resolveArea } from '../area';
+import { AreaPanel, areaBounds, resolveArea, statePathD } from '../area';
+import { useDistricts } from '../area/districts';
 import type { MineId, SmogMode } from '../contracts';
 import { AREA_PANEL_W_PX } from '../motion/tokens';
 import type { AreaRef } from '../search/areas';
 import { loadMapV2, MineMapV2, ZoomControls, type MineMapHandle } from '../map';
-import { nextDocked } from '../map/geometry';
 import {
-  DOCK_SPRING,
   EASE_DRAWER_CSS,
   EASE_OUT_CSS,
   PANEL_SLIDE_MS,
@@ -33,7 +31,7 @@ import { SHEET_PEEK_PX, smogMethaneMm3, V2_KEYS } from '../panel';
 import { MineSearch } from '../search';
 import { useMediaQuery } from '../shell/useMediaQuery';
 import { emittersFromSources, SmogLayer } from '../smog';
-import { dockProgressAt, HOME_INSETS_DESKTOP, HOME_INSETS_PHONE, HOME_PHONE_QUERY, panelWidthPx } from './layout';
+import { HOME_INSETS_DESKTOP, HOME_INSETS_PHONE, HOME_PHONE_QUERY, panelWidthPx } from './layout';
 import { Legend } from './Legend';
 import { playLoad, playRipple, RIPPLE_DIAMETER_PX } from './motion';
 import './home.css';
@@ -88,6 +86,10 @@ export function HomeV2() {
   );
   const area = useMemo(() => (areaRef ? resolveArea(areaRef, data.mines) : null), [areaRef, data]);
   const areaKey = area ? `${area.ref.kind}:${area.ref.key}` : null;
+  const stateD = useMemo(() => (area ? statePathD(area, data.coalStates) : null), [area, data]);
+  const stateName = area?.ref.kind === 'state' ? area.title : null;
+  const districts = useDistricts(stateName);
+  const areaLines = useMemo(() => (area && stateD !== null ? { stateD, districts } : null), [area, stateD, districts]);
   const focusIds = useMemo(() => (area ? new Set(area.mines.map((m) => m.id)) : null), [area]);
   const phone = useMediaQuery(HOME_PHONE_QUERY);
   const reduced = useReducedMotion();
@@ -163,7 +165,7 @@ export function HomeV2() {
     const before = fittedArea.current;
     if (area && !routeId) {
       fittedArea.current = areaKey;
-      const bounds = areaBounds(area, data.coalStates, data.viewBox);
+      const bounds = areaBounds(area, data.viewBox);
       const opts = phone ? { insetBottom: SHEET_PEEK_PX } : { insetLeft: AREA_PANEL_W_PX + 32 };
       if (bounds) void mapApi.fitBounds(bounds, opts);
       else if (before) void mapApi.reset(); // a company too spread out to zoom to
@@ -227,17 +229,9 @@ export function HomeV2() {
     };
   }, [resultsSlot]);
 
-  const { scrollY } = useScroll();
-  const rawP = useTransform(scrollY, (y) => (geom ? dockProgressAt(y, geom.top, geom.vh) : 0));
-  const dockP = useSpring(rawP, DOCK_SPRING);
-  const [docked, setDocked] = useState(false);
-  useMotionValueEvent(dockP, 'change', (v) => setDocked((d) => nextDocked(d, v)));
-
-  const smogMode: SmogMode = selectedId
-    ? docked
-      ? { kind: 'docked', id: selectedId }
-      : { kind: 'focus', id: selectedId }
-    : OVERVIEW;
+  // PLAN_V2_1 B3: the map no longer docks into a card; the results' own summary bar carries a small map. The dock
+  // code stays in the map engine, unused, and the smog never switches to its docked mode.
+  const smogMode: SmogMode = selectedId ? { kind: 'focus', id: selectedId } : OVERVIEW;
 
   const select = useCallback((id: MineId) => {
     const href = mineHref(id);
@@ -280,7 +274,6 @@ export function HomeV2() {
       data-area={area ? 'true' : undefined}
       data-phone={phone ? 'true' : undefined}
       data-still={still ? 'true' : undefined}
-      data-docked={docked ? 'true' : undefined}
     >
       <section ref={setStageEl} className="v2-home-stage" aria-label="Map and inputs">
         <div ref={mapWrapRef} className="v2-home-map">
@@ -289,10 +282,11 @@ export function HomeV2() {
             data={data}
             selectedId={selectedId}
             focusIds={focusIds}
+            areaLines={areaLines}
             onSelect={select}
             insets={phone ? HOME_INSETS_PHONE : HOME_INSETS_DESKTOP}
             wheel={geom ? 'modifier' : 'zoom'}
-            dockProgress={dockP}
+            dockProgress={0}
             reducedMotion={reduced || jump}
             smog={<SmogLayer emitters={emitters} viewBox={data.viewBox} mode={smogMode} map={mapApi} />}
           >

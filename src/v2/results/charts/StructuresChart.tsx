@@ -1,6 +1,8 @@
 import { scaleLinear } from 'd3-scale';
 import { DASH, usdPerT } from '../../../lib/format';
 import type { FinancingResult } from '../../../model/financing';
+import { InfoTip } from '../../shell/InfoTip';
+import { freeTip, PAYS_WITHOUT_CREDITS } from '../breakeven';
 import { structureLabel, usdPrice } from '../copy';
 import { STRUCTURE_KEYS, type StructureKey } from '../model';
 import { barProgress, countProgress, useMorph } from '../motion';
@@ -79,7 +81,7 @@ export function StructuresChart({ width, finance, priceUsdPerT, elapsedMs }: Str
               </text>
               {has ? (
                 <rect
-                  className={neg ? 'v2r-bar-good' : 'v2r-bar'}
+                  className={neg ? 'v2r-bar-good' : 'v2r-bar-fill'}
                   x={Math.min(x(0), x(v))}
                   y={y}
                   width={Math.max(1.5, Math.abs(x(v) - x(0)))}
@@ -91,22 +93,33 @@ export function StructuresChart({ width, finance, priceUsdPerT, elapsedMs }: Str
               <text
                 className="v2r-value"
                 data-testid={`structure-${r.key}-value`}
-                x={has && neg ? x(v) - VALUE_GAP_PX : x(has ? Math.max(0, v) : 0) + VALUE_GAP_PX}
+                x={x(has ? Math.max(0, v) : 0) + VALUE_GAP_PX}
                 y={y + BAR_PX / 2 + 4}
-                textAnchor={has && neg ? 'end' : 'start'}
+                textAnchor="start"
               >
-                {has ? usdPerT(v * count) : DASH}
+                {has ? usdPerT(Math.max(0, v) * count) : DASH}
               </text>
             </g>
           );
         })}
       </svg>
+      {/* PLAN_V2_1 B4: a break-even below zero is $0.00 and says why. */}
+      {rows
+        .filter((r) => r.breakevenUsdPerT !== null && r.breakevenUsdPerT < 0)
+        .map((r) => (
+          <p key={r.key} className="v2r-note v2r-free-note" data-testid={`structure-${r.key}-free`}>
+            <span>
+              {r.label}: <strong>{PAYS_WITHOUT_CREDITS}</strong>
+            </span>
+            <InfoTip label={`Why is the break-even for ${r.label.toLowerCase()} zero?`}>{freeTip(r.breakevenUsdPerT!)}</InfoTip>
+          </p>
+        ))}
       <DataTable
         caption={caption}
         head={['Way of paying', 'Break-even, US$ a tonne']}
         rows={rows.map((r) => ({
           key: r.key,
-          cells: [r.label, r.breakevenUsdPerT === null ? DASH : usdPerT(r.breakevenUsdPerT)],
+          cells: [r.label, r.breakevenUsdPerT === null ? DASH : r.breakevenUsdPerT < 0 ? `$0.00, ${PAYS_WITHOUT_CREDITS.toLowerCase()}` : usdPerT(r.breakevenUsdPerT)],
         }))}
       />
     </div>

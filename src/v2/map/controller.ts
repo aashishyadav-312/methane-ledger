@@ -248,7 +248,7 @@ export class MapController {
 
   /**
    * PLAN_V2_1 A3: fit a box of map units inside the map area, less `insetLeft` (a left panel) and `insetBottom`
-   * (a phone sheet), with a margin. Never zooms in past the fly-to zoom, and never out past the fitted India view.
+   * (a phone sheet), with a margin. Never zooms out past the fitted India view, or in past the engine's top zoom.
    */
   fitBoundsTo(bounds: MapBounds, insetLeft = 0, insetBottom = 0): Promise<void> {
     // Mid-way through a reset to India (a mine closing as an area opens): go back to the fitted view, not to this frame.
@@ -260,7 +260,7 @@ export class MapController {
     const bh = Math.max(1, bounds.y1 - bounds.y0);
     const pad = 1 - 2 * FIT_BOUNDS_MARGIN;
     const raw = Math.min((availW * pad) / bw, (availH * pad) / bh);
-    const k = Math.min(Math.max(raw, this.fit.k), this.fit.k * FLY.zoom);
+    const k = Math.min(Math.max(raw, this.fit.k), this.fit.k * ZOOM_EXTENT[1]);
     const anchor: [number, number] = [Math.max(insetLeft, 0) + availW / 2, top + availH / 2];
     const target = this.constrained(centredAt((bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2, k, anchor));
     return this.animateTo(target, anchor);

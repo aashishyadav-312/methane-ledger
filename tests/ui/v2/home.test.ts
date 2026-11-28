@@ -85,7 +85,13 @@ describe('panel base', () => {
     const oc = panelBase(OPENCAST, NO_CHOICES, {})!;
     expect(oc.base).toBeNull();
     expect(oc.picked.reason).toBeTruthy();
-    expect(panelBase(OPENCAST, { ...NO_CHOICES, degree: 3 }, {})!.base).not.toBeNull();
+    // PLAN_V2_1 B2: a grade does not give an opencast mine underground gas; a measured methane figure does.
+    expect(panelBase(OPENCAST, { ...NO_CHOICES, degree: 3 }, {})!.base).toBeNull();
+    const measured = panelBase(OPENCAST, { ...NO_CHOICES, totalMm3: 4 }, {})!;
+    expect(measured.base).not.toBeNull();
+    expect(measured.picked.degree).toBeNull();
+    expect(measured.base!.input.drainedMm3PerYr).toBe(4);
+    expect(measured.base!.input.vamMm3PerYr).toBe(0);
 
     const idle = panelBase(NO_OUTPUT, NO_CHOICES, {})!;
     expect(idle.picked.status).toBe('no_output');
@@ -94,8 +100,8 @@ describe('panel base', () => {
 
   it('takes the values uploaded on the Data page for an estimated mine, under the panel’s own choices', () => {
     const uploaded = { [`estimate.${OPENCAST}.degree`]: 3, [`estimate.${AMP}.outputMtPerYr`]: 0.5 };
-    expect(panelBase(OPENCAST, NO_CHOICES, uploaded)!.base).not.toBeNull();
-    expect(panelBase(OPENCAST, NO_CHOICES, uploaded)!.picked.degree).toBe(3);
+    expect(panelBase(OPENCAST, NO_CHOICES, uploaded)!.base).toBeNull(); // an opencast mine ignores a grade
+    expect(panelBase(OPENCAST, NO_CHOICES, uploaded)!.picked.degree).toBeNull();
     expect(panelBase(AMP, NO_CHOICES, uploaded)!.base!.input.productionMtPerYr).toBe(0.5);
     expect(panelBase(AMP, { ...NO_CHOICES, outputMtPerYr: 2 }, uploaded)!.base!.input.productionMtPerYr).toBe(2);
   });

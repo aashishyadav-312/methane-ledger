@@ -96,6 +96,22 @@
   vector-effect: non-scaling-stroke;
 }
 
+.mmv2-area-district {
+  fill: none;
+  stroke: var(--district-line);
+  stroke-width: var(--mmv2-district-px, 1px);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.mmv2-area-state {
+  fill: none;
+  stroke: var(--state-line-strong);
+  stroke-width: var(--mmv2-state-px, 2px);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
 .mmv2-boundary {
   fill: none;
   stroke: var(--boundary, #1a1916);
@@ -108,7 +124,7 @@
 .mmv2-scaled {
   transform-box: fill-box;
   transform-origin: center;
-  transform: scale(var(--dot-scale, 1));
+  transform: scale(calc(var(--dot-scale, 1) * var(--mmv2-area-boost, 1)));
 }
 
 /* Transitions only on the hovered dot and the one before it (see MineMapV2 setHoverClass). */
@@ -187,6 +203,10 @@
 /* Selecting a mine fades every other dot (one layer) to 45%. */
 .mmv2-dimmable {
   transition: opacity var(--mmv2-dim-ms) var(--mmv2-ease-out);
+}
+
+.mmv2.has-area {
+  --mmv2-area-boost: var(--mmv2-area-boost-on, 1.25);
 }
 
 .mmv2-dot.is-out,

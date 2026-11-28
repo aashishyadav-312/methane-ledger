@@ -7,6 +7,8 @@ import type { MineView } from '../../state/url';
 import { VerdictPill } from '../../ui';
 import type { MineV2 } from '../contracts';
 import { RUN_PROGRESS_UNDERLINE_PX } from '../motion/tokens';
+import { breakevenView } from '../results/breakeven';
+import { InfoTip } from '../shell/InfoTip';
 import { ResultsV2, type ResultsData } from '../results';
 import { RECOMPUTE_DEBOUNCE_MS } from './layout';
 
@@ -20,13 +22,17 @@ export interface ModelRunProps {
   /** Where the results section mounts, below the map. */
   resultsSlot: HTMLElement | null;
   onEditInputs: () => void;
+  /** PLAN_V2_1 B1: "See the results": on a phone the sheet drops to its peek, then the page scrolls to the results. */
+  onSeeResults: () => void;
+  /** The results' mini map is a link back to the map: scroll to the top. */
+  onBackToMap: () => void;
 }
 
 /**
  * The panel's footer: the result peek and "Run the model". After the first run every input change recomputes live,
  * RECOMPUTE_DEBOUNCE_MS after the last change. The results section (Step 7) mounts below the map through a portal.
  */
-export function ModelRun({ mine, base, view, source, ran, onRun, resultsSlot, onEditInputs }: ModelRunProps) {
+export function ModelRun({ mine, base, view, source, ran, onRun, resultsSlot, onEditInputs, onSeeResults, onBackToMap }: ModelRunProps) {
   const [modelView, setModelView] = useState(view);
   const [running, setRunning] = useState(false);
   const frame = useRef(0);
@@ -67,6 +73,7 @@ export function ModelRun({ mine, base, view, source, ran, onRun, resultsSlot, on
   };
 
   const be = result.breakevenUsdPerT;
+  const beView = breakevenView(be, result);
   const price = modelView.priceUsdPerT;
   const covered = be !== null && be <= price;
   const verdictText = !result.abatable
@@ -76,7 +83,13 @@ export function ModelRun({ mine, base, view, source, ran, onRun, resultsSlot, on
       : be === null
         ? `Not covered at ${usdPrice(price)}`
         : `Short by ${usdPerT(be - price)} a tonne`;
-  const spoken = `${mine.name}. ${be === null ? 'No break-even credit price' : `Break-even credit price ${usdPerT(be)} a tonne`}. ${verdictText}.`;
+  const spoken = `${mine.name}. ${
+    beView.kind === 'none'
+      ? 'No break-even credit price'
+      : beView.kind === 'free'
+        ? 'Pays without credits, break-even $0.00 a tonne'
+        : `Break-even credit price ${usdPerT(be!)} a tonne`
+  }. ${verdictText}.`;
 
   return (
     <>
@@ -89,9 +102,17 @@ export function ModelRun({ mine, base, view, source, ran, onRun, resultsSlot, on
           <div className="v2-peek-text">
             <span className="v2-peek-label">Break-even credit price</span>
             <span className="v2-peek-num" data-testid="v2-breakeven">
-              {be === null ? 'None' : usdPerT(be)}
-              {be === null ? null : <span className="v2-peek-unit"> a tonne</span>}
+              {beView.kind === 'none' ? 'No break-even' : beView.text}
+              {beView.kind === 'none' ? null : <span className="v2-peek-unit"> a tonne</span>}
             </span>
+            {beView.kind === 'value' ? null : (
+              <span className="v2-peek-free">
+                {beView.kind === 'free' ? beView.label : null}
+                <InfoTip label={beView.kind === 'free' ? 'Why is the break-even zero?' : 'Why is there no break-even?'}>
+                  {beView.tip}
+                </InfoTip>
+              </span>
+            )}
           </div>
           <VerdictPill verdict={result.abatable && covered ? 'ok' : 'short'}>{verdictText}</VerdictPill>
         </div>
@@ -106,6 +127,11 @@ export function ModelRun({ mine, base, view, source, ran, onRun, resultsSlot, on
       >
         {ran ? 'Run the model again' : 'Run the model'}
       </button>
+      {ran ? (
+        <button type="button" className="v2-see v2-press" data-testid="v2-see-results" onClick={onSeeResults}>
+          See the results
+        </button>
+      ) : null}
       {ran && resultsSlot
         ? createPortal(
             <ResultsV2
@@ -115,6 +141,7 @@ export function ModelRun({ mine, base, view, source, ran, onRun, resultsSlot, on
               source={source}
               priceUsdPerT={price}
               onEditInputs={onEditInputs}
+              onBackToMap={onBackToMap}
               settings={model.settings}
               data={resultsData}
             />,

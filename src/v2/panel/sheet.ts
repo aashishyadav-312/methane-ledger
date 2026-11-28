@@ -21,6 +21,8 @@ export const SHEET_DECELERATION_RATE = 0.998;
 export const SHEET_RUBBER_BAND = 0.55;
 /** Pointer travel before a press on the sheet's head counts as a drag (the 4px base grid of DESIGN.md). */
 export const SHEET_DRAG_SLOP_PX = 4;
+/** PLAN_V2_1 B1: a drag can start only on the grabber or within this many px of the sheet's top edge. */
+export const SHEET_DRAG_ZONE_PX = 28;
 /** Velocity is measured over the pointer samples of the last this many ms. */
 export const SHEET_VELOCITY_WINDOW_MS = 100;
 

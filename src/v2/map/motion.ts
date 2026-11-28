@@ -23,6 +23,7 @@ import {
   FLY_RHO,
   FLY_TARGET_K,
   MAP_AREA_DIM_OPACITY,
+  MAP_AREA_DOT_BOOST,
   MAP_DIM_OPACITY,
   MAP_FIT_BOUNDS_MARGIN_SHARE,
   MAP_HOLLOW_MIN_K,
@@ -73,6 +74,7 @@ export const HOVER = { scale: DOT_HOVER_SCALE, ms: DOT_HOVER_MS, tooltipFadeMs: 
 /** DESIGN_V2 "Motion", select: other dots fade to 45%, over the 320 ms of the panel slide they go with. */
 /** PLAN_V2_1 A3: dots outside the area on show, and the margin around a fitted area. */
 export const AREA_DIM_OPACITY = MAP_AREA_DIM_OPACITY;
+export const AREA_DOT_BOOST = MAP_AREA_DOT_BOOST;
 export const FIT_BOUNDS_MARGIN = MAP_FIT_BOUNDS_MARGIN_SHARE;
 
 export const SELECT = { dimOpacity: MAP_DIM_OPACITY, fadeMs: PANEL_SLIDE_MS } as const;
