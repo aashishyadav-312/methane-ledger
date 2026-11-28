@@ -89,9 +89,9 @@
 }
 
 .mmv2-coal {
-  fill: var(--land-coal);
-  stroke: var(--state-line, #cfc7b4);
-  stroke-width: 0.5px;
+  fill: var(--land-coal-v2, #d3cab4);
+  stroke: var(--state-line, #8a8170);
+  stroke-width: 1px;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }

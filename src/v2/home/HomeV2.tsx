@@ -60,11 +60,6 @@ interface Shown {
   closing: boolean;
 }
 
-interface ResultsGeom {
-  top: number;
-  vh: number;
-}
-
 /**
  * The v2 home (PLAN_V2 Step 6, V2-Home, V2-Mine-Open, V2-Phone): the full-screen map with its smog, the headline and
  * search, and, once a mine is chosen (search, map click or `#/mine/:id`), the fly-to, the inputs panel, the run and
@@ -178,13 +173,12 @@ export function HomeV2() {
   }, [areaKey, routeId, mapApi, phone]);
 
   // The page-load sequence, once.
-  const mapWrapRef = useRef<HTMLDivElement>(null);
   const leadRef = useRef<HTMLDivElement>(null);
   const played = useRef(false);
   useLayoutEffect(() => {
     if (played.current) return;
     played.current = true;
-    playLoad(mapWrapRef.current, leadRef.current, freeze, reduced);
+    playLoad(leadRef.current, freeze, reduced);
   }, [freeze, reduced]);
 
   const emitters = useMemo(
@@ -206,28 +200,8 @@ export function HomeV2() {
     return () => ro.disconnect();
   }, [stageEl]);
 
-  // Appendix E: the results' top and the viewport height give the docking progress p.
+  // Where the results section mounts, below the map.
   const [resultsSlot, setResultsSlot] = useState<HTMLDivElement | null>(null);
-  const [geom, setGeom] = useState<ResultsGeom | null>(null);
-  useEffect(() => {
-    if (!resultsSlot) return;
-    const measure = () => {
-      const top = resultsSlot.getBoundingClientRect().top + window.scrollY;
-      const vh = window.innerHeight;
-      const next = resultsSlot.offsetHeight > 0 ? { top, vh } : null;
-      setGeom((g) => (g === next || (g && next && g.top === next.top && g.vh === next.vh) ? g : next));
-    };
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver === 'function') {
-      ro = new ResizeObserver(measure);
-      ro.observe(resultsSlot);
-    }
-    window.addEventListener('resize', measure);
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, [resultsSlot]);
 
   // PLAN_V2_1 B3: the map no longer docks into a card; the results' own summary bar carries a small map. The dock
   // code stays in the map engine, unused, and the smog never switches to its docked mode.
@@ -276,7 +250,7 @@ export function HomeV2() {
       data-still={still ? 'true' : undefined}
     >
       <section ref={setStageEl} className="v2-home-stage" aria-label="Map and inputs">
-        <div ref={mapWrapRef} className="v2-home-map">
+        <div className="v2-home-map">
           <MineMapV2
             ref={setMap}
             data={data}
@@ -285,7 +259,7 @@ export function HomeV2() {
             areaLines={areaLines}
             onSelect={select}
             insets={phone ? HOME_INSETS_PHONE : HOME_INSETS_DESKTOP}
-            wheel={geom ? 'modifier' : 'zoom'}
+            wheel="modifier"
             dockProgress={0}
             reducedMotion={reduced || jump}
             smog={<SmogLayer emitters={emitters} viewBox={data.viewBox} mode={smogMode} map={mapApi} />}

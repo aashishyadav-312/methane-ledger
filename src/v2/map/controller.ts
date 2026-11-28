@@ -45,6 +45,9 @@ export interface ControllerOptions {
   onSettle(): void;
 }
 
+/** C1: how far past the fitted scale (as a share) the map counts as zoomed. */
+const ZOOMED_TOLERANCE = 0.001;
+
 type Zoom = ZoomBehavior<HTMLDivElement, unknown>;
 
 const toD3 = (t: MapTransform) => zoomIdentity.translate(t.x, t.y).scale(t.k);
@@ -86,6 +89,11 @@ export class MapController {
         if (!this.enabled) return false;
         const e = event as MouseEvent & WheelEvent;
         if (e.type === 'wheel') return this.wheelMode === 'zoom' || e.ctrlKey || e.metaKey;
+        // PLAN_V2_1 C1: at the fitted view a drag does nothing, so the page scrolls (a phone's thumb); a pinch still zooms.
+        if (!this.isZoomed()) {
+          if (e.type === 'mousedown') return false;
+          if (e.type === 'touchstart' && ((event as unknown as TouchEvent).touches?.length ?? 1) < 2) return false;
+        }
         return !e.ctrlKey && !e.button;
       })
       .on('start', (e: D3ZoomEvent<HTMLDivElement, unknown>) => {
@@ -99,6 +107,21 @@ export class MapController {
         if (!this.fly) this.opts.onSettle();
       });
     this.sel.call(this.zoom);
+    this.syncTouchAction(false);
+  }
+
+  /** Past the fitted view (a hair of tolerance for rounding). */
+  private isZoomed(): boolean {
+    return this.get().k > this.fit.k * (1 + ZOOMED_TOLERANCE);
+  }
+
+  private touchZoomed: boolean | null = null;
+
+  /** At the fitted view the page owns vertical panning; zoomed in, the map owns every touch. */
+  private syncTouchAction(zoomed: boolean) {
+    if (this.touchZoomed === zoomed) return;
+    this.touchZoomed = zoomed;
+    this.opts.surface.style.touchAction = zoomed ? 'none' : 'pan-y';
   }
 
   destroy() {
@@ -123,6 +146,7 @@ export class MapController {
       this.deep = deep;
       this.opts.overlay.classList.toggle('is-deep', deep);
     }
+    this.syncTouchAction(t.k > this.fit.k * (1 + ZOOMED_TOLERANCE));
     for (const cb of this.listeners) cb(t);
   }
 
