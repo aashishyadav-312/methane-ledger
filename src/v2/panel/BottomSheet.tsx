@@ -84,6 +84,10 @@ export function BottomSheet({
     sheetRef.current?.style.setProperty('--v2-sheet-visible', `${heights[snap]}px`);
   }, [heights, snap]);
 
+  // The drag follows the pointer on the window, so it keeps working when the finger or mouse leaves the sheet.
+  const stopListening = useRef<() => void>(() => {});
+  useEffect(() => () => stopListening.current(), []);
+
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || !open) return;
     // PLAN_V2_1 B1: only the grabber and the sheet's top strip start a drag; everything below it scrolls the page.
@@ -91,16 +95,30 @@ export function BottomSheet({
     if (!(e.target as HTMLElement).closest('.v2-sheet-grabber') && e.clientY - top > SHEET_DRAG_ZONE_PX) return;
     anim.current?.stop();
     drag.current = { pointerId: e.pointerId, startY: e.clientY, startH: h.get(), dragging: false, samples: [] };
+    const move = (ev: PointerEvent) => onPointerMove(ev);
+    const end = (ev: PointerEvent) => {
+      onPointerEnd(ev);
+      stopListening.current();
+    };
+    stopListening.current();
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    stopListening.current = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      stopListening.current = () => {};
+    };
   };
 
-  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+  const onPointerMove = (e: PointerEvent) => {
     const d = drag.current;
     if (!d || d.pointerId !== e.pointerId) return;
     const dy = d.startY - e.clientY;
     if (!d.dragging) {
       if (Math.abs(dy) < SHEET_DRAG_SLOP_PX) return;
       d.dragging = true;
-      e.currentTarget.setPointerCapture(e.pointerId);
     }
     const next = dragHeight(d.startH + dy, heights);
     h.set(next);
@@ -108,7 +126,7 @@ export function BottomSheet({
     while (d.samples.length > 2 && e.timeStamp - d.samples[0].t > SHEET_VELOCITY_WINDOW_MS) d.samples.shift();
   };
 
-  const onPointerEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
+  const onPointerEnd = (e: PointerEvent) => {
     const d = drag.current;
     if (!d || d.pointerId !== e.pointerId) return;
     drag.current = null;
@@ -152,9 +170,6 @@ export function BottomSheet({
       data-snap={snap}
       style={{ y, height: heights.full }}
       onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerEnd}
-      onPointerCancel={onPointerEnd}
     >
       {children(handle)}
     </motion.div>

@@ -112,7 +112,9 @@
 /* v2 tokens. Source: docs/DESIGN_V2.md "New tokens". Add-only: nothing above this line changes. */
 :root {
   --boundary: #1a1916;
-  --state-line: #cfc7b4;
+  --state-line: #8a8170;
+  /* PLAN_V2_1 C3: the coal states one step darker than the other land (v2 map only; v1 keeps --land-coal). */
+  --land-coal-v2: #d3cab4;
   /* PLAN_V2_1 B3: the mine's dot in the results' mini map. */
   --accent: #c0412b;
   /* The state view: the state's own boundary, and grey district lines inside it. */
@@ -120,7 +122,7 @@
   --district-line: #a8a398;
   /* RGB triplet of the smog particles, used as rgba(var(--smog), a). Never blue or purple. */
   --smog: 110, 101, 86;
-  --smog-max-alpha: 0.1;
+  --smog-max-alpha: 0.16;
   --glass: rgba(251, 250, 246, 0.84);
   --panel-w: 460px;
   --mini-w: 184px;

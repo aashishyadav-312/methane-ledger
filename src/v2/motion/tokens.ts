@@ -30,8 +30,8 @@ export const REDUCED_CROSSFADE_MS = 150;
 
 // ---------------------------------------------------------------- page load (the one orchestrated sequence)
 
-export const LOAD_MAP_FADE_MS = 600;
-export const LOAD_MAP_SCALE_FROM = 0.985;
+/** The headline and search fade in over this long (the map itself no longer moves on load, PLAN_V2_1 C1). */
+export const LOAD_FADE_MS = 600;
 /** The headline and search fade in this long after the map starts. */
 export const LOAD_HEADLINE_DELAY_MS = 120;
 /** The smog starts at 0 particles and reaches its steady density over this time. */
@@ -141,10 +141,10 @@ export const PHONE_MAX_W_PX = 768;
 /** RGB of every smog particle (`--smog`). Never blue or purple. */
 export const SMOG_RGB = [110, 101, 86] as const;
 /** Highest alpha of any single particle (`--smog-max-alpha`). */
-export const SMOG_MAX_ALPHA = 0.1;
+export const SMOG_MAX_ALPHA = 0.16;
 /** maxAlpha = base + span × strength. */
-export const SMOG_ALPHA_BASE = 0.05;
-export const SMOG_ALPHA_SPAN = 0.04;
+export const SMOG_ALPHA_BASE = 0.08;
+export const SMOG_ALPHA_SPAN = 0.06;
 /** The selected plume keeps this much more alpha in focus and docked modes. */
 export const SMOG_FOCUS_ALPHA_MULT = 1.3;
 
@@ -154,7 +154,7 @@ export const SMOG_STRENGTH_FLOOR = 0.08;
 export const SMOG_STRENGTH_CLOSED = 0.05;
 
 /** Overview spawn rate λ = this × strength, particles a second. */
-export const SMOG_RATE_PER_STRENGTH = 1.0;
+export const SMOG_RATE_PER_STRENGTH = 1.6;
 export const SMOG_FOCUS_SELECTED_MULT = 8;
 export const SMOG_FOCUS_OTHER_MULT = 0.3;
 /** Docked: only the selected mine, at this absolute rate (particles a second). */
@@ -193,8 +193,8 @@ export const SMOG_SPRITE_PX = 64;
  */
 export const SMOG_REFERENCE_VIEWPORT_PX = [1440, 900] as const;
 
-export const SMOG_BUDGET_DESKTOP = 700;
-export const SMOG_BUDGET_PHONE = 220;
+export const SMOG_BUDGET_DESKTOP = 1100;
+export const SMOG_BUDGET_PHONE = 360;
 export const SMOG_DPR_MAX = 1.5;
 
 /** Throttle: this many frames in a row over the slow limit halves every λ ... */

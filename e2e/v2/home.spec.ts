@@ -187,13 +187,13 @@ test.describe('v2 home', () => {
     await expect(sheet).toHaveAttribute('data-snap', 'half');
     await expect.poll(peekTop).toBe(844 - 422);
 
-    // A fast flick up on the grabber (the sheet's top 28px) projects past half to full.
+    // A flick up on the grabber (the sheet's top 28px) goes on to full, however fast the machine runs it.
     const head = sheet.locator('.v2-sheet-grabber');
     const hb = (await head.boundingBox())!;
     await page.mouse.move(hb.x + 40, hb.y + 22);
     await page.mouse.down();
     for (let i = 1; i <= 5; i++) {
-      await page.mouse.move(hb.x + 40, hb.y + 22 - i * 12);
+      await page.mouse.move(hb.x + 40, hb.y + 22 - i * 40);
       await page.waitForTimeout(16);
     }
     await page.mouse.up();
@@ -212,6 +212,39 @@ test.describe('v2 home', () => {
     await mini.click();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await ctx.close();
+  });
+});
+
+test.describe('home map input (PLAN_V2_1 C1)', () => {
+  test('the map does not move on load, and a drag at the fitted view does nothing', async ({ page }) => {
+    await page.goto('./#/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // No fade or scale on the map's wrapper, from the first frame.
+    expect(await page.locator('.v2-home-map').evaluate((el) => el.getAnimations().length)).toBe(0);
+    expect(await page.locator('.v2-home-map').evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+    const fit = await mapG(page).getAttribute('transform');
+    await page.mouse.move(900, 500);
+    await page.mouse.down();
+    await page.mouse.move(700, 400, { steps: 6 });
+    await page.mouse.up();
+    expect(await mapG(page).getAttribute('transform')).toBe(fit);
+  });
+
+  test('the wheel scrolls the page; Ctrl and the wheel zooms the map', async ({ page }) => {
+    await page.goto(`./#/mine/${MOONIDIH}`);
+    await expect(page.getByTestId('v2-breakeven')).toBeVisible();
+    await expect.poll(async () => (await mapG(page).getAttribute('transform')) ?? '').toContain('scale(');
+    await page.waitForTimeout(500);
+    const before = await mapG(page).getAttribute('transform');
+    await page.mouse.move(400, 500);
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    expect(await mapG(page).getAttribute('transform')).toBe(before);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.keyboard.down('Control');
+    await page.mouse.wheel(0, -300);
+    await page.keyboard.up('Control');
+    await expect.poll(() => mapG(page).getAttribute('transform')).not.toBe(before);
   });
 });
 
