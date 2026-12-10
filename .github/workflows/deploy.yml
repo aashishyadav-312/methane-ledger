@@ -1,7 +1,10 @@
 name: Deploy
+# v2 is the site root. v1 (built from main with its base overridden) is kept at /v1/, and /v2/ redirects to the root so
+# old links still work.
 on:
   push:
-    branches: [main]
+    branches: [main, v2]
+  workflow_dispatch:
 permissions:
   contents: read
   pages: write
@@ -14,15 +17,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: v2, path: v2 }
       - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+        with: { node-version-file: v2/.nvmrc }
+      - run: npm ci && npm run build
+        working-directory: v2
+      - uses: actions/checkout@v4
+        with: { ref: main, path: v1 }
+      - run: npm ci && npx vite build --base=/methane-ledger/v1/
+        working-directory: v1
+      - run: |
+          mkdir -p site && cp -r v2/dist/. site/
+          mkdir -p site/v1 && cp -r v1/dist/. site/v1/
+          mkdir -p site/v2
+          cat > site/v2/index.html <<'HTML'
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>Methane Ledger</title>
+          <script>location.replace('/methane-ledger/' + location.search + location.hash)</script>
+          <p>Moved to <a href="/methane-ledger/">the main page</a>.</p>
+          HTML
       - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
+        with: { path: site }
   deploy:
     needs: build
     runs-on: ubuntu-latest
