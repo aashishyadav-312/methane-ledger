@@ -116,7 +116,7 @@ describe('About menu', () => {
       '#/method',
       '#/assumptions',
       '#/sources',
-      '/methane-ledger/',
+      '/methane-ledger/v1/',
     ]);
     // Each page has its one-line description.
     for (const item of items.slice(0, 4)) expect(item.querySelector('.v2-menu-desc')?.textContent).toBeTruthy();

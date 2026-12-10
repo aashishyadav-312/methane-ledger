@@ -24,8 +24,8 @@ export const ABOUT_ITEMS: readonly AboutItem[] = [
   { key: 'sources', label: 'Sources', description: 'Where the mine, price and cost data come from', href: '#/sources' },
 ];
 
-/** The v1 site, served from the site root while v2 lives under `/v2/` (PLAN_V2 Step 0). */
-export const V1_SITE_HREF = '/methane-ledger/';
+/** The v1 site: v2 is the site root, and v1 is kept under `/v1/`. */
+export const V1_SITE_HREF = '/methane-ledger/v1/';
 
 export const V1_SITE_LABEL = 'Version 1 site';
 

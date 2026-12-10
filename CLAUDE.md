@@ -22,6 +22,6 @@ Moonidih (BCCL).
 - Follow-up fixes after the v2 launch: `docs/PLAN_V2_1.md`.
 - The design is `docs/DESIGN_V2.md` plus the mockups in `design/v2/*.dc.html` (reference only).
 - All v2 UI code lives in `src/v2/**`. The cross-step contract is `src/v2/contracts.ts`: add to it, never change signatures.
-- v1 code under `src/pages/**` stays working. v1 is served at the site root, v2 at `/methane-ledger/v2/`.
-- Build for the subpath with `npm run build:v2` (sets `BASE_PATH`). `reference/ref_v2.py` and `tests/golden/estimation_v2.json` are the v2 model source of truth.
+- v1 code under `src/pages/**` stays working. v2 is the site root (`/methane-ledger/`); v1 is kept at `/methane-ledger/v1/`, and `/methane-ledger/v2/` redirects to the root.
+- `npm run build` and `npm run build:v2` both build for the site root (`BASE_PATH` defaults to `/methane-ledger/`). `reference/ref_v2.py` and `tests/golden/estimation_v2.json` are the v2 model source of truth.
 - Motion skill: `.claude/skills/huashu-art-motion/SKILL.md` (references in `.claude/skills/huashu-art-motion/references/`, MIT licence kept alongside).

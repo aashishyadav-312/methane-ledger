@@ -1,5 +1,5 @@
 // Usage: node scripts/shots.mjs --step N [--only a,b] [--frames name@0,1.5,4]
-// Views flagged "v2" in shots.config.json are built and served under /methane-ledger/v2/.
+// Views are built and served under /methane-ledger/ (v2 is the site root).
 // --frames renders the named view at each listed second (frozen clock, ?freeze=<s>) into ONE contact-sheet image.
 // Builds once, serves `vite preview` on a free port, captures views to shots/step-N/<name>.png, then stops.
 import { spawn, execFileSync } from 'node:child_process';
@@ -45,8 +45,8 @@ const freePort = () =>
     });
   });
 
-const useV2 = views.some((v) => v.v2);
-const basePath = useV2 ? '/methane-ledger/v2/' : '/methane-ledger/';
+// v2 is the site root now, so every view is built and served under /methane-ledger/.
+const basePath = '/methane-ledger/';
 execFileSync('npm', ['run', 'build'], {
   stdio: 'ignore',
   shell: process.platform === 'win32',

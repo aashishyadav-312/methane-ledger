@@ -58,12 +58,12 @@ test.describe('links', () => {
     await expect(page).toHaveURL(new RegExp(`#/mine/${MOONIDIH}`));
   });
 
-  test('the About menu has "Version 1 site", and it points at the site root', async ({ page }) => {
+  test('the About menu has "Version 1 site", and it points at /v1/', async ({ page }) => {
     await page.goto('./#/');
     await page.getByRole('button', { name: /About/ }).click();
     const link = page.getByRole('menuitem', { name: /Version 1 site/ });
     await expect(link).toBeVisible();
-    await expect(link).toHaveAttribute('href', '/methane-ledger/');
+    await expect(link).toHaveAttribute('href', '/methane-ledger/v1/');
   });
 });
 
