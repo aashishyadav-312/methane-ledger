@@ -3,6 +3,9 @@ import minesMap from '../../src/generated/mines_map.json';
 import timeline from '../../src/generated/closure_timeline.json';
 
 const mines = minesMap.mines;
+// 311 Coal India mines from the closure workbook, then 93 mines that are not Coal India's (scripts/data/noncil.py).
+const cilMines = mines.filter((m) => (m as { coalIndia?: boolean }).coalIndia !== false);
+const otherMines = mines.filter((m) => (m as { coalIndia?: boolean }).coalIndia === false);
 interface TimelineEntry {
   runoutYear: number | null;
   runoutLabel: string;
@@ -18,26 +21,42 @@ const { _meta: timelineMeta, ...timelineById } = timeline as unknown as { _meta:
 const timelineMines = Object.entries(timelineById);
 
 describe('src/generated/mines_map.json', () => {
-  test('has 311 operating mines with unique ids', () => {
-    expect(mines).toHaveLength(311);
-    expect(new Set(mines.map((m) => m.id)).size).toBe(311);
+  test('has 311 Coal India mines and 93 others, with unique ids', () => {
+    expect(cilMines).toHaveLength(311);
+    expect(otherMines).toHaveLength(93);
+    expect(mines.slice(0, 311)).toEqual(cilMines);
+    expect(new Set(mines.map((m) => m.id)).size).toBe(404);
   });
 
   test('band counts', () => {
     const counts: Record<string, number> = {};
-    for (const m of mines) counts[m.band] = (counts[m.band] ?? 0) + 1;
+    for (const m of cilMines) counts[m.band] = (counts[m.band] ?? 0) + 1;
     expect(counts).toEqual({ by2031: 55, by2036: 25, by2050: 44, after2050: 142, nodate: 45 });
-    expect(minesMap.bands).toEqual({ by2031: 55, by2036: 25, by2050: 44, after2050: 142, nodate: 45, closed: 315 });
+    const all: Record<string, number> = {};
+    for (const m of mines) all[m.band] = (all[m.band] ?? 0) + 1;
+    expect(minesMap.bands).toEqual({ ...all, closed: minesMap.closed.length });
   });
 
-  test('315 closed mines', () => {
-    expect(minesMap.closed).toHaveLength(315);
+  test('315 Coal India closed mines (Annexure II), then closed mines of other owners from GEM', () => {
+    expect(minesMap.closed.filter((c) => /^(BCCL|CCL|ECL|MCL|NCL|NEC|SECL|WCL)$/.test(c.company)).length).toBe(315);
+    expect(minesMap.closed).toHaveLength(332);
+    for (const c of minesMap.closed) expect((c as { state?: string }).state).toBeTruthy();
   });
 
   test('mine types', () => {
     const types: Record<string, number> = {};
-    for (const m of mines) types[m.type] = (types[m.type] ?? 0) + 1;
+    for (const m of cilMines) types[m.type] = (types[m.type] ?? 0) + 1;
     expect(types).toEqual({ OC: 168, UG: 130, Mixed: 13 });
+  });
+
+  test('mines that are not Coal India carry their GEM match', () => {
+    const tata = otherMines.find((m) => m.id === 'tata-steel-sijua-colliery') as Record<string, unknown> | undefined;
+    expect(tata?.field).toBe('jharia');
+    expect(tata?.gemId).toBe('M1686');
+    for (const m of otherMines as Record<string, unknown>[]) {
+      expect(m.modelled).toBe(false);
+      expect(String(m.wbId)).toMatch(/^N\d+$/);
+    }
   });
 
   test('Moonidih', () => {
@@ -75,7 +94,7 @@ describe('src/generated/mines_map.json', () => {
 
 describe('src/generated/closure_timeline.json', () => {
   test('has one entry per mine, keyed by the same ids', () => {
-    expect(timelineMines).toHaveLength(311);
+    expect(timelineMines).toHaveLength(404);
     expect(timelineMines.map(([k]) => k).sort()).toEqual(mines.map((m) => m.id).sort());
   });
 

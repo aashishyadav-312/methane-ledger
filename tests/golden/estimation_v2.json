@@ -257,15 +257,15 @@
   }
  },
  "summary": {
-  "mines": 311,
+  "mines": 404,
   "by_status": {
-   "ok": 58,
-   "not_abatable": 211,
-   "no_output": 42
+   "ok": 62,
+   "not_abatable": 286,
+   "no_output": 56
   },
   "pays_at_15": 4,
   "pays_at_7": 1,
-  "er_total_ok_mt": 13.055207,
+  "er_total_ok_mt": 13.390878,
   "er_total_pays_at_15_mt": 7.724759,
   "cheapest": [
    [
@@ -297,8 +297,8 @@
     20.33
    ],
    [
-    "Shyam Sundarpur Colliery",
-    24.7
+    "Chasnalla Colliery",
+    24.32
    ]
   ]
  },

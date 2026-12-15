@@ -1,0 +1,23 @@
+reserve_row,gem_id_or_none,why
+# Rows of the "Non-CIL Mines" sheet (column No.) whose Global Coal Mine Tracker mine the name rule misses or gets wrong.
+316,M4442,JVR = Jalagam Vengala Rao; GEM's JVR I & II amalgamation
+318,M4446,Koyagudem OC II
+323,M1677,GEM AKA "GDK1&3"
+324,M1677,GEM AKA "2&2A and 5 Inclines"
+326,M1677,GEM's Godavarikhani Coal Mines is underground and surface; its output is split with rows 323 and 324
+329,M0618,Ramagundam OC-I is GEM's Ramagundam I
+333,M2821,GEM KTK 8&8A
+334,none,GEM lists Kakatiya Khani Open Cast-2 as closed
+335,M4444,GEM AKA "KTK OC III"
+338,M1733,Shanthikhani
+339,M2743,GEM AKA "Kalyankhani No.5 incline"
+345,M1727,Ravindrakhani-6
+347,M1729,GEM AKA "Ravindrakhani -New Tech Incline"
+351,none,No GEM mine named Srirampur OC
+352,M0534,GEM AKA "Indaram OCP Project"
+372,M4433,G & G B = Gangaramchak & Gangaramchak-Bhadulia
+373,M0641,Tara (East & West)
+380,M1686,GEM's Jharia Coal Mine is Tata Steel's Jharia Division (AKAs Jamadoba Colliery and Digwadih Colliery)
+381,M1686,Sijua is in Tata Steel's Jharia Division; output split by reserve
+382,M1686,Bhelatand is in Tata Steel's Jharia Division; output split by reserve
+357,none,GEM's Jitpur Coal Mine (M1689) is a proposed Terri Mining block; IISCO's Jitpur Colliery is not in GEM

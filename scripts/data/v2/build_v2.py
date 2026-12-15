@@ -81,6 +81,7 @@ COALFIELD_NAMES = {
     "sohagpur": "Sohagpur", "johilla": "Johilla", "chirimiri": "Chirimiri", "hasdeo": "Hasdeo",
     "bisrampur": "Bisrampur", "korba": "Korba", "mand": "Mand Raigarh", "talcher": "Talcher",
     "ib_valley": "IB Valley", "makum": "Makum",
+    **v1.noncil.EXTRA_COALFIELD_NAMES,
 }
 
 
@@ -254,7 +255,7 @@ def build(gem_path=GEM_XLSX, overrides_path=OVERRIDES_CSV):
     if gem is not None and fuzz is None:
         sys.exit("rapidfuzz is not installed. Run: npm run py:setup")
     overrides = read_overrides(overrides_path)
-    unknown = [m for m in overrides if m not in {x["id"] for x in v1_map["mines"]}]
+    unknown = [m for m in overrides if m not in {x["id"] for x in v1_map["mines"] if x.get("coalIndia") is not False}]
     if unknown:
         sys.exit(f"gem_overrides.csv names unknown mines: {unknown}")
 
@@ -263,6 +264,15 @@ def build(gem_path=GEM_XLSX, overrides_path=OVERRIDES_CSV):
         out = {k: v for k, v in m.items() if k not in DROPPED_V1_FIELDS}
         rate = (timeline.get(m["id"]) or {}).get("rateUsedMtPerYr")
         target_year = (timeline.get(m["id"]) or {}).get("yearAtTarget")
+        if m.get("coalIndia") is False:
+            # Not Coal India's: scripts/data/noncil.py already matched it to GEM and placed it. It is not in the
+            # Coal India match report.
+            out["positionQuality"] = "gem" if m.get("gemId") else "coalfield"
+            out["expectedClosureYear"] = None
+            out["degreeEstimate"] = degree_for(m)
+            out["searchKey"] = search_key(m["name"])
+            mines.append(out)
+            continue
         g, info = (None, dict(rule="no_gem_file", score="", km="", state_check="", note="")) if gem is None \
             else match_mine(m, gem, overrides)
         if g is not None:

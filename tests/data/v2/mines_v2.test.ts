@@ -6,18 +6,20 @@ import minesV2 from '../../../src/generated/v2/mines_v2.json';
 
 const jsonPath = fileURLToPath(new URL('../../../src/generated/v2/mines_v2.json', import.meta.url));
 const mines = minesV2.mines;
-const MAX_JSON_BYTES = 235_000;
+// 404 operating and 332 closed mines since v3 added the mines that are not Coal India's (about 56 kB gzipped).
+const MAX_JSON_BYTES = 300_000;
 const COS_LAT0 = Math.cos((22 * Math.PI) / 180);
 
 describe('src/generated/v2/mines_v2.json', () => {
-  test('has 311 mines and 315 closed mines', () => {
-    expect(mines).toHaveLength(311);
-    expect(minesV2.closedMines).toHaveLength(315);
+  test('has 404 mines (311 Coal India) and 332 closed mines', () => {
+    expect(mines).toHaveLength(404);
+    expect(mines.filter((m) => (m as { coalIndia?: boolean }).coalIndia !== false)).toHaveLength(311);
+    expect(minesV2.closedMines).toHaveLength(332);
   });
 
   test('ids equal the v1 ids, in the same order', () => {
     expect(mines.map((m) => m.id)).toEqual(minesV1.mines.map((m) => m.id));
-    expect(new Set(mines.map((m) => m.id)).size).toBe(311);
+    expect(new Set(mines.map((m) => m.id)).size).toBe(404);
   });
 
   test('every position is inside the view box', () => {
@@ -32,7 +34,7 @@ describe('src/generated/v2/mines_v2.json', () => {
 
   test('band counts are unchanged from v1', () => {
     const counts: Record<string, number> = {};
-    for (const m of mines) counts[m.band] = (counts[m.band] ?? 0) + 1;
+    for (const m of mines.slice(0, 311)) counts[m.band] = (counts[m.band] ?? 0) + 1;
     expect(counts).toEqual({ by2031: 55, by2036: 25, by2050: 44, after2050: 142, nodate: 45 });
     expect(minesV2.bands).toEqual(minesV1.bands);
   });
