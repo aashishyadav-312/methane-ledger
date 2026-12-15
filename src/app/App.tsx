@@ -24,6 +24,7 @@ const SITE = 'Methane Ledger';
 
 const TITLES: Record<Route['name'], string> = {
   map: SITE,
+  find: `Find a mine · ${SITE}`,
   mine: `Mine model · ${SITE}`,
   state: `State view · ${SITE}`,
   company: `Company view · ${SITE}`,
@@ -39,6 +40,7 @@ const TITLES: Record<Route['name'], string> = {
 function RouteView({ route }: { route: Route }) {
   switch (route.name) {
     case 'map':
+    case 'find':
     case 'state':
     case 'company':
       return <HomeV2 />;
@@ -63,7 +65,7 @@ function RouteView({ route }: { route: Route }) {
 
 /** The home is a full-screen view under a floating header; every other page is a header bar, the page and a footer. */
 function layoutFor(route: Route): 'map' | 'page' {
-  if (route.name === 'map' || route.name === 'state' || route.name === 'company') return 'map';
+  if (route.name === 'map' || route.name === 'find' || route.name === 'state' || route.name === 'company') return 'map';
   if (route.name === 'mine') return MINE_LAYOUT;
   return 'page';
 }

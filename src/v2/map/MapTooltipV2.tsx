@@ -32,7 +32,7 @@ export function createHoverStore() {
 }
 export type HoverStore = ReturnType<typeof createHoverStore>;
 
-function Body({ target }: { target: HoverTarget }) {
+function Body({ target, describe }: { target: HoverTarget; describe?: (id: string) => string | null }) {
   if (target.kind === 'closed') {
     const m = target.mine;
     return (
@@ -68,6 +68,7 @@ function Body({ target }: { target: HoverTarget }) {
           </>
         )}
       </span>
+      {describe?.(m.id) ? <span className="mmv2-tip-capture">{describe(m.id)}</span> : null}
       {m.positionQuality === 'coalfield' ? <span className="mmv2-tip-note">Approximate position</span> : null}
     </>
   );
@@ -77,7 +78,7 @@ function Body({ target }: { target: HoverTarget }) {
  * The hover tooltip. It fades in over 125 ms the first time, then moves between dots with no delay or fade while it
  * stays open (DESIGN_V2 "Motion", hover). Placed with `transform`, origin at the dot.
  */
-export function MapTooltipV2({ store }: { store: HoverStore }) {
+export function MapTooltipV2({ store, describe }: { store: HoverStore; describe?: (id: string) => string | null }) {
   const hover = useSyncExternalStore(store.subscribe, store.get, store.get);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -108,7 +109,7 @@ export function MapTooltipV2({ store }: { store: HoverStore }) {
   if (!hover) return null;
   return (
     <div ref={ref} className="mmv2-tip" role="tooltip">
-      <Body target={hover.target} />
+      <Body target={hover.target} describe={describe} />
     </div>
   );
 }
