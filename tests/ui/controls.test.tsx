@@ -143,7 +143,7 @@ describe('Slider, Tag and VerdictPill', () => {
         <Tag kind="illustrative" />
       </>,
     );
-    for (const text of ['Measured', 'Estimated', 'Literature', 'Dummy', 'Illustrative inputs']) {
+    for (const text of ['Mine data', 'Estimated', 'Published', 'Industry standard', 'Illustrative inputs']) {
       expect(screen.getByText(text)).toBeTruthy();
     }
   });

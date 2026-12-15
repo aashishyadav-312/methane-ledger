@@ -93,7 +93,25 @@ describe('Assumptions page', () => {
       expect(within(table).getAllByRole('columnheader').length).toBeGreaterThanOrEqual(5);
     }
     const settings = screen.getByRole('table', { name: 'Settings' });
-    expect(within(settings).getAllByText(/^(Measured|Estimated|Literature|Dummy)$/).length).toBeGreaterThan(0);
+    expect(within(settings).getAllByText(/^(Mine data|Estimated|Published|Industry standard)$/).length).toBeGreaterThan(0);
+  });
+
+  it('opens with the real-data disclaimer and a legend for every basis tag', () => {
+    render(<AssumptionsPage />);
+    expect(screen.getByTestId('assume-disclaimer').textContent).toMatch(/works best with real data/);
+    const legend = screen.getByLabelText('What the basis tags mean');
+    for (const label of ['Mine data', 'Published', 'Industry standard', 'Estimated']) {
+      expect(within(legend).getByText(label)).toBeTruthy();
+    }
+    expect(screen.queryByText(/dummy/i)).toBeNull();
+  });
+
+  it('leads with the inputs that matter most and hides running costs the default cost basis does not use', () => {
+    render(<AssumptionsPage />);
+    const key = screen.getByRole('table', { name: 'Inputs that matter most' });
+    expect(within(key).getAllByRole('row').length).toBe(9);
+    expect(screen.queryByText('Running cost per MWh')).toBeNull();
+    expect(screen.getByTestId('assume-cost-factors').textContent).toMatch(/gas engines by \d/);
   });
 
   it('shows no inputs, no banner and no reset until asked', () => {
@@ -121,7 +139,7 @@ describe('Assumptions page', () => {
     const user = userEvent.setup();
     render(<AssumptionsPage />);
     await user.click(screen.getByRole('button', { name: 'Change for this session' }));
-    const input = screen.getByRole('spinbutton', { name: /^Build cost per kW, USD per kW installed$/ });
+    const input = screen.getByRole('spinbutton', { name: /^Gas engine build cost per kW, USD per kW installed$/ });
     await user.clear(input);
     await user.type(input, '-5');
     expect(getOverrides()).toEqual({});

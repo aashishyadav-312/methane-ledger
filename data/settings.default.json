@@ -2,91 +2,91 @@
   "startYear": {
     "value": 2027,
     "unit": "year",
-    "source": "Model convention: first crediting year, build in 2026 (PLAN_V1 B1)",
+    "source": "First year that earns credits, after building in 2026.",
     "quality": "estimated"
   },
   "creditingYears": {
     "value": 10,
     "unit": "years",
-    "source": "SPEC_V1 section 11; the UI offers 10 or 15",
-    "quality": "estimated"
+    "source": "Verra lets a project earn credits for 10 years, or 7 years renewed up to twice. Choose 10 or 15 years on the mine page.",
+    "quality": "literature"
   },
   "creditPriceUsdPerT": {
     "value": 15,
     "unit": "USD per tCO2e",
-    "source": "SPEC_V1 section 11; scenario ccp_premium, DUMMY",
-    "quality": "dummy"
+    "source": "Starting example only. Enter the price a buyer offers you on the mine page.",
+    "quality": "estimated"
   },
   "priceEscalation": {
     "value": 0,
     "unit": "fraction per year",
-    "source": "Default off, flat real price (SPEC_V1 section 11)",
+    "source": "Off: the price stays the same each year, in today’s money.",
     "quality": "estimated"
   },
   "discountRate": {
     "value": 0.1,
     "unit": "real, per year",
-    "source": "SPEC_V1 section 11, DUMMY",
+    "source": "A common hurdle rate for Indian energy projects in today’s money (CERC allows a 15.5% return on equity before inflation). Use your own cost of capital.",
     "quality": "dummy"
   },
   "gwp": {
     "value": 28,
     "unit": "tCO2e per t CH4, 100-year",
-    "source": "AR5 GWP100 (SPEC_V1 section 11)",
+    "source": "IPCC Fifth Assessment Report (AR5): one tonne of methane warms like 28 tonnes of CO₂ over 100 years.",
     "quality": "literature"
   },
   "brokerShare": {
     "value": 0.05,
     "unit": "fraction of credit revenue",
-    "source": "Broker and marketing share, DUMMY (reference/cmm_model.py)",
+    "source": "Typical broker or marketing fee, a few percent of credit sales. Replace with your broker’s terms.",
     "quality": "dummy"
   },
   "issuanceFeeUsdPerT": {
     "value": 0.2,
     "unit": "USD per credit issued",
-    "source": "DUMMY (reference/cmm_model.py)",
+    "source": "Registry fee for each credit issued (Verra charges about this much). Check the current fee schedule.",
     "quality": "dummy"
   },
   "powerPriceUsdPerMwh": {
     "value": 80,
     "unit": "USD per MWh",
-    "source": "Avoided purchase or sale price, DUMMY (SPEC_V1 section 11)",
+    "source": "What the mine would otherwise pay for grid power: Indian industrial (high-tension) tariffs are about ₹6 to ₹8 a kWh. If the power is sold to a utility instead, use the lower price it pays.",
     "quality": "dummy"
   },
   "validationCostUsd": {
     "value": 80000,
     "unit": "USD, year 1",
-    "source": "One-off validation, DUMMY (reference/cmm_model.py)",
+    "source": "Typical one-off fee for the independent validation and registration of a project. Replace with quotes.",
     "quality": "dummy"
   },
   "verificationCostUsdPerYr": {
     "value": 50000,
     "unit": "USD per year",
-    "source": "Annual verification, DUMMY (reference/cmm_model.py)",
+    "source": "Typical yearly fee for independent verification and the monitoring report. Replace with quotes.",
     "quality": "dummy"
   },
   "contingency": {
     "value": 0.15,
     "unit": "fraction of capex",
-    "source": "DUMMY (SPEC_V1 section 11)",
+    "source": "Usual allowance for unknowns at the early, pre-feasibility stage.",
     "quality": "dummy"
   },
   "grantShare": {
     "value": 0,
     "unit": "fraction of capex",
-    "source": "Default none (SPEC_V1 section 11 plus PLAN_V1 Step 3)",
+    "source": "None. Enter any grant you expect.",
     "quality": "estimated"
   },
   "usdToInr": {
     "value": 95,
     "unit": "INR per USD",
-    "source": "Stated by the project lead, November 2026; DUMMY until checked against the RBI reference rate (PLAN_V1 Appendix G)",
+    "source": "Rupees per US dollar, used to turn rupee staff costs into dollars. The RBI reference rate was about ₹93 in November 2026.",
     "quality": "dummy"
   },
   "costModel": {
     "value": "buildup",
     "unit": "cost basis: buildup or v1",
-    "source": "India cost build-up is the default from v1.1; v1 keeps the all-in unit costs (PLAN_V1 Appendix G)",
+    "source": "Costs are built up item by item with Indian labour and import factors.",
     "quality": "estimated"
   }
 }

@@ -158,7 +158,7 @@ test.describe('About pages', () => {
   test('Assumptions lists the estimation parameters with sources and quality tags', async ({ page }) => {
     await page.goto('#/assumptions');
     const table = page.getByTestId('estimation-table');
-    await expect(table.getByRole('heading', { name: 'Estimated inputs for every mine' })).toBeVisible();
+    await expect(table.getByRole('heading', { name: 'Gas at mines without their own data' })).toBeVisible();
     await expect(table.locator('tbody tr').first()).toContainText('Estimated');
     expect(await table.locator('tbody tr').count()).toBeGreaterThan(15);
   });
