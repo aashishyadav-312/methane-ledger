@@ -2,6 +2,8 @@ name: Deploy
 # v2 is the site root. v1 (built from main with its base overridden) is kept at /v1/, and /v2/ redirects to the root so
 # old links still work. v3 (the next version, under test) is built from the v3 branch and served at /v3/.
 # Every push to main, v2 or v3 runs that branch's own copy of this file, so keep the copies identical.
+# The github-pages environment only accepts deploys from main and v2, so a push to v3 does not deploy itself: the
+# relay job re-runs this workflow on v2, which builds all three branches.
 on:
   push:
     branches: [main, v2, v3]
@@ -10,11 +12,20 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write
 concurrency:
-  group: pages
+  group: ${{ github.ref == 'refs/heads/v3' && 'pages-relay' || 'pages' }}
   cancel-in-progress: true
 jobs:
+  relay:
+    if: github.ref == 'refs/heads/v3'
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref v2
+        env:
+          GH_TOKEN: ${{ github.token }}
   build:
+    if: github.ref != 'refs/heads/v3'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
