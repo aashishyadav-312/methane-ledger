@@ -107,10 +107,19 @@
   color: var(--short-fg);
 }
 
+.v2-find-lastword {
+  white-space: nowrap;
+}
+
+/* The list's own frame: the area panel's body, with the panel's side margins on a desktop. */
+.v2-find .v2-panel-body.v2-area-body {
+  padding: 0 28px 16px;
+}
+
 .v2-find-empty,
 .v2-find-foot {
   margin: 0;
-  padding: 14px 28px 0;
+  padding: 14px 0 0;
   font-size: 13px;
   line-height: 1.5;
   color: var(--ink-3);
@@ -125,6 +134,11 @@
 .v2-panel--sheet.v2-find .v2-find-controls {
   gap: 8px;
   padding: 2px 20px 10px;
+}
+
+.v2-panel--sheet.v2-find .v2-find-empty,
+.v2-panel--sheet.v2-find .v2-find-foot {
+  padding: 14px 20px 0;
 }
 
 .v2-panel--sheet.v2-find .v2-find-show button {
