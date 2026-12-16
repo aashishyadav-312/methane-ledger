@@ -18,7 +18,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: e2e
         run: |
-          if [ "${{ github.base_ref }}" = "v2" ]; then
+          # v2 and v3 serve the v2 app at the root, so the v1 specs (e2e/*.spec.ts) cannot pass against them.
+          if [ "${{ github.base_ref }}" = "v2" ] || [ "${{ github.base_ref }}" = "v3" ]; then
             npx playwright test e2e/v2
           else
             npm run e2e
