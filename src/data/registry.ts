@@ -53,7 +53,7 @@ const PCT: Ranged = { min: 0, max: 1, step: 0.01 };
 const BOOL: Ranged = { min: 0, max: 1, step: 1 };
 
 /** Finance parameters have no data file yet: they are the illustration's knobs from reference/ref_v1.py `FIN`. */
-const FINANCE_SOURCE = 'DUMMY. Illustration parameters from reference/ref_v1.py FIN (PLAN_V1 Appendix B8)';
+const FINANCE_SOURCE = 'Example loan terms for an Indian energy project. Replace with your lender\u2019s terms.';
 
 /* ---------- settings ---------- */
 

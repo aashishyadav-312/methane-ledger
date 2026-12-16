@@ -74,7 +74,8 @@ describe('findMines', () => {
     const be = rows.map((r) => (r.capture.kind === 'works' ? r.capture.breakevenUsdPerT : NaN));
     expect(be).toEqual([...be].sort((a, b) => a - b));
     for (const b of be) expect(b).toBeLessThanOrEqual(DEFAULT_PRICE_USD_PER_T);
-    expect(rows[0]?.mine.id).toBe('bccl-moonidih');
+    // At the default settings AMP Colliery and Moonidih both pay without credits (break-even below zero).
+    expect(rows.slice(0, 2).map((r) => r.mine.id)).toEqual(['bccl-amp-colliery', 'bccl-moonidih']);
   });
 
   it('lists more mines at a higher price', () => {

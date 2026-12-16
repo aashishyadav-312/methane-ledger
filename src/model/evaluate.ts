@@ -22,20 +22,65 @@ import {
   type ProjectComponents,
 } from './finance';
 import { buildupFlows } from './costs';
+import { designProject } from './design';
 import { buildStreams } from './streams';
 import { buildTimeline, type Timeline } from './timeline';
 
 export interface ProjectFlows {
   components: ProjectComponents;
   cashflows: StreamCashflow[];
+  /** The streams the flows are for: the input streams, or the cheapest project's (see `designProject`). */
+  streams: StreamInput[];
+  /** Set with `settings.projectDesign === 'cheapest'`: the break-even with every qualifying stream treated. */
+  allStreamsBreakevenUsdPerT?: number | null;
+}
+
+/** Which streams the user pinned to a technology; the cheapest-project search keeps those as they are. */
+export interface DesignContext {
+  powerOfftake: boolean;
+  fixedKinds: ReadonlySet<StreamInput['kind']>;
+}
+
+/** The design context of a mine: its power offtake and its technology overrides. */
+export function designContext(mine: Pick<MineInput, 'powerOfftake' | 'techOverride'>): DesignContext {
+  const fixed = Object.entries(mine.techOverride ?? {})
+    .filter(([, t]) => t !== undefined)
+    .map(([k]) => k as StreamInput['kind']);
+  return { powerOfftake: mine.powerOfftake, fixedKinds: new Set(fixed) };
 }
 
 /**
  * The one place project flows are built; `evaluate`, `financing`, `waterfall`, `tornado` and `explain` all come here.
+ * With `settings.projectDesign === 'cheapest'` the streams are first narrowed to the cheapest project
+ * (`designProject`); `context` says which streams the user pinned (missing: none, with power offtake).
  * With `settings.costModel === 'buildup'` the cost build-up applies (needs `costs`); otherwise v1's all-in unit
  * costs: capex = (stream capex + monitoring) x (1 - grant).
  */
 export function projectFlows(
+  streams: StreamInput[],
+  settings: Settings,
+  tech: TechLibrary,
+  constants: Constants,
+  costs?: CostParams,
+  context: DesignContext = { powerOfftake: true, fixedKinds: new Set() },
+): ProjectFlows {
+  if (settings.projectDesign !== 'cheapest') return flowsFor(streams, settings, tech, constants, costs);
+  const design = designProject(
+    streams,
+    settings,
+    tech,
+    context.powerOfftake,
+    context.fixedKinds,
+    (candidate) => flowsFor(candidate, settings, tech, constants, costs).components,
+  );
+  return {
+    ...flowsFor(design.streams, settings, tech, constants, costs),
+    allStreamsBreakevenUsdPerT: design.allStreamsBreakevenUsdPerT,
+  };
+}
+
+/** Project flows for exactly these streams. */
+function flowsFor(
   streams: StreamInput[],
   settings: Settings,
   tech: TechLibrary,
@@ -46,7 +91,7 @@ export function projectFlows(
     if (costs === undefined) {
       throw new Error('settings.costModel is "buildup" but no cost parameters were given (data/costs.json)');
     }
-    return buildupFlows(streams, settings, tech, constants, costs);
+    return { ...buildupFlows(streams, settings, tech, constants, costs), streams };
   }
   const n = settings.creditingYears;
   const cashflows = streams.map((s) => streamCashflow(s, settings, tech, constants));
@@ -68,7 +113,7 @@ export function projectFlows(
     { length: n },
     (_, i) => settings.verificationCostUsdPerYr + (i === 0 ? settings.validationCostUsd : 0),
   );
-  return { components: { capexUsd, erTco2e, energyRevUsd, opexUsd, mrvUsd }, cashflows };
+  return { components: { capexUsd, erTco2e, energyRevUsd, opexUsd, mrvUsd }, cashflows, streams };
 }
 
 function dedupe(warnings: Warning[]): Warning[] {
@@ -77,15 +122,17 @@ function dedupe(warnings: Warning[]): Warning[] {
 
 /** Evaluate prepared streams. `evaluate` is the usual entry point; this one lets callers adjust streams first. */
 export function evaluateStreams(
-  streams: StreamInput[],
+  inputStreams: StreamInput[],
   settings: Settings,
   tech: TechLibrary,
   constants: Constants,
   timeline: Timeline,
   costs?: CostParams,
+  context?: DesignContext,
 ): Result {
   const n = settings.creditingYears;
-  const { components: c, cashflows } = projectFlows(streams, settings, tech, constants, costs);
+  const flows = projectFlows(inputStreams, settings, tech, constants, costs, context);
+  const { components: c, cashflows, streams } = flows;
   const price = priceByYear(settings.creditPriceUsdPerT, settings.priceEscalation, n);
   const netCreditUsdPerT = price.map((p) => p * (1 - settings.brokerShare) - settings.issuanceFeeUsdPerT);
 
@@ -152,6 +199,9 @@ export function evaluateStreams(
     streams: streamResults,
     warnings,
     ...(c.costs ? { costs: c.costs } : {}),
+    ...(flows.allStreamsBreakevenUsdPerT !== undefined
+      ? { allStreamsBreakevenUsdPerT: flows.allStreamsBreakevenUsdPerT }
+      : {}),
   };
 }
 
@@ -168,5 +218,5 @@ export function evaluate(
 ): Result {
   const timeline = buildTimeline(mine, settings);
   const streams = buildStreams(mine, settings, tech, timeline);
-  return evaluateStreams(streams, settings, tech, constants, timeline, costs);
+  return evaluateStreams(streams, settings, tech, constants, timeline, costs, designContext(mine));
 }

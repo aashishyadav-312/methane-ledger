@@ -116,6 +116,7 @@ const TECH_TEXT: Record<Tech, string> = {
 /** "How it is destroyed" for the stream table. */
 export function techText(stream: StreamResult): string {
   if (stream.status === 'needs_enrichment') return 'Too dilute to destroy';
+  if (stream.status === 'left_out') return 'Left out: it would raise the break-even';
   if (stream.status === 'no_gas' || stream.tech === null) return 'No gas in this period';
   const base = TECH_TEXT[stream.tech];
   return stream.kind === 'amm' ? `${base}, sealed shafts` : base;

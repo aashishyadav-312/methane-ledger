@@ -71,8 +71,12 @@ test.afterAll(async () => {
 
 const FONT_HOSTS = /fonts\.(googleapis|gstatic)\.com/;
 
-/** Opens `#/__results?<query>` with fonts blocked (they are not under test) and console errors collected. */
-async function open(page: Page, query = `m=${MOONIDIH}`, opts: { fonts?: boolean } = {}) {
+/**
+ * Opens `#/__results?<query>` with fonts blocked (they are not under test) and console errors collected. The default
+ * is Moonidih on the v2 reference project (`pd=all`), whose break-even is above zero, so the count-up, the NPV
+ * crossing and the structures have something to show. The v3 default, the cheapest project, has its own tests below.
+ */
+async function open(page: Page, query = `m=${MOONIDIH}&pd=all`, opts: { fonts?: boolean } = {}) {
   const errors: string[] = [];
   page.on('console', (m) => {
     if (m.type() === 'error' && !FONT_HOSTS.test(m.text()) && !FONT_HOSTS.test(m.location().url)) errors.push(m.text());
@@ -151,7 +155,7 @@ test.describe('results dashboard', () => {
   });
 
   test('the economics card shows the discount rate that was set', async ({ page }) => {
-    await open(page, `m=${MOONIDIH}&dr=0.12`);
+    await open(page, `m=${MOONIDIH}&pd=all&dr=0.12`);
     const card = page.getByTestId('results-economics');
     await expect(card.getByTestId('econ-discount')).toContainText('12%');
     await expect(card.getByTestId('econ-gwp')).toContainText('28 (100-year, AR5)');
@@ -236,11 +240,28 @@ test.describe('phone', () => {
 test.describe('AMP Colliery estimate', () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
-  test('shows its own break-even and crossover', async ({ page }) => {
-    await open(page, 'm=bccl-amp-colliery');
+  test('on the v2 reference project: its own break-even and crossover', async ({ page }) => {
+    await open(page, 'm=bccl-amp-colliery&pd=all');
     await expect(page.getByTestId('results-breakeven')).toHaveText('$4.49');
     await expect(page.getByTestId('closure-crossover')).toHaveText('Engines cheaper from 2032');
     await expect(page.getByText('Estimated inputs')).toBeVisible();
+  });
+
+  test('at the defaults (cheapest project): power pays for it, and engines win from 2030', async ({ page }) => {
+    await open(page, 'm=bccl-amp-colliery');
+    await expect(page.getByTestId('results-breakeven')).toHaveText('$0.00');
+    await expect(page.getByTestId('results-verdict')).toHaveText('Pays without credits');
+    await expect(page.getByTestId('closure-crossover')).toHaveText('Engines cheaper from 2030');
+  });
+});
+
+test.describe('Moonidih at the defaults (cheapest project)', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+
+  test('drained gas to engines, ventilation air left out: power pays for the project', async ({ page }) => {
+    await open(page, `m=${MOONIDIH}`);
+    await expect(page.getByTestId('results-breakeven')).toHaveText('$0.00');
+    await expect(page.getByTestId('results-verdict')).toHaveText('Pays without credits');
   });
 });
 

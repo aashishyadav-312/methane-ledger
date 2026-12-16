@@ -24,13 +24,17 @@ const timeline = JSON.parse(readFileSync(resolve(ROOT, 'src/generated/closure_ti
 
 const MOONIDIH = 'bccl-moonidih';
 const AMP = 'bccl-amp-colliery';
-/** The Moonidih record's break-even at its own closure year, drained gas to power (Appendix C goldens). */
-const MOONIDIH_BE = golden.closure_curve.moonidih_record.curve.power[String(timeline[MOONIDIH].runoutYear)];
-const AMP_BE = golden.cases[AMP].breakeven!;
+/** The cheapest project's break-evens (tests/golden/design_v3.json): Moonidih at its own closure year, and AMP Colliery. */
+const design = JSON.parse(readFileSync(resolve(ROOT, 'tests/golden/design_v3.json'), 'utf8')) as {
+  cases: Record<string, { breakeven: number }>;
+};
+const MOONIDIH_BE = design.cases[`moonidih_record_${timeline[MOONIDIH].runoutYear}`].breakeven;
+const AMP_BE = design.cases[AMP].breakeven;
 /** An opencast mine the estimate cannot abate, from the goldens. */
 const OPENCAST = Object.values(golden.cases).find((c) => c.type === 'OC' && c.modelStatus === 'not_abatable')!;
 
-const money = (x: number) => `$${x.toFixed(2)}`;
+/** A break-even as shown: below zero it reads $0.00 (pays without credits). */
+const money = (x: number) => `$${Math.max(0, x).toFixed(2)}`;
 
 async function search(page: Page, text: string) {
   const box = page.getByRole('combobox', { name: 'Search mines' });

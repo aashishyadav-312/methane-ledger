@@ -31,6 +31,7 @@ function row(key: string, label: string, w: Wrapped<number>): EstimationRow {
 }
 
 const GRADE_LABEL = { '1': 'Degree I', '2': 'Degree II', '3': 'Degree III' } as const;
+const GRADE_WORD = { '1': 'least gassy', '2': 'moderately gassy', '3': 'very gassy' } as const;
 
 export function estimationGroups(record: EstimationRecord = getEstimationRecord()): EstimationGroup[] {
   const byField = record.degreeByField;
@@ -41,7 +42,7 @@ export function estimationGroups(record: EstimationRecord = getEstimationRecord(
     const d = record.byDegree[g];
     return {
       id: `grade-${g}`,
-      title: `${GRADE_LABEL[g]} underground mines`,
+      title: `${GRADE_LABEL[g]} underground mines (${GRADE_WORD[g]})`,
       rows: [
         row(`${g}.se`, 'Methane per tonne of coal', d.specificEmissionM3PerT),
         row(`${g}.drained`, 'Share of methane that is drained', d.drainedShare),
@@ -53,7 +54,7 @@ export function estimationGroups(record: EstimationRecord = getEstimationRecord(
   return [
     {
       id: 'gassiness',
-      title: 'Gassiness grade by coalfield',
+      title: 'Gassiness grade, by coalfield',
       rows: [
         {
           key: 'degreeByField',
@@ -69,7 +70,7 @@ export function estimationGroups(record: EstimationRecord = getEstimationRecord(
     ...grades,
     {
       id: 'other',
-      title: 'Opencast, mixed mines, closure and capture',
+      title: 'Opencast and mixed mines, gas after closure, and capture',
       rows: [
         row('opencast', 'Methane per tonne of coal, opencast', record.opencastSpecificEmissionM3PerT),
         row('mixed', 'Underground share of a mixed mine', record.mixedUndergroundShare),

@@ -179,3 +179,16 @@
   flex-direction: column;
   gap: 8px;
 }
+
+/* The numbered formula list: each step has a name, its formula in a box, then a line of explanation. */
+.doc-formulas {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-left: 1.4em;
+}
+
+.doc-formulas .doc-formula {
+  display: block;
+  margin: 8px 0;
+}

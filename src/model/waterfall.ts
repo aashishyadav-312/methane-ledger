@@ -1,5 +1,5 @@
 import type { Constants, CostParams, MineInput, OpexType, Settings, TechLibrary } from './types';
-import { projectFlows } from './evaluate';
+import { designContext, projectFlows } from './evaluate';
 import { pv, priceByYear, type ProjectComponents } from './finance';
 import { buildStreams } from './streams';
 import { buildTimeline } from './timeline';
@@ -17,7 +17,7 @@ export function mineComponents(
 ): ProjectComponents {
   const timeline = buildTimeline(mine, settings);
   const streams = buildStreams(mine, settings, tech, timeline);
-  return projectFlows(streams, settings, tech, constants, costs).components;
+  return projectFlows(streams, settings, tech, constants, costs, designContext(mine)).components;
 }
 
 /** The break-even credit price split into its parts, in USD per tCO2e. The parts sum to `totalUsdPerT` (P*). */

@@ -118,3 +118,52 @@
 .assume-reset:hover {
   color: var(--ink);
 }
+
+.assume-disclaimer {
+  max-width: 760px;
+  padding: 14px var(--card-pad);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ink-2);
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+
+.assume-disclaimer p {
+  margin: 0;
+  font-size: var(--fs-label);
+  color: var(--ink-2);
+}
+
+.assume-disclaimer strong {
+  color: var(--ink);
+}
+
+.assume-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px 24px;
+  max-width: 1040px;
+  margin: 0;
+}
+
+.assume-legend > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.assume-legend dt {
+  margin: 0;
+}
+
+.assume-legend dd {
+  margin: 0;
+  font-size: var(--fs-label);
+  color: var(--ink-2);
+}
+
+.assume-details .doc-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}

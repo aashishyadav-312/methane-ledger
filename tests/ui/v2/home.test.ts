@@ -2,6 +2,7 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import golden from '../../golden/estimation_v2.json';
+import design from '../../golden/design_v3.json';
 import { useMineModel } from '../../../src/pages/MinePage/useMineModel';
 import { dockProgressAt } from '../../../src/v2/home/layout';
 import {
@@ -68,8 +69,8 @@ describe('panel base', () => {
     expect(pb.record?.id).toBe(MOONIDIH);
     const base = pb.base!;
     const { result } = renderHook(() => useMineModel(base, base.defaults));
-    const curve = golden.closure_curve.moonidih_record.curve.power as Record<string, number>;
-    expect(result.current.result.breakevenUsdPerT).toBeCloseTo(curve[String(base.defaults.closureYear)], 2);
+    expect(base.defaults.closureYear).toBe(2034);
+    expect(result.current.result.breakevenUsdPerT).toBeCloseTo(design.cases.moonidih_record_2034.breakeven, 2);
   });
 
   it('builds the estimate for AMP Colliery, with its golden break-even at the defaults', () => {
@@ -78,7 +79,7 @@ describe('panel base', () => {
     const base = pb.base!;
     expect(base.bases[0].id).toBe('now');
     const { result } = renderHook(() => useMineModel(base, base.defaults));
-    expect(result.current.result.breakevenUsdPerT).toBeCloseTo(cases[AMP].breakeven!, 2);
+    expect(result.current.result.breakevenUsdPerT).toBeCloseTo(design.cases[AMP].breakeven, 2);
   });
 
   it('has no base for a mine it cannot model, until the panel sets the input that changes that', () => {
