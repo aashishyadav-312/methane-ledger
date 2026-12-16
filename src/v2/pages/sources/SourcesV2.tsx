@@ -8,6 +8,14 @@ import '../pages.css';
 
 const MOONIDIH_ID = 'bccl-moonidih';
 const GEM_URL = 'https://globalenergymonitor.org/projects/global-coal-mine-tracker/';
+/** The team's policy brief (the Policy Brief tab of the shared Google Doc). */
+export const PAPER = {
+  authors: 'Yadav, A., Pai, S., Berry, D., and Lochan, R.',
+  year: 2026,
+  title: 'Can Carbon Markets Help Coal Mines Cut Methane Emissions?',
+  publisher: 'Policy brief, Nicholas Institute for Energy, Environment & Sustainability, Duke University',
+  url: 'https://docs.google.com/document/d/1Fu8WIvuAAazQRmY9rzGRN9OYj_9CDZSKlsCAQjjGQm4/edit?tab=t.snjdf2dlbzh8',
+} as const;
 
 function Link({ href, children }: { href: string; children: string }) {
   return (
@@ -29,11 +37,11 @@ export function SourcesV2() {
   return (
     <div className="page-width doc-page">
       <header className="doc-head">
-        <Eyebrow>Sources</Eyebrow>
+        <Eyebrow>Sources and citation</Eyebrow>
         <h1 className="t-h1">Where the data comes from</h1>
         <p className="t-lede">
-          What each part of the site rests on, who made it, and how to cite or correct it. Results are indicative, at
-          pre-feasibility level, and not investment advice.
+          The data behind each part of the site, how to cite it, and who to contact. Results are a first,
+          pre-feasibility screen and not investment advice.
         </p>
       </header>
 
@@ -64,8 +72,8 @@ export function SourcesV2() {
             </li>
             <li>
               <strong>Moonidih.</strong> The mine&rsquo;s setting comes from the Global Methane Initiative (GMI) profile and
-              the sealed-areas study listed below. Its gas, cost and capture inputs are placeholders tagged Dummy until
-              CMPDI and Coal India data arrives.
+              the sealed-areas study listed below. Its gas, cost and capture inputs use industry-standard values until
+              measured data from CMPDI (Central Mine Planning and Design Institute) and Coal India arrives.
               {moonidih && moonidih.sources.length > 0 ? (
                 <>
                   {' '}
@@ -82,14 +90,14 @@ export function SourcesV2() {
             </li>
             <li>
               <strong>Every other mine.</strong> The inputs are estimates built from the mine&rsquo;s real output and
-              closure year, with gas set by its coalfield, and tagged Estimated inputs. See{' '}
+              closure year, with gas estimated from its coalfield, and are marked Estimated inputs. See{' '}
               <a href={routeHref('/method')}>how every mine gets inputs</a>, and{' '}
               <a href={routeHref('/assumptions')}>Assumptions</a> for each value and its source.
             </li>
             <li>
               <strong>Prices.</strong> From our research document, read {priceDates.join(' and ')}. No public price exists
               yet for coal mine methane credits, so every price is a benchmark or an estimate. See{' '}
-              <a href={routeHref('/assumptions')}>Assumptions</a> for each value, its source and its quality tag.
+              <a href={routeHref('/assumptions')}>Assumptions</a> for each value and its source.
             </li>
           </ul>
         </section>
@@ -123,22 +131,25 @@ export function SourcesV2() {
 
         <section className="doc-section" aria-labelledby="s-cite">
           <h2 className="t-h2" id="s-cite">
-            How to cite
+            Cite this
           </h2>
+          <p data-testid="cite-paper">
+            {PAPER.authors} ({PAPER.year}). <Link href={PAPER.url}>{PAPER.title}</Link> {PAPER.publisher}.
+          </p>
           <p>
-            Yadav, A. Methane Ledger: which closing Coal India mines can pay for their own methane. Nicholas Institute,
-            Duke University. Draft for the Ranchi workshop, January 2027. {siteUrl}
+            To cite the tool itself: Methane Ledger, Nicholas Institute for Energy, Environment &amp; Sustainability, Duke
+            University ({PAPER.year}). {siteUrl}
           </p>
         </section>
 
         <section className="doc-section" aria-labelledby="s-contact">
           <h2 className="t-h2" id="s-contact">
-            Send us data
+            Found an error, or have data to share?
           </h2>
           <p>
-            If you hold mine data that could replace a placeholder or an estimate, or you find an error, write to{' '}
-            <a href={`mailto:${DATA_REQUEST_EMAIL}`}>{DATA_REQUEST_EMAIL}</a>. The{' '}
-            <a href={routeHref('/data')}>Data page</a> shows the template to fill in.
+            Write to Sandeep Pai at <a href={`mailto:${DATA_REQUEST_EMAIL}`}>{DATA_REQUEST_EMAIL}</a>. Real mine data
+            makes the results more accurate. To try your own numbers first, see{' '}
+            <a href={routeHref('/data')}>Use your own data</a>.
           </p>
         </section>
       </div>

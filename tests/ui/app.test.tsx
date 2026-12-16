@@ -24,7 +24,7 @@ describe('App routing', () => {
   it('renders the page for each route', async () => {
     render(<App />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-      'Which closing mines can pay for their own methane?',
+      "Can carbon credits pay to capture a coal mine's methane?",
     );
     await goTo('#/mine/bccl-moonidih?p=15');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Moonidih');
@@ -80,9 +80,7 @@ describe('Header', () => {
     expect(current()).toEqual(['Map']);
     await goTo('#/mine/bccl-moonidih');
     expect(current()).toEqual(['Map']);
-    await goTo('#/data');
-    expect(current()).toEqual(['Data']);
-    for (const hash of ['#/method', '#/sources', '#/compare', '#/assumptions']) {
+    for (const hash of ['#/data', '#/method', '#/sources', '#/compare', '#/assumptions']) {
       await goTo(hash);
       expect(current()).toEqual(['About']);
     }
@@ -90,14 +88,11 @@ describe('Header', () => {
     expect(current()).toEqual([]);
   });
 
-  it('links to Map and Data, and opens the About menu', async () => {
+  it('links to Map, and opens the About menu (Data sits in About)', async () => {
     render(<App />);
     const nav = screen.getByRole('navigation', { name: 'Main' });
     const links = Array.from(nav.querySelectorAll(':scope > a')).map((a) => [a.textContent, a.getAttribute('href')]);
-    expect(links).toEqual([
-      ['Map', '#/'],
-      ['Data', '#/data'],
-    ]);
+    expect(links).toEqual([['Map', '#/']]);
     expect(nav.querySelector('button')?.textContent).toBe('About');
   });
 

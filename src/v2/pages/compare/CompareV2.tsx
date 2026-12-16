@@ -26,7 +26,7 @@ import '../pages.css';
 import {
   MAX_COMPARED,
   MIN_COMPARED,
-  archetypeRows,
+  RANKED_PREVIEW,
   chartTopUsdPerT,
   compareBase,
   defaultSelection,
@@ -44,7 +44,6 @@ import { SupplyCurveV2, oneLine } from './SupplyCurveV2';
 
 const SELECTION_KEY = 'sel';
 const SUBSIDIARY_KEY = 'sub';
-const ARCHETYPE_KEY = 'arch';
 const ALL = 'all';
 const FALLBACK_CHART_WIDTH_PX = 720;
 
@@ -73,14 +72,12 @@ interface QueryState {
   view: MineView;
   selection: string[] | null;
   subsidiary: string;
-  archetypes: boolean;
 }
 
 function queryFor(s: QueryState): URLSearchParams {
   const q = encodeMineView(s.view);
   if (s.selection !== null) q.set(SELECTION_KEY, s.selection.join(','));
   if (s.subsidiary !== ALL) q.set(SUBSIDIARY_KEY, s.subsidiary);
-  if (s.archetypes) q.set(ARCHETYPE_KEY, '1');
   return q;
 }
 
@@ -99,13 +96,12 @@ export function CompareV2() {
   const [path] = useState(currentHashPath);
   const [view, setView] = useState<MineView>(() => decodeMineView(currentQuery(), ctx));
   const [subsidiary, setSubsidiary] = useState<string>(() => currentQuery().get(SUBSIDIARY_KEY) ?? ALL);
-  const [archetypes, setArchetypes] = useState<boolean>(() => currentQuery().get(ARCHETYPE_KEY) === '1');
+  const [showAll, setShowAll] = useState(false);
   const writer = useMemo(() => createQueryWriter(), []);
 
   const modelled = useMemo(() => modelMines(base, view, overrides), [base, view, overrides]);
-  const archetypeSet = useMemo(() => archetypeRows(view, overrides), [view, overrides]);
   const subsidiaries = useMemo(() => subsidiaryCounts(modelled.rows), [modelled.rows]);
-  const knownIds = useMemo(() => [...modelled.rows, ...archetypeSet].map((r) => r.id), [modelled.rows, archetypeSet]);
+  const knownIds = useMemo(() => modelled.rows.map((r) => r.id), [modelled.rows]);
   const [selection, setSelection] = useState<string[] | null>(() =>
     parseSelection(currentQuery().get(SELECTION_KEY), knownIds),
   );
@@ -119,7 +115,6 @@ export function CompareV2() {
       setView(decodeMineView(q, ctx));
       setSelection(parseSelection(q.get(SELECTION_KEY), knownIds));
       setSubsidiary(q.get(SUBSIDIARY_KEY) ?? ALL);
-      setArchetypes(q.get(ARCHETYPE_KEY) === '1');
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -127,25 +122,24 @@ export function CompareV2() {
   useEffect(() => () => writer.cancel(), [writer]);
 
   const commit = (next: Partial<QueryState>) => {
-    const state: QueryState = { view, selection, subsidiary, archetypes, ...next };
+    const state: QueryState = { view, selection, subsidiary, ...next };
     setView(state.view);
     setSelection(state.selection);
     setSubsidiary(state.subsidiary);
-    setArchetypes(state.archetypes);
     writer.write(path, queryFor(state));
   };
 
-  const rows = useMemo(() => {
-    const real = subsidiary === ALL ? modelled.rows : modelled.rows.filter((r) => r.subsidiary === subsidiary);
-    return rankRows(archetypes && subsidiary === ALL ? [...real, ...archetypeSet] : real);
-  }, [modelled.rows, archetypeSet, subsidiary, archetypes]);
+  const rows = useMemo(
+    () => rankRows(subsidiary === ALL ? modelled.rows : modelled.rows.filter((r) => r.subsidiary === subsidiary)),
+    [modelled.rows, subsidiary],
+  );
 
   const bars = useMemo(() => supplyBarsV2(rows, view.priceUsdPerT), [rows, view.priceUsdPerT]);
   const summary = useMemo(
     () => headlineFor(rows, view.priceUsdPerT, view.creditingYears),
     [rows, view.priceUsdPerT, view.creditingYears],
   );
-  const noun = `${subsidiary === ALL ? '' : `${subsidiary} `}mines${archetypes && subsidiary === ALL ? ' and archetypes' : ''}`;
+  const noun = `${subsidiary === ALL ? '' : `${subsidiary} `}mines where methane can be captured`;
   const sentence = headlineSentence(summary, usdPrice(view.priceUsdPerT), noun);
 
   const prices = getPrices();
@@ -153,7 +147,8 @@ export function CompareV2() {
   const allLines = useMemo(() => scenarioLines(prices, usdPrice), [prices]);
   const topUsdPerT = chartTopUsdPerT(view.priceUsdPerT);
   const { drawn, offScale } = useMemo(() => splitLines(allLines, [0, topUsdPerT]), [allLines, topUsdPerT]);
-  const runOffTop = bars.filter((b) => b.breakevenUsdPerT > topUsdPerT).length;
+  const restBar = bars.find((b) => b.group !== undefined);
+  const runOffTop = bars.filter((b) => b.group === undefined && b.breakevenUsdPerT > topUsdPerT).length;
 
   const shownIds = rows.map((r) => r.id);
   const shown = (selection ?? defaultSelection(rows)).filter((id) => shownIds.includes(id));
@@ -174,10 +169,16 @@ export function CompareV2() {
   return (
     <div className="page-width compare-page">
       <div className="compare-title">
-        <span className="eyebrow">Compare</span>
-        <h1 className="t-h1 compare-h1">Which mines pay?</h1>
+        <span className="eyebrow">Compare mines</span>
+        <h1 className="t-h1 compare-h1">Which mines break even, and at what credit price?</h1>
         <p className="t-lede compare-headline" data-testid="headline" aria-live="polite">
           {sentence}
+        </p>
+        <p className="t-body compare-scope" data-testid="scope-note">
+          Capturing methane only works at underground mines with enough gas. Of the {modelled.mineCount} operating
+          mines on the map, {modelled.rows.length} qualify. The other{' '}
+          {modelled.notAbatableCount + modelled.noOutputCount} are opencast, too low in methane, or not producing coal,
+          so they are left out here.
         </p>
       </div>
 
@@ -192,8 +193,8 @@ export function CompareV2() {
             chips={chips}
             note="No public price exists yet for coal mine methane credits. The chips are benchmarks and our estimates. CCTS is India's Carbon Credit Trading Scheme."
           />
-          <div className="field v2-filter" role="group" aria-label="Subsidiary">
-            <span className="field-label">Subsidiary</span>
+          <div className="field v2-filter" role="group" aria-label="Company">
+            <span className="field-label">Company</span>
             <div className="v2-chip-row">
               <Chip pressed={subsidiary === ALL} onPressedChange={() => commit({ subsidiary: ALL })}>
                 All
@@ -209,23 +210,12 @@ export function CompareV2() {
               ))}
             </div>
           </div>
-          <div className="field v2-filter">
-            <span className="field-label">Archetypes</span>
-            <div className="v2-chip-row">
-              <Chip pressed={archetypes} onPressedChange={(next) => commit({ archetypes: next })}>
-                Show the five archetypes
-              </Chip>
-            </div>
-            <p className="control-note">
-              Archetypes are the five typical mines from version 1. They have no place on the map.
-            </p>
-          </div>
         </aside>
 
         <div className="compare-main">
           <Card as="section" className="compare-chart-card">
             <div className="compare-chart-head">
-              <h2 className="compare-card-title">Abatement supply curve</h2>
+              <h2 className="compare-card-title">How much methane each price would cut</h2>
               <ul className="compare-key" aria-label="Bar colours">
                 <li>
                   <span className="compare-swatch compare-swatch-pays" aria-hidden="true" />
@@ -248,15 +238,19 @@ export function CompareV2() {
                 formatPrice={(x) => usdPrice(Math.max(0, x))}
                 formatCredits={tonnes}
                 markedIds={shown}
-                ariaLabel={`Supply curve: ${bars.length} ${noun} sorted by the credit price each needs to break even, against your price of ${usdPrice(view.priceUsdPerT)} a tonne.`}
+                ariaLabel={`Supply curve: ${rows.length} ${noun} sorted by the credit price each needs to break even, against your price of ${usdPrice(view.priceUsdPerT)} a tonne.`}
               />
             </div>
             <p className="control-note">
-              Bar width is the credits over {view.creditingYears} years in tonnes of CO2e (carbon dioxide equivalent).
-              Bar height is the credit price needed to break even. The ten cheapest are named. Hover a bar to see its
-              mine, and click it to open the mine.
+              Each bar is a mine, cheapest first. Its height is the credit price the mine needs to break even, and its
+              width is the emissions it would cut over {view.creditingYears} years, in tonnes of CO2e (carbon dioxide
+              equivalent). Bars below the line for your price would pay. Hover a bar for details, or click it to open the
+              mine.
+              {restBar?.group
+                ? ` The last bar groups the ${restBar.group.count} dearest mines, which each need ${usdPrice(restBar.breakevenUsdPerT)} to ${usdPrice(restBar.group.maxBreakevenUsdPerT)} a tonne.`
+                : ''}
               {runOffTop > 0
-                ? ` ${runOffTop} ${runOffTop === 1 ? 'mine needs' : 'mines need'} more than ${usdPrice(topUsdPerT)} a tonne, so ${runOffTop === 1 ? 'its bar runs' : 'their bars run'} off the top of the chart. The ranked list below gives every price.`
+                ? ` ${runOffTop} ${runOffTop === 1 ? 'bar runs' : 'bars run'} off the top of the chart; the list below gives every price.`
                 : ''}
             </p>
             <ul className="compare-lines" aria-label="Price scenario lines">
@@ -282,14 +276,14 @@ export function CompareV2() {
           </Card>
 
           <Card as="section" className="compare-rank-card">
-            <h2 className="compare-card-title">Ranked by break-even</h2>
+            <h2 className="compare-card-title">Cheapest mines first</h2>
             <p className="control-note" data-testid="inputs-note">
               {estimatedCount > 0 ? (
                 <>
-                  {estimatedCount} of these {estimatedCount === 1 ? 'mine runs' : 'mines run'} on{' '}
-                  <span className="tag tag-estimated">Estimated inputs</span>: its real output and closure year, with gas
-                  set by its coalfield. <a href={routeHref('/method')}>How every mine gets inputs</a>. A mine with a
-                  record uses it.
+                  {estimatedCount} of these {estimatedCount === 1 ? 'mine uses' : 'mines use'}{' '}
+                  <span className="tag tag-estimated">Estimated inputs</span>: real coal output and closing year, with gas
+                  estimated from the coalfield. <a href={routeHref('/method')}>How we estimate</a>. Results are most
+                  accurate with a mine&rsquo;s own data.
                 </>
               ) : (
                 'Every mine here uses its own record.'
@@ -317,7 +311,8 @@ export function CompareV2() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((r, i) => {
+                  {(showAll ? rows : rows.filter((r, i) => i < RANKED_PREVIEW || shown.includes(r.id))).map((r) => {
+                    const i = rows.indexOf(r);
                     const checked = shown.includes(r.id);
                     return (
                       <tr key={r.id} data-testid={`rank-${r.id}`}>
@@ -362,23 +357,29 @@ export function CompareV2() {
                 </tbody>
               </table>
             </div>
-            {subsidiary === ALL ? (
-              <p className="control-note" data-testid="not-modelled">
-                Of the {modelled.mineCount} operating mines, {modelled.notAbatableCount} cannot be abated with these
-                technologies (opencast mines, and Degree I mines, the lowest gassiness grade, whose ventilation air is too
-                dilute) and {modelled.noOutputCount} have no recent output. They are on the map but not on this page.
-              </p>
+            {rows.length > RANKED_PREVIEW ? (
+              <div className="data-actions">
+                <button
+                  type="button"
+                  className="btn btn-link"
+                  aria-expanded={showAll}
+                  onClick={() => setShowAll(!showAll)}
+                  data-testid="rank-toggle"
+                >
+                  {showAll ? `Show the top ${RANKED_PREVIEW} only` : `Show all ${rows.length} mines`}
+                </button>
+              </div>
             ) : null}
           </Card>
 
           <Card as="section" className="compare-side-card">
-            <h2 className="compare-card-title">Side by side</h2>
+            <h2 className="compare-card-title">Compare up to {MAX_COMPARED} mines side by side</h2>
             <SideBySide rows={rows.filter((r) => shown.includes(r.id))} view={view} />
           </Card>
 
           <p className="mine-footnote">
-            Results are indicative, at pre-feasibility level, and not investment advice. Have your own mine data?{' '}
-            <a href="#/data">Upload it on the Data page</a>.
+            Results are a first, pre-feasibility screen and not investment advice. They are most accurate with real data
+            from the mine. <a href="#/data">Use your own data</a>.
           </p>
         </div>
       </div>

@@ -3,7 +3,8 @@ import golden from '../../golden/estimation_v2.json';
 import { estimateById } from '../../../src/data/estimation';
 import { evaluate } from '../../../src/model';
 import {
-  archetypeRows,
+  REST_BAR_ID,
+  SEPARATE_BARS,
   compareBase,
   headlineFor,
   headlineSentence,
@@ -83,29 +84,39 @@ describe('headline and bars', () => {
 
   it('labels the 10 cheapest bars and stacks them left to right', () => {
     const bars = supplyBarsV2(set.rows, 15);
-    expect(bars.filter((b) => b.labelled)).toHaveLength(10);
+    expect(bars.filter((b) => b.labelled && b.group === undefined)).toHaveLength(10);
     expect(bars[1].startTco2e).toBeCloseTo(bars[0].erTco2e, 6);
   });
 
-  it('counts mines by subsidiary and leaves archetypes out', () => {
-    const counts = subsidiaryCounts([...set.rows, ...archetypeRows(view(15), NONE)]);
-    expect(counts.reduce((s, c) => s + c.count, 0)).toBe(58);
-    expect(counts.map((c) => c.subsidiary)).not.toContain('Archetype');
+  it('counts mines by subsidiary', () => {
+    const counts = subsidiaryCounts(set.rows);
+    expect(counts.reduce((s, c) => s + c.count, 0)).toBe(set.rows.length);
   });
 });
 
-describe('archetypes', () => {
-  it('adds the abatable archetypes', () => {
-    const rows = archetypeRows(view(15), NONE);
-    expect(rows.length).toBeGreaterThanOrEqual(3);
-    expect(rows.every((r) => r.source === 'archetype')).toBe(true);
+describe('the grouped bar', () => {
+  it('draws the cheapest mines one by one and groups the rest into one bar', () => {
+    const bars = supplyBarsV2(set.rows, 15);
+    expect(bars).toHaveLength(SEPARATE_BARS + 1);
+    const rest = bars[bars.length - 1];
+    expect(rest.id).toBe(REST_BAR_ID);
+    expect(rest.opens).toBe(false);
+    expect(rest.group?.count).toBe(set.rows.length - SEPARATE_BARS);
+    expect(rest.breakevenUsdPerT).toBe(set.rows[SEPARATE_BARS].breakevenUsdPerT);
+    expect(rest.group?.maxBreakevenUsdPerT).toBe(set.rows[set.rows.length - 1].breakevenUsdPerT);
+    const total = set.rows.reduce((sum, r) => sum + r.erTotalTco2e, 0);
+    expect(rest.startTco2e + rest.erTco2e).toBeCloseTo(total, 3);
   });
 
-  it('gives archetype bars no link: they have no place on the map', () => {
-    const rows = archetypeRows(view(15), NONE);
-    const bars = supplyBarsV2([...set.rows, ...rows], 15);
-    const archetypeIds = new Set(rows.map((r) => r.id));
-    expect(bars.filter((b) => archetypeIds.has(b.id)).every((b) => !b.opens)).toBe(true);
-    expect(bars.filter((b) => !archetypeIds.has(b.id)).every((b) => b.opens)).toBe(true);
+  it('never groups a mine that pays at the price', () => {
+    const bars = supplyBarsV2(set.rows, 200);
+    const paying = set.rows.filter((r) => paysAt(r, 200)).length;
+    expect(bars.filter((b) => b.group === undefined)).toHaveLength(paying);
+    expect(bars.every((b) => b.group === undefined || !b.pays)).toBe(true);
+  });
+
+  it('does not group when only a few mines are left', () => {
+    const bars = supplyBarsV2(set.rows.slice(0, SEPARATE_BARS + 1), 15);
+    expect(bars.some((b) => b.group !== undefined)).toBe(false);
   });
 });
