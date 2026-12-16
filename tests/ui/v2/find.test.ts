@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { compareBase, modelMines } from '../../../src/v2/pages/compare/entries';
 import {
+  captureLabel,
+  coverPhrase,
   DEFAULT_PRICE_USD_PER_T,
   decodeFilters,
   encodeFilters,
@@ -92,10 +94,20 @@ describe('findMines', () => {
     expect(counts.works).toBeLessThanOrEqual(counts.all);
   });
 
-  it('puts the mines where capture works first in the full list', () => {
+  it('puts the mines where methane can be captured first in the full list', () => {
     const { rows, counts } = findMines(mines, index, filters({ show: 'all' }));
     expect(rows.slice(0, counts.works).every((r) => r.capture.kind === 'works')).toBe(true);
     expect(rows.slice(counts.works).every((r) => r.capture.kind !== 'works')).toBe(true);
+  });
+});
+
+describe('labels', () => {
+  it('say in plain words why a mine can or cannot be captured', () => {
+    expect(captureLabel({ kind: 'works', breakevenUsdPerT: 3, source: 'estimate' })).toBe('Methane can be captured');
+    expect(captureLabel({ kind: 'opencast', reason: '' })).toBe('Opencast mine: no methane stream to capture');
+    expect(captureLabel({ kind: 'dilute', reason: '' })).toBe('Methane too dilute to capture');
+    expect(captureLabel({ kind: 'no_output', reason: '' })).toBe('No recent coal output to estimate from');
+    expect(coverPhrase('$30')).toBe('credits at $30 a tonne cover the cost');
   });
 });
 
@@ -103,16 +115,16 @@ describe('summarySentence', () => {
   it('reads as one plain sentence for each list', () => {
     const counts = { all: 311, works: 58, pays: 4 };
     expect(summarySentence(filters({ show: 'pays' }), counts, '$15')).toBe(
-      '4 of the 58 mines where capture works pay at $15 a tonne.',
+      'At $15 a tonne, credits cover the cost at 4 of the 58 mines where methane can be captured.',
     );
     expect(summarySentence(filters({ show: 'works', state: 'Jharkhand' }), counts, '$15')).toBe(
-      'Capture works at 58 of 311 operating mines in Jharkhand. 4 of them pay at $15 a tonne.',
+      'Methane can be captured at 58 of 311 operating mines in Jharkhand. At $15 a tonne, credits cover the cost at 4 of them.',
     );
     expect(summarySentence(filters({ show: 'pays', state: 'Assam' }), { all: 2, works: 0, pays: 0 }, '$15')).toBe(
-      'No mines in Assam can capture their methane.',
+      'Methane cannot be captured at any mine in Assam.',
     );
     expect(summarySentence(filters({ show: 'all', type: 'OC' }), { all: 3, works: 0, pays: 0 }, '$15')).toBe(
-      '3 operating opencast mines. Capture works at 0 of them.',
+      '3 operating opencast mines. Methane can be captured at 0 of them.',
     );
   });
 });

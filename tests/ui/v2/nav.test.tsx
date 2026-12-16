@@ -282,7 +282,7 @@ describe('MineSearch', () => {
     expect(box().getAttribute('aria-expanded')).toBe('true');
     expect(box().getAttribute('aria-controls')).toBe(screen.getByRole('listbox').id);
     expect(box().getAttribute('aria-activedescendant')).toBe(options[0].id);
-    expect(screen.getByText(new RegExp(`^\\d+ of ${mines.length}$`))).toBeTruthy();
+    expect(screen.getByText(/^\d+ match(es)?$/)).toBeTruthy();
     // The typed text is the semibold part of the name.
     expect(options[0].querySelector('.v2-search-hit')?.textContent).toBe('Mo');
   });
@@ -320,7 +320,7 @@ describe('MineSearch', () => {
     await user.type(box(), 'xyz');
     expect(screen.queryAllByRole('option')).toHaveLength(0);
     expect(screen.getByText("No mine matches 'xyz'. Try a company or state.")).toBeTruthy();
-    expect(screen.getByText(`0 of ${mines.length}`)).toBeTruthy();
+    expect(screen.getByText('0 matches')).toBeTruthy();
   });
 
   it('clears and closes on Esc', async () => {
