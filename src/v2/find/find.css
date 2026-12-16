@@ -1,0 +1,167 @@
+/* "Find a mine" (#/find): the area panel's frame, with a price, filters and a list by break-even. */
+
+.v2-find-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 28px 14px;
+}
+
+.v2-find-price {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v2-find-show button {
+  padding: 0 4px;
+  font-size: 12.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.v2-find-count {
+  margin-left: 2px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.v2-find-selects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.v2-find-select select {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.v2-find-select select:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.v2-find-summary {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.v2-find-table th:nth-child(1) {
+  width: 40%;
+}
+
+.v2-find-table th:nth-child(2) {
+  width: 25%;
+}
+
+.v2-find-table th:nth-child(3) {
+  width: auto;
+}
+
+.v2-find-table thead th.v2-find-be {
+  white-space: nowrap;
+}
+
+.v2-find-meta {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.v2-find-none,
+.v2-find-why {
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.v2-find-pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.v2-find-pill--ok {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.v2-find-pill--short {
+  background: var(--short-bg);
+  color: var(--short-fg);
+}
+
+.v2-find-empty,
+.v2-find-foot {
+  margin: 0;
+  padding: 14px 28px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.v2-find-empty {
+  color: var(--ink-2);
+}
+
+/* ---------- phone ---------- */
+
+.v2-panel--sheet.v2-find .v2-find-controls {
+  gap: 8px;
+  padding: 2px 20px 10px;
+}
+
+.v2-panel--sheet.v2-find .v2-find-show button {
+  font-size: 12px;
+}
+
+/* ---------- the home's way in, under the search ---------- */
+
+.v2-home-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.v2-home-find-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+}
+
+.v2-home-find-link:hover {
+  border-color: var(--ink);
+}
+
+.v2-home-find-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

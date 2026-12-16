@@ -91,6 +91,8 @@ export interface MineMapV2Props {
   freezeSeconds?: number | null;
   /** Overrides `prefers-reduced-motion`. */
   reducedMotion?: boolean;
+  /** One more line for a mine's hover tip, for example whether its methane can be captured. */
+  describe?: (id: MineId) => string | null;
   /** Rendered inside the smog slot, between the land and the dots. */
   smog?: ReactNode;
   /** Floating controls (zoom buttons, legend): over the map, not zoomed, faded out while docking. */
@@ -177,6 +179,7 @@ export function MineMapV2({
   reducedMotion: reducedProp,
   smog,
   children,
+  describe,
   label = 'Map of India with Coal India mines coloured by when their coal runs out',
   className,
 }: MineMapV2Props) {
@@ -571,7 +574,7 @@ export function MineMapV2({
                 <LabelsLayer labels={labels} />
               </g>
             </svg>
-            <MapTooltipV2 store={hover} />
+            <MapTooltipV2 store={hover} describe={describe} />
           </div>
         </div>
         {docked ? (

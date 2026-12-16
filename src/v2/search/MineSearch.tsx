@@ -12,6 +12,8 @@ export interface MineSearchProps<M extends SearchableMine = SearchableMine> {
   /** Called with a state or subsidiary when its group row is chosen. Without it no group rows are shown. */
   onSelectArea?(area: AreaRef): void;
   placeholder?: string;
+  /** One more line for a mine's row, for example whether its methane can be captured. */
+  note?: (id: MineId) => string | null;
   /** Focus the box on mount. */
   autoFocus?: boolean;
   className?: string;
@@ -62,6 +64,7 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
   placeholder = 'Search a mine, company or state',
   autoFocus = false,
   className,
+  note,
 }: MineSearchProps<M>) {
   const uid = useId();
   const inputId = `${uid}-input`;
@@ -260,6 +263,7 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
                       <HighlightedName name={mine.name} query={query} />
                     </span>
                     <span className="v2-search-detail">{detailText(mine)}</span>
+                    {note?.(mine.id) ? <span className="v2-search-note">{note(mine.id)}</span> : null}
                   </span>
                   <span className="v2-search-runout num">{runoutText(mine)}</span>
                 </li>
