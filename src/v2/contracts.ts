@@ -11,6 +11,8 @@ export interface MineV2 {
   district?: string | null;
   /** The year the reserve runs out at Coal India's FY2026-27 target output; null when missing (PLAN_V2_1 A1). */
   expectedClosureYear?: number | null;
+  /** False for a mine that is not Coal India's (SCCL, Tata Steel, a captive block). True or missing for Coal India's. */
+  coalIndia?: boolean;
 }
 /** A box in map units (the 0..906 by 0..1016 viewBox). */
 export interface MapBounds { x0: number; y0: number; x1: number; y1: number }

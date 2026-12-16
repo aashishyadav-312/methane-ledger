@@ -23,6 +23,8 @@ export interface ClosedMineV2 {
   field: string;
   x: number;
   y: number;
+  /** Missing in data built before v3. */
+  state?: string;
 }
 
 export interface City {
@@ -67,6 +69,7 @@ const MineSchema = z.object({
   searchKey: z.string().optional(),
   district: z.string().nullable().optional(),
   expectedClosureYear: z.number().nullable().optional(),
+  coalIndia: z.boolean().optional(),
 });
 
 const ClosedSchema = z.object({
@@ -75,6 +78,7 @@ const ClosedSchema = z.object({
   field: z.string(),
   x: z.number(),
   y: z.number(),
+  state: z.string().optional(),
 });
 
 const V1Schema = z.object({
@@ -166,6 +170,7 @@ function toMineV2(m: z.infer<typeof MineSchema>): MineV2 {
     positionQuality: quality,
     gemMethaneMm3: m.gemMethaneMm3 ?? null,
     searchKey: m.searchKey ?? normaliseSearchText(m.name),
+    coalIndia: m.coalIndia !== false,
   };
 }
 

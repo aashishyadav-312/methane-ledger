@@ -88,11 +88,11 @@ describe('Sources page', () => {
 });
 
 describe('Compare page', () => {
-  it('headline is computed: at $15, 4 of 58 mines', async () => {
+  it('headline is computed: at $15, 4 of 62 mines', async () => {
     render(<App />);
     await goTo('#/compare');
     expect(screen.getByTestId('headline').textContent).toMatch(
-      /^At \$15 a tonne, 4 of 58 mines where methane can be captured break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/,
+      /^At \$15 a tonne, 4 of 62 mines where methane can be captured break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/,
     );
   });
 
@@ -100,7 +100,7 @@ describe('Compare page', () => {
     render(<App />);
     await goTo('#/compare');
     const bars = screen.getAllByTestId(/^supply-bar-/);
-    // The 12 cheapest get a bar each; the other 46 share one grouped bar.
+    // The 12 cheapest get a bar each; the other 50 share one grouped bar.
     expect(bars).toHaveLength(13);
     expect(screen.getByTestId('supply-bar-rest').getAttribute('href')).toBeNull();
     expect(bars.filter((b) => b.getAttribute('data-labelled') === 'true')).toHaveLength(11);
@@ -134,14 +134,14 @@ describe('Compare page', () => {
     await goTo('#/compare');
     expect(screen.getAllByTestId(/^rank-(?!toggle)/)).toHaveLength(5);
     await userEvent.click(screen.getByTestId('rank-toggle'));
-    expect(screen.getAllByTestId(/^rank-(?!toggle)/)).toHaveLength(58);
+    expect(screen.getAllByTestId(/^rank-(?!toggle)/)).toHaveLength(62);
     expect(screen.queryByRole('button', { name: /archetype/i })).toBeNull();
   });
 
   it('says how many of the operating mines the page covers', async () => {
     render(<App />);
     await goTo('#/compare');
-    expect(screen.getByTestId('scope-note').textContent).toMatch(/Of the 311 operating\s+mines on the map, 58 qualify\. The other\s+253/);
+    expect(screen.getByTestId('scope-note').textContent).toMatch(/Of the 404 operating\s+mines on the map, 62 qualify\. The other\s+342/);
   });
 
   it('side by side takes two or three mines', async () => {

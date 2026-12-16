@@ -360,3 +360,27 @@ describe('MineSearch', () => {
     expect(window.location.hash).toBe('#/mine/bccl-moonidih');
   });
 });
+
+describe('closed mines in the home search (v3)', () => {
+  const box = () => screen.getAllByRole('combobox', { name: 'Search mines' })[0];
+
+  it('lists a closed mine after the operating ones, and picking it says the tool cannot price it', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await goTo('#/');
+    await user.type(box(), 'amlabad');
+    const options = screen.getAllByRole('option');
+    const closedRow = options.find((o) => o.getAttribute('data-closed') === 'true');
+    expect(closedRow?.textContent).toContain('Amlabad');
+    expect(closedRow?.textContent).toContain('BCCL, Jharkhand, closed');
+    expect(closedRow?.textContent).toContain('Closed');
+    // Operating matches, if any, come first.
+    expect(options.indexOf(closedRow!)).toBe(options.findIndex((o) => o.getAttribute('data-closed') === 'true'));
+    await user.click(closedRow!);
+    const notice = await screen.findByTestId('closed-notice');
+    expect(notice.textContent).toMatch(/Amlabad \(BCCL\) has closed\./);
+    expect(window.location.hash).toBe('#/');
+    await user.click(within(notice).getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByTestId('closed-notice')).toBeNull();
+  });
+});

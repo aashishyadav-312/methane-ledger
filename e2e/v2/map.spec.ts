@@ -120,8 +120,8 @@ test.describe('map engine', () => {
 
   test('draws every mine, the ink boundary and an application role, with no console errors', async ({ page }) => {
     const errors = await open(page);
-    await expect(page.locator('.mmv2-dot')).toHaveCount(311);
-    await expect(page.locator('.mmv2-closed')).toHaveCount(315);
+    await expect(page.locator('.mmv2-dot')).toHaveCount(404);
+    await expect(page.locator('.mmv2-closed')).toHaveCount(332);
     await expect(page.locator('.mmv2-boundary')).toHaveCount(1);
     await expect(page.getByRole('application', { name: /Map of India/ })).toBeVisible();
     expect(await zoomLevel(page)).toBeCloseTo(1, 5);

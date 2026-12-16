@@ -346,3 +346,38 @@
   overflow: hidden;
   pointer-events: none;
 }
+
+/* v3: a closed mine chosen in the search. It sits under the search, on the map, until dismissed. */
+.v2-home-closed {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 420px;
+  margin-top: -10px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.v2-home-closed .v2-dot {
+  margin-top: 6px;
+}
+
+.v2-home-closed p {
+  margin: 0;
+}
+
+.v2-home-closed-x {
+  flex: none;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink-2);
+  cursor: pointer;
+}

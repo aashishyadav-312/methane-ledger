@@ -250,7 +250,9 @@ export function matchAreas(foldedQuery: string, mines: readonly Pick<SearchableM
   for (const [code, count] of companies) {
     const full = COMPANY_NAMES[code] ?? code;
     const score = Math.max(groupScore(foldedQuery, code, false), groupScore(foldedQuery, full, false));
-    if (score > 0) scored.push({ score, group: { area: { kind: 'company', key: code }, name: code, kind: full, count } });
+    // "Tata Steel, company, 4 mines" rather than "Tata Steel, Tata Steel, 4 mines".
+    const kind = full === code ? 'company' : full;
+    if (score > 0) scored.push({ score, group: { area: { kind: 'company', key: code }, name: code, kind, count } });
   }
   return scored.sort((a, b) => b.score - a.score || a.group.name.localeCompare(b.group.name)).map((s) => s.group);
 }

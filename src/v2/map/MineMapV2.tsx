@@ -177,7 +177,7 @@ export function MineMapV2({
   reducedMotion: reducedProp,
   smog,
   children,
-  label = 'Map of India with Coal India mines coloured by when their coal runs out',
+  label = 'Map of India with coal mines coloured by when their coal runs out',
   className,
 }: MineMapV2Props) {
   const data = useMemo(() => dataProp ?? loadMapV2(), [dataProp]);

@@ -28,7 +28,7 @@ import {
   useReducedMotion,
 } from '../motion/tokens';
 import { SHEET_PEEK_PX, smogMethaneMm3, V2_KEYS } from '../panel';
-import { MineSearch } from '../search';
+import { closedNoticeText, closedSearchables, MineSearch, type ClosedSearchable } from '../search';
 import { useMediaQuery } from '../shell/useMediaQuery';
 import { emittersFromSources, SmogLayer } from '../smog';
 import { HOME_INSETS_DESKTOP, HOME_INSETS_PHONE, HOME_PHONE_QUERY, panelWidthPx } from './layout';
@@ -40,6 +40,8 @@ import './home.css';
 const MineSession = lazy(() => import('./MineSession').then((m) => ({ default: m.MineSession })));
 
 const OVERVIEW: SmogMode = { kind: 'overview' };
+/** Half the side of the box the map fits around a chosen closed mine, in map units. */
+const CLOSED_FIT_HALF_SIZE = 10;
 
 /** Timings for home.css, from the motion tokens. */
 const CSS_VARS = {
@@ -80,6 +82,9 @@ export function HomeV2() {
     [route],
   );
   const area = useMemo(() => (areaRef ? resolveArea(areaRef, data.mines) : null), [areaRef, data]);
+  // v3: closed mines are searchable. Choosing one shows a notice and moves the map to it; nothing else opens.
+  const closedList = useMemo(() => closedSearchables(data.closed), [data]);
+  const [closedPick, setClosedPick] = useState<ClosedSearchable | null>(null);
   const areaKey = area ? `${area.ref.kind}:${area.ref.key}` : null;
   const stateD = useMemo(() => (area ? statePathD(area, data.coalStates) : null), [area, data]);
   const stateName = area?.ref.kind === 'state' ? area.title : null;
@@ -172,6 +177,24 @@ export function HomeV2() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [areaKey, routeId, mapApi, phone]);
 
+  // A closed mine was chosen: fit a small box around its point. Cleared: back to India, unless something else opened.
+  const closedShown = closedPick !== null && routeId === null && area === null;
+  const fittedClosed = useRef(false);
+  useEffect(() => {
+    if (!mapApi) return;
+    if (closedShown && closedPick) {
+      fittedClosed.current = true;
+      const r = CLOSED_FIT_HALF_SIZE;
+      const opts = phone ? { insetBottom: SHEET_PEEK_PX } : { insetLeft: HOME_INSETS_DESKTOP.left };
+      void mapApi.fitBounds({ x0: closedPick.x - r, y0: closedPick.y - r, x1: closedPick.x + r, y1: closedPick.y + r }, opts);
+      return;
+    }
+    if (fittedClosed.current && routeId === null && area === null) void mapApi.reset();
+    fittedClosed.current = false;
+    // `area` and `routeId` only matter as "something else opened".
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [closedShown, closedPick, mapApi, phone]);
+
   // The page-load sequence, once.
   const leadRef = useRef<HTMLDivElement>(null);
   const played = useRef(false);
@@ -208,10 +231,12 @@ export function HomeV2() {
   const smogMode: SmogMode = selectedId ? { kind: 'focus', id: selectedId } : OVERVIEW;
 
   const select = useCallback((id: MineId) => {
+    setClosedPick(null);
     const href = mineHref(id);
     if (window.location.hash !== href) window.location.hash = href;
   }, []);
   const selectArea = useCallback((ref: AreaRef) => {
+    setClosedPick(null);
     const href = ref.kind === 'state' ? stateHref(ref.key) : companyHref(ref.key);
     if (window.location.hash !== href) window.location.hash = href;
   }, []);
@@ -286,6 +311,8 @@ export function HomeV2() {
               mines={data.mines}
               onSelect={select}
               onSelectArea={selectArea}
+              closed={closedList}
+              onSelectClosed={setClosedPick}
               placeholder={phone ? `Search ${data.mines.length} mines` : undefined}
               className="v2-home-search"
             />
@@ -295,6 +322,15 @@ export function HomeV2() {
               </button>
             ) : null}
           </div>
+          {closedShown && closedPick ? (
+            <div className="v2-home-closed" role="status" data-testid="closed-notice">
+              <span className="v2-dot v2-dot--closed" aria-hidden="true" />
+              <p>{closedNoticeText(closedPick)}</p>
+              <button type="button" className="v2-home-closed-x v2-press" onClick={() => setClosedPick(null)} aria-label="Dismiss">
+                ×
+              </button>
+            </div>
+          ) : null}
         </div>
 
         {area && !routeId ? (

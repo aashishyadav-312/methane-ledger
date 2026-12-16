@@ -16,20 +16,20 @@ const maharashtra = data.mines.filter((m) => m.state === 'Maharashtra');
 const area = (page: import('@playwright/test').Page) => page.getByTestId('v2-area');
 
 test.describe('state and company view', () => {
-  test('"maharashtra", Enter opens the state view with 44 mines in run-out order', async ({ page }) => {
+  test('"maharashtra", Enter opens the state view with 49 mines in run-out order', async ({ page }) => {
     await page.goto('./#/');
     const box = page.getByRole('combobox', { name: 'Search mines' });
     await box.fill('maharashtra');
     const options = page.getByRole('option');
-    await expect(options.first()).toContainText('Maharashtra, state, 44 mines');
-    await expect(page.locator('.v2-search-count')).toHaveText('44 mines');
+    await expect(options.first()).toContainText('Maharashtra, state, 49 mines');
+    await expect(page.locator('.v2-search-count')).toHaveText('49 mines');
     await box.press('Enter');
     await expect(page).toHaveURL(/#\/state\/maharashtra$/);
     await expect(area(page).getByRole('heading', { level: 1, name: 'Maharashtra' })).toBeVisible();
 
     const rows = area(page).locator('tbody tr');
     await expect(rows).toHaveCount(maharashtra.length);
-    expect(maharashtra.length).toBe(44);
+    expect(maharashtra.length).toBe(49);
     const years = await rows.evaluateAll((trs) =>
       trs.map((tr) => {
         const t = tr.querySelectorAll('td')[2].textContent ?? '';
