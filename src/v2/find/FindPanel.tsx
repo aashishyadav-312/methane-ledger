@@ -15,6 +15,7 @@ import {
   FIND_PRICE_RANGE,
   findMines,
   gapUsdPerT,
+  PAYS_WITHOUT_CREDITS,
   statesOf,
   summarySentence,
   type CaptureIndex,
@@ -81,7 +82,10 @@ function Verdict({ row, priceUsdPerT }: { row: FindRow; priceUsdPerT: number }) 
   const gap = gapUsdPerT(c, priceUsdPerT) ?? 0;
   return (
     <>
-      <td className="num v2-find-be">{usdPerT(Math.max(0, c.breakevenUsdPerT))}</td>
+      <td className="num v2-find-be">
+        {usdPerT(Math.max(0, c.breakevenUsdPerT))}
+        {c.breakevenUsdPerT < 0 ? <span className="v2-find-meta">{PAYS_WITHOUT_CREDITS}</span> : null}
+      </td>
       <td>
         {row.pays ? (
           <>

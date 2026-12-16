@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { compareBase, modelMines } from '../../../src/v2/pages/compare/entries';
 import {
   captureLabel,
+  captureNote,
   coverPhrase,
   DEFAULT_PRICE_USD_PER_T,
   decodeFilters,
@@ -109,6 +110,17 @@ describe('labels', () => {
     expect(captureLabel({ kind: 'dilute', reason: '' })).toBe('Methane too dilute to capture');
     expect(captureLabel({ kind: 'no_output', reason: '' })).toBe('No recent coal output to estimate from');
     expect(coverPhrase('$30')).toBe('credits at $30 a tonne cover the cost');
+  });
+
+  it('give the break-even in the search and map note, and never a bare $0.00', () => {
+    expect(captureNote({ kind: 'works', breakevenUsdPerT: 3.5, source: 'estimate' })).toBe(
+      'Methane can be captured, break-even $3.50 a tonne',
+    );
+    expect(captureNote({ kind: 'works', breakevenUsdPerT: -12, source: 'record' })).toBe(
+      'Methane can be captured, and it pays without credits',
+    );
+    expect(captureNote({ kind: 'dilute', reason: '' })).toBe('Methane too dilute to capture');
+    expect(captureNote(undefined)).toBe('Not modelled');
   });
 });
 

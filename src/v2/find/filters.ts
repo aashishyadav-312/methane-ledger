@@ -3,6 +3,7 @@
  * before the model loads.
  */
 import settingsJson from '../../../data/settings.default.json';
+import { usdPerT } from '../../lib/format';
 import type { MineId, MineV2 } from '../contracts';
 
 export const DILUTE_FALLBACK = 'The gas is too dilute for any technology in the model.';
@@ -95,6 +96,17 @@ export function captureLabel(c: Capture | undefined): string {
     case 'no_output':
       return 'No recent coal output to estimate from';
   }
+}
+
+/** Shown for a mine whose break-even is below zero: power sales alone cover the cost (as on the mine page). */
+export const PAYS_WITHOUT_CREDITS = 'Pays without credits';
+
+/** One line for a search row or the map's hover tip: can the methane be captured, and at what credit price. */
+export function captureNote(c: Capture | undefined): string {
+  if (c?.kind !== 'works') return captureLabel(c);
+  return c.breakevenUsdPerT < 0
+    ? `Methane can be captured, and it ${PAYS_WITHOUT_CREDITS.toLowerCase()}`
+    : `Methane can be captured, break-even ${usdPerT(c.breakevenUsdPerT)} a tonne`;
 }
 
 export const paysAtPrice = (c: Capture | undefined, priceUsdPerT: number): boolean =>

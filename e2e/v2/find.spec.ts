@@ -22,6 +22,8 @@ test.describe('find a mine', () => {
     await expect(rows.nth(1)).toContainText('Moonidih');
     await expect(rows.first()).toContainText('Covered');
     await expect(rows.first()).toContainText(/to spare|Covered$/);
+    // AMP Colliery's break-even is below zero: the list says so rather than a bare $0.00.
+    await expect(rows.first()).toContainText('Pays without credits');
     await expect(page.locator('.mmv2.has-area')).toHaveCount(1);
   });
 
