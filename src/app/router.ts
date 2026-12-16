@@ -5,6 +5,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 
 export type Route =
   | { name: 'map' }
+  | { name: 'find' }
   | { name: 'mine'; id: string }
   | { name: 'state'; slug: string }
   | { name: 'company'; code: string }
@@ -25,6 +26,7 @@ export interface RouteLocation {
 
 const STATIC_ROUTES: Record<string, Route> = {
   '/': { name: 'map' },
+  '/find': { name: 'find' },
   '/compare': { name: 'compare' },
   '/method': { name: 'method' },
   '/assumptions': { name: 'assumptions' },

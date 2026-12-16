@@ -17,6 +17,8 @@ export interface MineSearchProps<M extends SearchableMine = SearchableMine> {
   closed?: readonly ClosedSearchable[];
   /** Called with the chosen closed mine. */
   onSelectClosed?(mine: ClosedSearchable): void;
+  /** One more line for a mine's row, for example whether its methane can be captured. */
+  note?: (id: MineId) => string | null;
   /** Focus the box on mount. */
   autoFocus?: boolean;
   className?: string;
@@ -74,6 +76,7 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
   className,
   closed = NO_CLOSED,
   onSelectClosed,
+  note,
 }: MineSearchProps<M>) {
   const uid = useId();
   const inputId = `${uid}-input`;
@@ -300,6 +303,7 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
                       <HighlightedName name={mine.name} query={query} />
                     </span>
                     <span className="v2-search-detail">{detailText(mine)}</span>
+                    {note?.(mine.id) ? <span className="v2-search-note">{note(mine.id)}</span> : null}
                   </span>
                   <span className="v2-search-runout num">{runoutText(mine)}</span>
                 </li>

@@ -311,6 +311,10 @@
   color: var(--ink-3);
 }
 
+.mmv2-tip-capture {
+  color: var(--ink-2);
+}
+
 /* Floating controls */
 .mmv2-controls {
   position: absolute;

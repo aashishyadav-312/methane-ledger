@@ -10,8 +10,22 @@ import {
   type CSSProperties,
 } from 'react';
 import { companyHref, mineHref, stateHref, useRouteLocation } from '../../app/router';
+import { usdPerT } from '../../lib/format';
 import { AreaPanel, areaBounds, resolveArea, statePathD } from '../area';
 import { useDistricts } from '../area/districts';
+import {
+  DEFAULT_PRICE_USD_PER_T,
+  decodeFilters,
+  encodeFilters,
+  findHref,
+  findMines,
+  captureLabel,
+  forgetList,
+  returnHrefFor,
+  statesOf,
+  useCaptureIndex,
+  type FindFilters,
+} from '../find';
 import type { MineId, SmogMode } from '../contracts';
 import { AREA_PANEL_W_PX } from '../motion/tokens';
 import type { AreaRef } from '../search/areas';
@@ -33,11 +47,14 @@ import { useMediaQuery } from '../shell/useMediaQuery';
 import { emittersFromSources, SmogLayer } from '../smog';
 import { HOME_INSETS_DESKTOP, HOME_INSETS_PHONE, HOME_PHONE_QUERY, panelWidthPx } from './layout';
 import { Legend } from './Legend';
+import { HomeFind } from './HomeFind';
 import { playLoad, playRipple, RIPPLE_DIAMETER_PX } from './motion';
 import './home.css';
 
 // The panel, the model run and the results load when a mine is first chosen or opened by link.
 const MineSession = lazy(() => import('./MineSession').then((m) => ({ default: m.MineSession })));
+// "Find a mine" loads when `#/find` first opens.
+const FindPanel = lazy(() => import('../find/FindPanel').then((m) => ({ default: m.FindPanel })));
 
 const OVERVIEW: SmogMode = { kind: 'overview' };
 /** Half the side of the box the map fits around a chosen closed mine, in map units. */
@@ -82,15 +99,48 @@ export function HomeV2() {
     [route],
   );
   const area = useMemo(() => (areaRef ? resolveArea(areaRef, data.mines) : null), [areaRef, data]);
+  // `#/find`: the mine finder, its filters kept in the link (written with replaceState, so no history entry per key).
+  const finding = route.name === 'find';
+  const capture = useCaptureIndex(data.mines);
+  const states = useMemo(() => statesOf(data.mines), [data]);
+  const findQuery = finding ? query.toString() : null;
+  const [filters, setFilters] = useState<FindFilters>(() => decodeFilters(query, states));
+  const [prevFindQuery, setPrevFindQuery] = useState(findQuery);
+  if (findQuery !== prevFindQuery) {
+    setPrevFindQuery(findQuery);
+    if (findQuery !== null) setFilters(decodeFilters(new URLSearchParams(findQuery), states));
+  }
+  const onFilters = useCallback((next: FindFilters) => {
+    setFilters(next);
+    window.history.replaceState(window.history.state, '', `#/find?${encodeFilters(next).toString()}`);
+  }, []);
+  // One line per mine for the search rows and the map's hover tip: can its methane be captured, and at what price.
+  const describe = useCallback(
+    (id: string): string | null => {
+      const c = capture?.byId.get(id);
+      if (!c) return null;
+      return c.kind === 'works' ? `Capture works, break-even ${usdPerT(Math.max(0, c.breakevenUsdPerT))} a tonne` : captureLabel(c);
+    },
+    [capture],
+  );
+  const found = useMemo(
+    () => (finding && capture ? findMines(data.mines, capture, filters) : null),
+    [finding, capture, data, filters],
+  );
   // v3: closed mines are searchable. Choosing one shows a notice and moves the map to it; nothing else opens.
   const closedList = useMemo(() => closedSearchables(data.closed), [data]);
   const [closedPick, setClosedPick] = useState<ClosedSearchable | null>(null);
+  // Opening the finder (its links do not pass through `select`) puts the closed-mine notice away.
+  if (closedPick !== null && finding) setClosedPick(null);
   const areaKey = area ? `${area.ref.kind}:${area.ref.key}` : null;
   const stateD = useMemo(() => (area ? statePathD(area, data.coalStates) : null), [area, data]);
   const stateName = area?.ref.kind === 'state' ? area.title : null;
   const districts = useDistricts(stateName);
   const areaLines = useMemo(() => (area && stateD !== null ? { stateD, districts } : null), [area, stateD, districts]);
-  const focusIds = useMemo(() => (area ? new Set(area.mines.map((m) => m.id)) : null), [area]);
+  const focusIds = useMemo(
+    () => (area ? new Set(area.mines.map((m) => m.id)) : found ? new Set(found.rows.map((r) => r.mine.id)) : null),
+    [area, found],
+  );
   const phone = useMediaQuery(HOME_PHONE_QUERY);
   const reduced = useReducedMotion();
   const freeze = useFrozenClock();
@@ -177,8 +227,32 @@ export function HomeV2() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [areaKey, routeId, mapApi, phone]);
 
+  // The finder: fit the map to the mines it lists, unless they spread over more than half of India. Its own key, so
+  // a price change that keeps the same mines does not move the map.
+  const foundKey = found ? found.rows.map((r) => r.mine.id).join(',') : null;
+  const fittedFind = useRef(false);
+  useEffect(() => {
+    if (!mapApi || routeId) return;
+    if (found && found.rows.length > 0) {
+      const view = { ref: { kind: 'company' as const, key: '' }, title: '', subtitle: '', mines: found.rows.map((r) => r.mine) };
+      const bounds = areaBounds(view, data.viewBox);
+      const opts = phone ? { insetBottom: SHEET_PEEK_PX } : { insetLeft: AREA_PANEL_W_PX + 32 };
+      if (bounds) {
+        fittedFind.current = true;
+        void mapApi.fitBounds(bounds, opts);
+        return;
+      }
+    }
+    if (fittedFind.current) {
+      fittedFind.current = false;
+      void mapApi.reset();
+    }
+    // `found` follows `foundKey`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [foundKey, routeId, mapApi, phone]);
+
   // A closed mine was chosen: fit a small box around its point. Cleared: back to India, unless something else opened.
-  const closedShown = closedPick !== null && routeId === null && area === null;
+  const closedShown = closedPick !== null && routeId === null && area === null && !finding;
   const fittedClosed = useRef(false);
   useEffect(() => {
     if (!mapApi) return;
@@ -189,7 +263,7 @@ export function HomeV2() {
       void mapApi.fitBounds({ x0: closedPick.x - r, y0: closedPick.y - r, x1: closedPick.x + r, y1: closedPick.y + r }, opts);
       return;
     }
-    if (fittedClosed.current && routeId === null && area === null) void mapApi.reset();
+    if (fittedClosed.current && routeId === null && area === null && !finding) void mapApi.reset();
     fittedClosed.current = false;
     // `area` and `routeId` only matter as "something else opened".
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -240,12 +314,16 @@ export function HomeV2() {
     const href = ref.kind === 'state' ? stateHref(ref.key) : companyHref(ref.key);
     if (window.location.hash !== href) window.location.hash = href;
   }, []);
+  // A mine opened from the finder goes back to the finder; anything else goes back to all of India.
+  const backHref = returnHrefFor(routeId);
   const close = useCallback(() => {
-    window.location.hash = '#/';
-  }, []);
+    const href = returnHrefFor(routeId);
+    forgetList();
+    window.location.hash = href ?? '#/';
+  }, [routeId]);
 
   // Esc closes the mine, unless something on top of it (the search, a menu, the assumptions sheet) took it.
-  const closable = routeId !== null || area !== null;
+  const closable = routeId !== null || area !== null || finding;
   useEffect(() => {
     if (!closable) return;
     const onKey = (e: KeyboardEvent) => {
@@ -270,7 +348,7 @@ export function HomeV2() {
       className="v2-home"
       style={CSS_VARS}
       data-open={open ? 'true' : undefined}
-      data-area={area ? 'true' : undefined}
+      data-area={area || finding ? 'true' : undefined}
       data-phone={phone ? 'true' : undefined}
       data-still={still ? 'true' : undefined}
     >
@@ -284,20 +362,21 @@ export function HomeV2() {
             areaLines={areaLines}
             onSelect={select}
             pickedClosed={closedShown && closedPick ? Number(closedPick.id.slice('closed-'.length)) : null}
+            describe={describe}
             insets={phone ? HOME_INSETS_PHONE : HOME_INSETS_DESKTOP}
             wheel="modifier"
             dockProgress={0}
             reducedMotion={reduced || jump}
             smog={<SmogLayer emitters={emitters} viewBox={data.viewBox} mode={smogMode} map={mapApi} />}
           >
-            {!phone && !open && !area ? <Legend data={data} /> : null}
+            {!phone && !open && !area && !finding ? <Legend data={data} /> : null}
             {!phone ? <ZoomControls map={mapRef} /> : null}
           </MineMapV2>
         </div>
         <span ref={rippleRef} className="v2-ripple" aria-hidden="true" />
 
-        <div ref={leadRef} className="v2-home-lead" data-compact={open || area ? 'true' : undefined}>
-          {open || area ? null : (
+        <div ref={leadRef} className="v2-home-lead" data-compact={open || area || finding ? 'true' : undefined}>
+          {open || area || finding ? null : (
             <>
               <h1 className="v2-home-h1">Can carbon credits pay to capture a coal mine&apos;s methane?</h1>
               {phone ? null : (
@@ -314,12 +393,13 @@ export function HomeV2() {
               onSelectArea={selectArea}
               closed={closedList}
               onSelectClosed={setClosedPick}
+              note={describe}
               placeholder={phone ? `Search ${data.mines.length} mines` : undefined}
               className="v2-home-search"
             />
             {open && !phone ? (
               <button type="button" className="v2-home-all v2-press" onClick={close}>
-                All of India
+                {backHref ? 'Back to the list' : 'All of India'}
               </button>
             ) : null}
           </div>
@@ -332,7 +412,31 @@ export function HomeV2() {
               </button>
             </div>
           ) : null}
+          {open || area || finding ? null : (
+            <HomeFind
+              priceUsdPerT={DEFAULT_PRICE_USD_PER_T}
+              capture={capture}
+              worksHref={findHref({ show: 'works', priceUsdPerT: DEFAULT_PRICE_USD_PER_T })}
+              paysHref={findHref({ show: 'pays', priceUsdPerT: DEFAULT_PRICE_USD_PER_T })}
+            />
+          )}
         </div>
+
+        {finding && capture ? (
+          <Suspense fallback={null}>
+            <FindPanel
+              mines={data.mines}
+              index={capture}
+              filters={filters}
+              onFilters={onFilters}
+              phone={phone}
+              still={still}
+              stageHeight={stageH}
+              instant={jump}
+              onClose={close}
+            />
+          </Suspense>
+        ) : null}
 
         {area && !routeId ? (
           <AreaPanel
@@ -351,7 +455,8 @@ export function HomeV2() {
             <MineSession
               key={shown.id}
               mine={data.byId.get(shown.id)!}
-              initialRan={shown.id === deepLink}
+              // A mine opened from the finder's list runs at once: the list already showed its break-even.
+              initialRan={shown.id === deepLink || returnHrefFor(shown.id) !== null}
               closing={shown.closing}
               phone={phone}
               still={still}
