@@ -17,6 +17,9 @@ import warnings
 import openpyxl
 from shapely.geometry import MultiPolygon, Polygon, shape
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import noncil  # noqa: E402  (mines that are not Coal India's: reserve table plus GEM output and position)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 XLSX = os.path.join(ROOT, "data", "raw", "CIL_Mine_Closure_Timeline_v5.xlsx")
 LSTXT = os.path.join(ROOT, "data", "raw", "LokSabha_AU4259_annexures.txt")
@@ -57,13 +60,22 @@ CITIES = [
 
 DEFAULT_MODELLED_IDS = [MOONIDIH_ID]
 
-NOTE = "Positions approximate; placed by coalfield. Closure year = reserve run-out at FY2025-26 output."
+NOTE = ("Positions approximate; placed by coalfield. Closure year = reserve run-out at FY2025-26 output. Mines with "
+        "coalIndia false are not Coal India's: their output is GEM's latest reported production and their position "
+        "is GEM's (see scripts/data/noncil.py).")
+NONCIL_REPORT = os.path.join(OUT_DIR, "noncil_match_report.csv")
 SOURCES = [
     "CIL_Mine_Closure_Timeline_v5.xlsx, sheet Mine Closure Timeline (Aashish Yadav; Lok Sabha Q.4259 reserves and the "
     "CIL production portal, read 11 Oct 2026)",
     "Lok Sabha Unstarred Question 4259, 26 Mar 2025, Annexure II (closed mines)",
     "DataMeet community maps, based on Survey of India boundaries (https://github.com/datameet/maps)",
+    "CIL_Mine_Closure_Timeline_v5.xlsx, sheet Non-CIL Mines (reserve on 31 Mar 2024 for mines that are not Coal India's)",
+    "Global Energy Monitor, Global Coal Mine Tracker, August 2026 release, CC BY 4.0 (output, position and closed "
+    "status of mines that are not Coal India's)",
 ]
+
+# State of each coalfield cluster, for closed mines (Annexure II lists no state).
+STATE_BY_CLUSTER = noncil.STATE_BY_CLUSTER
 
 BAND_KEYS = ["by2031", "by2036", "by2050", "after2050", "nodate", "closed"]
 
@@ -308,7 +320,8 @@ def build_closed(path=LSTXT):
         lat, lon, sp = C[cl]
         dx, dy = jitter("closed|" + co + nm + m.group(1), sp * 1.1)
         x, y = proj(lon + dx, lat + dy)
-        closed.append(dict(name=nm.title(), company=co, field=cl, x=round(x, 1), y=round(y, 1)))
+        closed.append(dict(name=nm.title(), company=co, field=cl, x=round(x, 1), y=round(y, 1),
+                           state=STATE_BY_CLUSTER[cl]))
     return closed
 
 
@@ -329,6 +342,14 @@ def build():
     rows = read_workbook()
     mines, timeline = build_mines(rows, set(modelled_ids()))
     closed = build_closed()
+    nc_mines, nc_timeline, nc_closed, nc_report = noncil.build(C, slug, proj, jitter, band_for, num)
+    ids = {m["id"] for m in mines}
+    clash = [m["id"] for m in nc_mines if m["id"] in ids]
+    if clash:
+        sys.exit(f"Non-Coal India mine IDs clash with Coal India IDs: {clash}")
+    mines += nc_mines
+    timeline.update(nc_timeline)
+    closed += nc_closed
     outline, coal_states = build_geography()
 
     bands = {k: 0 for k in BAND_KEYS}
@@ -351,6 +372,7 @@ def build():
         mines=mines, closed=closed,
     )
     closure_timeline = {"generatedAt": generated_at, "sources": SOURCES, "note": NOTE, "mines": timeline}
+    build.noncil_report = nc_report
     return mines_map, closure_timeline
 
 
@@ -383,6 +405,7 @@ def main():
     meta = {"_meta": {"generatedAt": timeline["generatedAt"], "sources": timeline["sources"], "note": timeline["note"]}}
     keyed = {**meta, **timeline["mines"]}
     dump_compact(keyed, p2, set(keyed.keys()) - {"_meta"})
+    noncil.write_report(build.noncil_report, NONCIL_REPORT)
     print("mines", len(mines_map["mines"]), "closed", len(mines_map["closed"]), mines_map["bands"])
     print("mines_map.json", os.path.getsize(p1), "bytes; closure_timeline.json", os.path.getsize(p2), "bytes")
 

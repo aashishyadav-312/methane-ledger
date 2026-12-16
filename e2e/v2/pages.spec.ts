@@ -54,11 +54,11 @@ test.describe('Compare', () => {
     const errors = watchConsole(page);
     await page.goto('#/compare');
     await expect(headline(page)).toHaveText(
-      /^At \$15 a tonne, 4 of 58 mines where methane can be captured break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/,
+      /^At \$15 a tonne, 4 of 62 mines where methane can be captured break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/,
     );
-    // The 12 cheapest have a bar each; the other 46 share one grouped bar.
+    // The 12 cheapest have a bar each; the other 50 share one grouped bar.
     await expect(page.locator('[data-testid^="supply-bar-"]')).toHaveCount(13);
-    await expect(page.getByTestId('scope-note')).toContainText('58 qualify');
+    await expect(page.getByTestId('scope-note')).toContainText('62 qualify');
     expect(errors).toEqual([]);
   });
 
@@ -66,18 +66,18 @@ test.describe('Compare', () => {
     await page.goto('#/compare');
     await expect(paying(page)).toHaveCount(4);
     await priceBox(page).fill('7');
-    await expect(headline(page)).toContainText('At $7 a tonne, 2 of 58 mines where methane can be captured break even');
+    await expect(headline(page)).toContainText('At $7 a tonne, 2 of 62 mines where methane can be captured break even');
     await expect(paying(page)).toHaveCount(2);
     await expect(bar(page, 'bccl-moonidih')).toHaveAttribute('data-pays', 'true');
     await expect(bar(page, 'bccl-amp-colliery')).toHaveAttribute('data-pays', 'true');
     await priceBox(page).fill('0.5');
-    await expect(headline(page)).toHaveText('At $0.50 a tonne, none of the 58 mines where methane can be captured break even.');
+    await expect(headline(page)).toHaveText('At $0.50 a tonne, none of the 62 mines where methane can be captured break even.');
   });
 
   test('the ten cheapest bars carry a name, and so does the grouped bar', async ({ page }) => {
     await page.goto('#/compare');
     await expect(page.locator('[data-testid^="supply-bar-"][data-labelled="true"]')).toHaveCount(11);
-    await expect(bar(page, 'rest').locator('text')).toContainText('46 more mines');
+    await expect(bar(page, 'rest').locator('text')).toContainText('50 more mines');
     await expect(bar(page, 'bccl-amp-colliery').locator('text')).toContainText('AMP Colliery');
   });
 
@@ -123,8 +123,8 @@ test.describe('Compare', () => {
     await page.goto('#/compare');
     const rows = page.locator('[data-testid^="rank-"]:not([data-testid="rank-toggle"])');
     await expect(rows).toHaveCount(5);
-    await page.getByRole('button', { name: 'Show all 58 mines' }).click();
-    await expect(rows).toHaveCount(58);
+    await page.getByRole('button', { name: 'Show all 62 mines' }).click();
+    await expect(rows).toHaveCount(62);
     await expect(page.getByRole('button', { name: /archetype/i })).toHaveCount(0);
   });
 

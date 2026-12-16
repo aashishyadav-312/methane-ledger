@@ -406,3 +406,13 @@
 .mmv2.is-reduced .mmv2-tip {
   animation: none;
 }
+
+/* v3: a closed mine chosen in the search. */
+.mmv2-closed.is-picked {
+  fill: var(--ink);
+  opacity: 1;
+  stroke: var(--card);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  transform: scale(calc(var(--dot-scale, 1) * 2));
+}

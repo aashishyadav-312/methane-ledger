@@ -1,0 +1,96 @@
+reserve_row,company,mine,state,type,reserve_2024_mt,matched,gem_id,gem_name,gem_status,gem_production_mt,rule,note
+314,SCCL,Padmavathi Khani No.5 Incline,Telangana,UG,8.49,yes,M2794,PVK-5 Coal Mine,Operating,0.206,name+state,100/100
+315,SCCL,Gouthampur Khani OCP,Telangana,OC,0.0,yes,M0532,Gouthamkhani Coal Mine,Operating,0.127,name+state,100/100
+316,SCCL,Jalagam Vengala Rao OC-2,Telangana,OC,206.79,yes,M4442,JVR I & II Coal Mine,Operating,11.07,override,
+317,SCCL,Kistaram OC,Telangana,OC,16.04,yes,M3015,Kistaram Coal Mine,Operating,2.4,name+state,100/100
+318,SCCL,Koya Gundem OC II,Telangana,OC,18.83,yes,M4446,Koyagudem II Coal Mine,Operating,3.0,override,
+319,SCCL,Jawahar Khani OC-5,Telangana,OC,23.72,no,,,,,none,closest M1694 Kakatiya Khani-5 &5A Coal Mine 71/71
+320,SCCL,Prakasham Khani OC,Telangana,OC,228.77,yes,M4463,Prakasham Khani OC Coal Mine,Operating,10.45,name+state,100/100
+321,SCCL,Manuguru Opencast,Telangana,OC,1.16,yes,M4449,Manuguru Opencast Coal Mine,Operating,2.1,name+state,100/100
+322,SCCL,Kondapuram,Telangana,UG,7.88,yes,M1704,Kondapuram Coal Mine,Operating,0.15,name+state,100/100
+323,SCCL,Godavari Khani-1 & 3,Telangana,UG,2.99,yes,M1677,Godavarikhani Coal Mines,Operating,3.99,override,
+324,SCCL,Godavari Khani-2 & 2A,Telangana,UG,4.89,yes,M1677,Godavarikhani Coal Mines,Operating,3.99,override,
+325,SCCL,Godavari Khani-11 Incline,Telangana,UG,33.08,yes,M1679,Godavarikhani-11A Incline Coal Mine,Mothballed,0.61,name+state,94/94
+326,SCCL,Godavarikhani V OC,Telangana,OC,29.37,yes,M1677,Godavarikhani Coal Mines,Operating,3.99,override,
+327,SCCL,Vakilpalli,Telangana,UG,2.38,yes,M1751,Vakilpalli Coal Mine,Operating,0.35,name+state,100/100
+328,SCCL,Ramagundam-OC 3 & OC III,Telangana,OC,69.67,yes,M0620,Ramagundam III Coal Mine,Operating,9.5,name+state,100/93
+329,SCCL,Ramagundam OC-I Extn. Ph-II,Telangana,OC,78.53,yes,M0618,Ramagundam I Coal Mine,Operating,3.5,override,
+330,SCCL,Kakatiya Khani-1 & 1A Incline,Telangana,UG,18.35,yes,M1691,Kakatiya Khani-1 & 1A Coal Mine,Operating,0.221,name+state,100/100
+331,SCCL,Kakatiya Khani-5 Incline,Telangana,UG,8.77,yes,M1694,Kakatiya Khani-5 &5A Coal Mine,Operating,0.208,name+state,100/100
+332,SCCL,"Kakatiya Khani-6, Incline",Telangana,UG,0.57,yes,M1695,Kakatiya Khani-6 & 6A Incline,Operating,0.121,name+state,100/91
+333,SCCL,Kakatiya Khani-8 & 8A Incline,Telangana,UG,37.84,yes,M2821,KTK 8&8A Coal Mine,Mothballed,0.28,override,
+334,SCCL,Kakatiya Khani-OC II,Telangana,OC,11.5,no,,,,,override,
+335,SCCL,Kakatiya Khani-OC-III,Telangana,OC,72.84,yes,M4444,Kakatiya Khani Opencast-3 Coal Mine,Operating,1.54,override,
+336,SCCL,Adriyala Saft Project,Telangana,UG,33.48,yes,M0465,Adriyala Coal Mine,Operating,1.47,name+state,100/76
+337,SCCL,Khairagura OC,Telangana,OC,24.3,yes,M0557,Khairagura Coal Mine,Operating,3.75,name+state,100/100
+338,SCCL,Shanthi Khani,Telangana,UG,21.92,yes,M1733,Shanthikhani Coal Mine,Operating,0.09,override,
+339,SCCL,Kalyan Khani-5 Incline,Telangana,UG,1.5,yes,M2743,KK 5 Inc Coal Mine,Operating,1.27,override,
+340,SCCL,Kasipet 1 Incline,Telangana,UG,2.9,yes,M1699,Kasipet-1 UG Coal Mine,Operating,0.15,name+state,100/100
+341,SCCL,Kasipet 2 Incline,Telangana,UG,7.46,yes,M7025,Kasipet-2 Incline Mine,Operating,0.12,name+state,100/100
+342,SCCL,Ramakrishnapur OC,Telangana,OC,2.5,yes,M1723,Ramkrishnapur Coal Mine,Operating,1.872,name+state,96/96
+343,SCCL,Kalyan Khani OC,Telangana,OC,23.38,yes,M0551,Kalyani Khani Coal Mine,Operating,1.775,name+state,96/96
+344,SCCL,Ravindra Khani-5 Incline,Telangana,UG,0.49,yes,M1726,Ravindrakhani-5 Coal Mine,Operating,0.28,name+state,100/97
+345,SCCL,Ravindra Khani-6 Incline,Telangana,UG,1.02,yes,M1727,Ravindrakhani-6 Coal Mine,Operating,0.2,override,
+346,SCCL,"Ravindra Khani-7,Incline",Telangana,UG,11.7,yes,M1728,Ravindrakhani-7 Coal Mine,Operating,0.34,name+state,100/97
+347,SCCL,Ravindra Khani-New Tech,Telangana,UG,10.36,yes,M1729,Ravindrakhani-NT Coal Mine,Operating,0.16,override,
+348,SCCL,"Srirampur-1, Incline",Telangana,UG,0.12,yes,M1742,Srirampur-I Coal Mine,Mothballed,0.11,name+state,91/91
+349,SCCL,Srirampur-3 & 3A Incline,Telangana,UG,6.97,yes,M1741,Srirampur-III & III A Coal Mine,Operating,0.23,name+state,100/76
+350,SCCL,"Indaram Khani-1A, Incline",Telangana,UG,3.47,yes,M2800,IK 1A Coal Mine,Operating,0.2,name+state,100/100
+351,SCCL,Srirampur OC,Telangana,OC,55.73,no,,,,,override,
+352,SCCL,Indaram Khani-OC,Telangana,OC,25.27,yes,M0534,Indaram Coal Mine Project,Operating,0.73,override,
+353,JSMDCL,Sikni Open Cast Mine,Jharkhand,OC,8.48,yes,M1738,Sikni Coal Mine,Operating,0.34,name+state,100/100
+354,DVC_T,DVC Tubed Mines,Jharkhand,OC,170.84,yes,M0644,Tubed Coal Mine,Operating,4.13,name+state,100/71
+355,JKML,Metica Coal Mine,J & K,UG,,no,,,,,none,
+356,JKML,New Moghla Coal Mine,J & K,UG,,no,,,,,none,
+357,IISCOJ,Jitpur Colliery,Jharkhand,UG,11.1,no,,,,,override,
+358,IISCOC,Chasnalla Colliery,Jharkhand,UG,,yes,M1669,Chasnala Coal Mine,Operating,0.1,name+state,100/100
+359,IISCOR,Ramnagar Colliery,West Bengal,OC,27.47,yes,M1724,Ramnagar Coal Mine,Operating,0.08,name+state,100/100
+360,IISCOR,Ramnagar Colliery,West Bengal,UG,,yes,M1724,Ramnagar Coal Mine,Operating,0.08,name+state,100/100
+361,SAIL,Tasra Colliery,Jharkhand,OC,,yes,M7207,Tasra Coal Mine,Operating,0.43,name+state,100/100
+362,NTPC_PB,Pakri Barwadih,Jharkhand,OC,594.61,yes,M0601,Pakri Barwadih Coal Mine,Operating,17.38,name+state,100/100
+363,NTPC_DG,Dulanga Coal Mining Project,Odisha,OC,134.59,yes,M0515,Dulanga Coal Mine,Operating,7.0,name+state,100/67
+364,NTPC_TP,Talaipalli Coal Mine,Chhattisgarh,OC,839.87,yes,M0640,Talaipalli Coal Mine,Operating,10.98,name+state,100/100
+365,NTPC_CB,Chatti Bariatu Coal Mining Project,Jharkhand,OC,151.22,yes,M3863,Chatti-Bariatu Coal Mine,Operating,4.56,name+state,100/80
+366,NTPC_KD,Kerandari Coal field,Jharkhand,OC,151.22,yes,M3877,Kerendari Coal Mine,Operating,2.04,name+state,100/75
+367,CSPGCL,Gare Palma Sector III,Chhattisgarh,OC,125.21,yes,M4434,Gare Palma III Coal Mine,Operating,3.99,name+state,100/100
+368,TGGENCO,Tadicherla 1 OCM,Telangana,OC,38.36,yes,M0636,Tadicherla Coal Mine,Operating,2.5,name+state,100/100
+369,WBPDCL_B,Barjora Coal Mine,West Bengal,OC,,yes,M1653,Barjore Coal Mine,Operating,0.5,name+state,92/92
+370,WBPDCL_BN,Barjora (North) Coal Mine,West Bengal,OC,55.96,yes,M3854,Bajora North Coal Mine,Operating,0.76,name+state,96/96
+371,WBPDCL_PN,Pacchwara North Coal Mine,Jharkhand,OC,379.52,yes,M0598,Pachhwara (North) Coal Mine,Operating,14.8,name+state,93/93
+372,WBPDCL_GB,G & G B Coal Mine,West Bengal,OC,4.2,yes,M4433,Gangaramchak & Gangaramchak-Bhadulia Coal Mine,Operating,1.6,override,
+373,WBPDCL_T,Tara(E&W),West Bengal,OC,4.2,yes,M0641,Tara (East & West) Coal Mine,Operating,0.8,override,
+374,NLCL_II&III,Talabira II & III,Odisha,OC,536.58,yes,M1745,Talabira II & III Coal Mines,Operating,17.2,name+state,100/100
+375,RRVUNL,Parsa East and Kanta Basan OCM,Chhattisgarh,OC,352.92,yes,M0604,Parsa East And Kanta Basan Coal Mine,Operating,16.03,name+state,100/100
+376,OCPL,Manoharpur Coal Mine,Odisha,OC,162.55,yes,M3888,Manoharpur Coal Mine,Operating,12.06,name+state,100/100
+377,DPL,Trans Damodar Coal Mine,West Bengal,OC,45.15,yes,M7208,Trans Damodar Coal Mine,Operating,0.51,name+state,100/100
+378,TSLWB,West Bokaro OC Quarry-AB,Jharkhand,OC,261.21,yes,M0649,West Bokaro Coal Mine,Operating,7.0,name+state,100/69
+379,TSLWB,West Bokaro OC Quarry-E,Jharkhand,OC,,yes,M0649,West Bokaro Coal Mine,Operating,7.0,name+state,100/71
+380,TSLJH,Jamadoba Colliery,Jharkhand,Mixed,3.64,yes,M1686,Jharia Coal Mine,Operating,0.05,override,
+381,TSLJH,Sijua Colliery,Jharkhand,UG,9.42,yes,M1686,Jharia Coal Mine,Operating,0.05,override,
+382,TSLJH,Bhelatand Colliery,Jharkhand,UG,6.72,yes,M1686,Jharia Coal Mine,Operating,0.05,override,
+383,CESC,Sarisatolli Coal Mine,West Bengal,OC,32.75,yes,M0628,Sarisatolli Coal Mine,Operating,1.39,name+state,100/100
+384,BALCO,Chotia Coal Mine,Chhattisgarh,OC,17.66,yes,M0496,Chotia Coal Mine,Operating,1.0,name+state,100/100
+385,JPVL,Amelia (North ) Coal Mine,Madhya Pradesh,OC,45.82,yes,M0471,Amelia North Coal Mine,Operating,3.92,name+state,100/100
+386,SPL,Moher & Moher Amlohri Ext. OCP,Madhya Pradesh,OC,317.47,yes,M0580,Moher Amlohri Coal Mine,Operating,18.12,name+state,100/83
+387,TUML,Marki Mangli - I Coal Mine,Maharashtra,OC,9.01,yes,M2831,Marki Mangli I Coal Mine,Mothballed,0.11,name+state,100/100
+388,RCCPL,Sial Ghogri Coal Mine,Madhya Pradesh,UG,4.59,yes,M1737,Sial Gjogri Coal Mine,Operating,0.3,name+state,100/100
+389,HIL_GP_IV/4,Gare Palma IV/4 Coal Mine,Chhattisgarh,OC,9.94,yes,M2884,Gare Palma IV 4 Coal Mine,Operating,0.31,name+state,100/100
+390,HIL_GP_IV/5,Gare Palma IV/5 Coal Mine,Chhattisgarh,UG,39.09,yes,M2724,Gare Palma IV 5 OC Coal Mine,Mothballed,0.13,name+state,100/100
+391,HIL_KOC,Kathautia Open Cast Coal Mine,Jharkhand,OC,20.98,yes,M1700,Kathautia Coal Mine,Mothballed,0.18,name+state,100/100
+392,SIL,Belgaon Coal Mine,Maharashtra,UG,5.51,yes,M2817,Belgaon Coal Mine,Operating,0.12,name+state,100/100
+393,AMBUJA,GP-IV-8 Coal Mine,Chhattisgarh,UG,43.21,no,,,,,none,closest M0523 Gare Palma IV 8 Coal Mine 73/64
+394,BSIL,Marki Mangli -III,Maharashtra,OC,3.32,yes,M4452,Marki Mangli III Coal Mine,Operating,0.0005,name+state,100/100
+395,APMDCL,Suliyari Coal Mine,Madhya Pradesh,OC,,yes,M3907,Suliyari Coal Mine,Operating,5.81,name+state,100/100
+396,KPCL,Baranj,Maharashtra,OC,109.63,yes,M6714,Integrated Baranj Mine,Operating,2.5,name+state,100/52
+397,UTCL,Bicharpur,Madhya Pradesh,UG,,yes,M4468,Bicharpur Coal Mine,Mothballed,0.0,name+state,100/100
+398,SEML,Gare Palma IV/7,Chhattisgarh,OC,39.59,yes,M0522,Gare Palma IV 7 Coal Mine,Operating,1.68,name+state,100/100
+399,PSPCL,Pachhwara Central Coal Mine,Jharkhand,OC,236.45,yes,M4457,Pachhwara Central Coal Mine,Operating,7.0,name+state,100/100
+400,Vedanta,Jamkhani Coal Mine,Odisha,OC,11.5,yes,M0539,Jamkhani Coal Mine,Operating,2.08,name+state,100/100
+401,THDC,Amelia Coal Block,Madhya Pradesh,OC,139.17,yes,M3847,Amelia Coal Mine,Operating,3.92,name+state,100/100
+402,BSMPL,Gotitoria (East) & Gotitora (West),Madhya Pradesh,OC,7.86,yes,M2972,Gotitoria East & Gotitoria West Coal Mine,Operating,0.25,name+state,100/98
+403,JPL_IV/1,Gare Palma IV/1,Chhattisgarh,OC,31.41,yes,M0520,Gare Palma IV 1 Coal Mine,Operating,7.2,name+state,100/100
+404,JPL_IV/2 & 3,Gare Palma IV/2 &3,Chhattisgarh,OC,,yes,M2514,Gare Palma IV 2 & 3 Coal Mine,Operating,6.24,name+state,100/100
+405,AIPL,Takli Jena Bellora North & South,Maharashtra,OC,,yes,M0638,Takli-Jena-Bellora (North & South) Coal Mines,Operating,0.73,name+state,100/100
+406,JSPL_UC,Utkal C Coal Mine,Odisha,OC,122.84,yes,M6715,Utkal C Coal Mine,Operating,3.34,name+state,100/100
+407,JSPL_GP IV/6,Gare palma IV/6 vill- Kenjemura,Chhattisgarh,OC,88.57,yes,M4437,Gare Palma IV 6 Coal Mine,Operating,4.0,name+state,100/67
+408,NALCO,Utkal D,Odisha,OC,168.88,yes,M6716,Utkal D and E Coal Mines,Operating,2.84,name+state,100/70

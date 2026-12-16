@@ -40,9 +40,12 @@ export function resolveArea(
     if (list.length === 0) return null;
     return { ref, title: list[0].state, subtitle: 'State', mines: list };
   }
-  const list = mines.filter((m) => m.company === ref.key);
+  // The route upper-cases the key (`#/company/bccl` works), so "Tata Steel" arrives as "TATA STEEL".
+  const list = mines.filter((m) => m.company.toUpperCase() === ref.key.toUpperCase());
   if (list.length === 0) return null;
-  return { ref, title: COMPANY_NAMES[ref.key] ?? ref.key, subtitle: ref.key, mines: list };
+  const code = list[0].company;
+  const full = COMPANY_NAMES[code] ?? code;
+  return { ref, title: full, subtitle: full === code ? 'Company' : code, mines: list };
 }
 
 const byName = (a: MineV2, b: MineV2) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id);

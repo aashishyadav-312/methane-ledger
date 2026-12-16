@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import minesV2 from '../../../src/generated/v2/mines_v2.json';
 import minesMap from '../../../src/generated/mines_map.json';
-import { detailText, groupLabel, runoutText } from '../../../src/v2/search';
+import { closedDetailText, closedNoticeText, closedSearchables, detailText, groupLabel, runoutText } from '../../../src/v2/search';
 import {
   coalfieldName,
   damerauLevenshtein,
@@ -197,11 +197,11 @@ describe('result row text', () => {
 describe('state and company groups (PLAN_V2_1 A2)', () => {
   const v2mines = minesV2.mines as unknown as SearchableMine[];
 
-  it('"maharashtra" gives a state group row first, then all 44 mines in run-out order', () => {
+  it('"maharashtra" gives a state group row first, then all 49 mines in run-out order', () => {
     const { groups, results, total } = rank('maharashtra', v2mines);
-    expect(groups[0]).toMatchObject({ name: 'Maharashtra', kind: 'state', count: 44, area: { kind: 'state', key: 'maharashtra' } });
-    expect(groupLabel(groups[0])).toBe('Maharashtra, state, 44 mines');
-    expect(total).toBe(44);
+    expect(groups[0]).toMatchObject({ name: 'Maharashtra', kind: 'state', count: 49, area: { kind: 'state', key: 'maharashtra' } });
+    expect(groupLabel(groups[0])).toBe('Maharashtra, state, 49 mines');
+    expect(total).toBe(49);
     expect(results.every((r) => r.mine.state === 'Maharashtra' && r.matchedField === 'state')).toBe(true);
     const years = results.map((r) => r.mine.runoutYear ?? Number.POSITIVE_INFINITY);
     expect(years).toEqual([...years].sort((a, b) => a - b));
@@ -241,5 +241,28 @@ describe('state and company groups (PLAN_V2_1 A2)', () => {
       mine({ id: 'a', name: 'A', state: 'Alpha', runoutYear: 2040 }),
     ];
     expect(rank('alpha', rows).results.map((r) => r.mine.id)).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('closed mines and other owners (v3)', () => {
+  const v2mines = minesV2.mines as unknown as SearchableMine[];
+  const closed = closedSearchables(minesV2.closedMines);
+
+  it('closed mines are searchable by name, with a state and the "closed" detail', () => {
+    expect(closed).toHaveLength(minesV2.closedMines.length);
+    const amlabad = rank('amlabad', closed).results.map((r) => r.mine);
+    expect(amlabad[0]).toMatchObject({ name: 'Amlabad', company: 'BCCL', state: 'Jharkhand', closed: true });
+    expect(closedDetailText(amlabad[0])).toBe('BCCL, Jharkhand, closed');
+    expect(closedNoticeText(amlabad[0])).toMatch(/^Amlabad \(BCCL\) has closed\. This tool prices methane capture only at mines that are still producing coal/);
+    expect(new Set(closed.map((c) => c.id)).size).toBe(closed.length);
+    for (const c of closed) expect(c.state).not.toBe('');
+  });
+
+  it('finds mines that are not Coal India by name and by company', () => {
+    expect(rank('chasnalla', v2mines).results[0].mine.id).toBe('sail-chasnalla-colliery');
+    const sccl = rank('singareni', v2mines);
+    expect(sccl.groups[0]).toMatchObject({ name: 'SCCL', kind: 'Singareni Collieries', area: { kind: 'company', key: 'SCCL' } });
+    const tata = rank('tata steel', v2mines);
+    expect(groupLabel(tata.groups[0])).toBe('Tata Steel, company, 5 mines');
   });
 });

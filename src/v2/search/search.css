@@ -215,6 +215,19 @@
   background: var(--band-after);
 }
 
+.v2-dot--closed {
+  background: var(--band-closed);
+}
+
+.v2-search-row--closed .v2-search-name {
+  color: var(--ink-2);
+}
+
+.v2-search-closedtag {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
 .v2-dot--nodate {
   width: 8px;
   height: 8px;

@@ -1,9 +1,10 @@
 /*
- * Areas the search can open besides one mine: a state or a Coal India subsidiary (PLAN_V2_1 A2 and A3).
+ * Areas the search can open besides one mine: a state or a company (PLAN_V2_1 A2 and A3): a Coal India subsidiary,
+ * or since v3 another owner such as Singareni or Tata Steel.
  * Pure: no React, no browser.
  */
 
-/** Coal India subsidiaries by their short name. */
+/** Companies by the short name the data uses: Coal India's subsidiaries first, then the other owners (v3). */
 export const COMPANY_NAMES: Readonly<Record<string, string>> = {
   BCCL: 'Bharat Coking Coal',
   CCL: 'Central Coalfields',
@@ -13,7 +14,35 @@ export const COMPANY_NAMES: Readonly<Record<string, string>> = {
   SECL: 'South Eastern Coalfields',
   WCL: 'Western Coalfields',
   NEC: 'North Eastern Coalfields',
+  SCCL: 'Singareni Collieries',
+  SAIL: 'Steel Authority of India',
+  NTPC: 'NTPC',
+  'Tata Steel': 'Tata Steel',
+  'NLC India': 'NLC India',
+  WBPDCL: 'West Bengal Power Development Corporation',
+  DVC: 'Damodar Valley Corporation',
+  JSMDC: 'Jharkhand State Mineral Development Corporation',
+  CSPGCL: 'Chhattisgarh State Power Generation',
+  TGGENCO: 'Telangana State Power Generation',
+  RRVUNL: 'Rajasthan Rajya Vidyut Utpadan Nigam',
+  OPGC: 'Odisha Power Generation Corporation',
+  DPL: 'Durgapur Projects',
+  CESC: 'CESC',
+  BALCO: 'Bharat Aluminium',
+  JPVL: 'Jaiprakash Power Ventures',
+  RCCPL: 'RCCPL (Birla Corporation)',
+  APMDC: 'Andhra Pradesh Mineral Development Corporation',
+  KPCL: 'Karnataka Power Corporation',
+  PSPCL: 'Punjab State Power Corporation',
+  THDC: 'THDC India',
+  JSPL: 'Jindal Steel and Power',
+  NALCO: 'National Aluminium',
 };
+
+/** True for a Coal India subsidiary's short name. */
+export function isCoalIndiaCompany(code: string): boolean {
+  return ['BCCL', 'CCL', 'ECL', 'MCL', 'NCL', 'SECL', 'WCL', 'NEC'].includes(code);
+}
 
 export type AreaRef = { kind: 'state'; key: string } | { kind: 'company'; key: string };
 

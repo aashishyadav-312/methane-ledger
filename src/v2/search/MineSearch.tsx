@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { MineId } from '../contracts';
 import { type AreaGroup, type AreaRef } from './areas';
+import { closedDetailText, type ClosedSearchable } from './closed';
 import { matchRange, rank, type RankedMine, type SearchableMine } from './rank';
 import './search.css';
 
@@ -12,6 +13,10 @@ export interface MineSearchProps<M extends SearchableMine = SearchableMine> {
   /** Called with a state or subsidiary when its group row is chosen. Without it no group rows are shown. */
   onSelectArea?(area: AreaRef): void;
   placeholder?: string;
+  /** Closed mines (v3): listed after every operating mine, tagged "Closed". Without them none are shown. */
+  closed?: readonly ClosedSearchable[];
+  /** Called with the chosen closed mine. */
+  onSelectClosed?(mine: ClosedSearchable): void;
   /** One more line for a mine's row, for example whether its methane can be captured. */
   note?: (id: MineId) => string | null;
   /** Focus the box on mount. */
@@ -32,8 +37,13 @@ export function detailText(mine: SearchableMine): string {
   return [mine.company, mine.state, TYPE_WORDS[mine.type] ?? mine.type.toLowerCase()].join(', ');
 }
 
-/** One option of the list: a group row (state or subsidiary) or a mine. */
-type Option<M extends SearchableMine> = { kind: 'group'; group: AreaGroup } | { kind: 'mine'; ranked: RankedMine<M> };
+/** One option of the list: a group row (state or subsidiary), an operating mine, or a closed mine. */
+type Option<M extends SearchableMine> =
+  | { kind: 'group'; group: AreaGroup }
+  | { kind: 'mine'; ranked: RankedMine<M> }
+  | { kind: 'closed'; ranked: RankedMine<ClosedSearchable> };
+
+const NO_CLOSED: readonly ClosedSearchable[] = [];
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -64,6 +74,8 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
   placeholder = 'Search a mine, company or state',
   autoFocus = false,
   className,
+  closed = NO_CLOSED,
+  onSelectClosed,
   note,
 }: MineSearchProps<M>) {
   const uid = useId();
@@ -76,14 +88,20 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
   const [focused, setFocused] = useState(false);
 
   const ranked = useMemo(() => rank(query, mines), [query, mines]);
+  // Closed mines match by name only: a state or company query is about the mines the tool can model.
+  const rankedClosed = useMemo(
+    () => (closed.length === 0 ? [] : rank(query, closed).results.filter((r) => r.matchedField === 'name')),
+    [query, closed],
+  );
   const { total } = ranked;
   // Group rows come first, so they are the first options (PLAN_V2_1 A2).
   const options = useMemo<Option<M>[]>(
     () => [
       ...(onSelectArea ? ranked.groups.map((group): Option<M> => ({ kind: 'group', group })) : []),
       ...ranked.results.map((r): Option<M> => ({ kind: 'mine', ranked: r })),
+      ...rankedClosed.map((r): Option<M> => ({ kind: 'closed', ranked: r })),
     ],
-    [ranked, onSelectArea],
+    [ranked, rankedClosed, onSelectArea],
   );
   const groupQuery = onSelectArea !== undefined && ranked.groups.length > 0;
   const hasQuery = query.trim() !== '';
@@ -121,12 +139,15 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
       if (option.kind === 'mine') {
         setQuery(option.ranked.mine.name);
         onSelect(option.ranked.mine.id);
+      } else if (option.kind === 'closed') {
+        setQuery(option.ranked.mine.name);
+        onSelectClosed?.(option.ranked.mine);
       } else {
         setQuery(option.group.name);
         onSelectArea?.(option.group.area);
       }
     },
-    [onSelect, onSelectArea],
+    [onSelect, onSelectArea, onSelectClosed],
   );
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -163,7 +184,8 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
     }
   };
 
-  const countText = hasQuery ? (groupQuery ? `${total} mines` : `${total} of ${mines.length}`) : '';
+  const closedText = rankedClosed.length > 0 ? ` + ${rankedClosed.length} closed` : '';
+  const countText = hasQuery ? (groupQuery ? `${total} mines` : `${total} of ${mines.length}`) + closedText : '';
   const activeId = listOpen && options.length > 0 ? `${listId}-${activeIndex}` : undefined;
 
   return (
@@ -218,7 +240,10 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
       </div>
 
       <div className="sr-only" role="status">
-        {hasQuery ? (total === 0 ? 'No mines match' : groupQuery ? `${total} mines` : `${total} of ${mines.length} mines match`) : ''}
+        {hasQuery
+          ? (total === 0 ? 'No operating mines match' : groupQuery ? `${total} mines` : `${total} of ${mines.length} mines match`) +
+            (rankedClosed.length > 0 ? `, and ${rankedClosed.length} closed` : '')
+          : ''}
       </div>
 
       {listOpen ? (
@@ -251,6 +276,21 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
                         <strong>{group.name}</strong>, {group.kind}, {group.count} {group.count === 1 ? 'mine' : 'mines'}
                       </span>
                     </span>
+                  </li>
+                );
+              }
+              if (option.kind === 'closed') {
+                const c = option.ranked.mine;
+                return (
+                  <li key={c.id} {...rowProps} className="v2-search-row v2-search-row--closed" data-closed="true">
+                    <span className="v2-dot v2-dot--closed" aria-hidden="true" />
+                    <span className="v2-search-text">
+                      <span className="v2-search-name">
+                        <HighlightedName name={c.name} query={query} />
+                      </span>
+                      <span className="v2-search-detail">{closedDetailText(c)}</span>
+                    </span>
+                    <span className="v2-search-runout v2-search-closedtag">Closed</span>
                   </li>
                 );
               }

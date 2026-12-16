@@ -16,7 +16,7 @@ describe('areas', () => {
   });
 
   it('resolves a state and a company, and nothing for an unknown one', () => {
-    expect(resolveArea({ kind: 'state', key: 'maharashtra' }, mines)!.mines).toHaveLength(44);
+    expect(resolveArea({ kind: 'state', key: 'maharashtra' }, mines)!.mines).toHaveLength(49);
     expect(resolveArea({ kind: 'company', key: 'BCCL' }, mines)!.mines).toHaveLength(31);
     expect(resolveArea({ kind: 'state', key: 'atlantis' }, mines)).toBeNull();
   });
@@ -37,7 +37,7 @@ describe('areas', () => {
   it('counts mines by band', () => {
     const area = resolveArea({ kind: 'state', key: 'maharashtra' }, mines)!;
     const counts = bandCounts(area.mines);
-    expect(counts.reduce((s, b) => s + b.count, 0)).toBe(44);
+    expect(counts.reduce((s, b) => s + b.count, 0)).toBe(49);
     expect(counts[0]).toMatchObject({ band: 'by2031', label: 'close by 2031' });
   });
 
@@ -84,5 +84,16 @@ describe('break-even display (PLAN_V2_1 B4)', () => {
     expect(breakevenView(3.37, ok)).toMatchObject({ kind: 'value', text: '$3.37' });
     expect(breakevenView(null, ok)).toMatchObject({ kind: 'none', text: 'No break-even' });
     expect(breakevenView(null, { ...ok, abatable: false }).kind).toBe('none');
+  });
+});
+
+describe('company areas for owners that are not Coal India (v3)', () => {
+  it('resolves "Tata Steel" from the upper-cased route key', () => {
+    const route = parseHash('#/company/Tata%20Steel').route as { name: 'company'; code: string };
+    const area = resolveArea({ kind: 'company', key: route.code }, mines)!;
+    expect(area.title).toBe('Tata Steel');
+    expect(area.subtitle).toBe('Company');
+    expect(area.mines.every((m) => m.company === 'Tata Steel')).toBe(true);
+    expect(resolveArea({ kind: 'company', key: 'SCCL' }, mines)!.title).toBe('Singareni Collieries');
   });
 });

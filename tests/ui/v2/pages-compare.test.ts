@@ -22,9 +22,9 @@ const view = (priceUsdPerT: number) => ({ ...base.defaults, priceUsdPerT });
 const set = modelMines(base, view(15), NONE);
 
 describe('modelMines', () => {
-  it('models 58 mines: 57 estimated and Moonidih from its record', () => {
+  it('models 62 mines: 61 estimated and Moonidih from its record', () => {
     console.info(`rows ${set.rows.length}, not abatable ${set.notAbatableCount}, no output ${set.noOutputCount}`);
-    expect(set.mineCount).toBe(311);
+    expect(set.mineCount).toBe(golden.summary.mines);
     expect(set.rows).toHaveLength(golden.summary.by_status.ok);
     expect(set.rows.filter((r) => r.source === 'record').map((r) => r.id)).toEqual(['bccl-moonidih']);
     expect(set.noOutputCount).toBe(golden.summary.by_status.no_output);
@@ -76,9 +76,9 @@ describe('headline and bars', () => {
   it('builds the computed sentence', () => {
     const h = headlineFor(set.rows, 15, 10);
     expect(h.paying).toBe(4);
-    expect(headlineSentence(h, '$15', 'mines')).toMatch(/^At \$15 a tonne, 4 of 58 mines break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/);
+    expect(headlineSentence(h, '$15', 'mines')).toMatch(/^At \$15 a tonne, 4 of 62 mines break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/);
     expect(headlineSentence(headlineFor(set.rows, 0.5, 10), '$0.50', 'mines')).toBe(
-      'At $0.50 a tonne, none of the 58 mines break even.',
+      'At $0.50 a tonne, none of the 62 mines break even.',
     );
   });
 

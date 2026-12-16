@@ -110,7 +110,7 @@ describe('estimateMineInput against the golden cases', () => {
   });
 });
 
-describe('all 311 mines', () => {
+describe('all 404 mines', () => {
   const mines = getMapData().mines;
   const results = mines.map((m) => ({ m, e: estimateById(m.id)! }));
   const ok = results.filter((r) => r.e.status === 'ok').map((r) => ({ ...r, r: run(r.e.input!) }));
@@ -121,7 +121,7 @@ describe('all 311 mines', () => {
     expect(count('ok')).toBe(golden.summary.by_status.ok);
     expect(count('not_abatable')).toBe(golden.summary.by_status.not_abatable);
     expect(count('no_output')).toBe(golden.summary.by_status.no_output);
-    expect(ok).toHaveLength(58);
+    expect(ok).toHaveLength(62);
   });
 
   test('4 mines pay at $15 and 1 pays at $7', () => {

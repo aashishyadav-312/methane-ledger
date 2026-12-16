@@ -21,3 +21,4 @@ export {
   type AreaRef,
 } from './areas';
 export { matchAreas } from './rank';
+export { closedDetailText, closedId, closedNoticeText, closedSearchables, type ClosedSearchable } from './closed';

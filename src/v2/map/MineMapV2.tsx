@@ -91,6 +91,8 @@ export interface MineMapV2Props {
   freezeSeconds?: number | null;
   /** Overrides `prefers-reduced-motion`. */
   reducedMotion?: boolean;
+  /** v3: the index (in `data.closed`) of a closed mine chosen in the search, drawn dark so it can be found. */
+  pickedClosed?: number | null;
   /** One more line for a mine's hover tip, for example whether its methane can be captured. */
   describe?: (id: MineId) => string | null;
   /** Rendered inside the smog slot, between the land and the dots. */
@@ -179,8 +181,9 @@ export function MineMapV2({
   reducedMotion: reducedProp,
   smog,
   children,
+  pickedClosed = null,
   describe,
-  label = 'Map of India with Coal India mines coloured by when their coal runs out',
+  label = 'Map of India with coal mines coloured by when their coal runs out',
   className,
 }: MineMapV2Props) {
   const data = useMemo(() => dataProp ?? loadMapV2(), [dataProp]);
@@ -323,6 +326,15 @@ export function MineMapV2({
     }
     for (const el of root.querySelectorAll<SVGElement>('.mmv2-closed')) el.classList.toggle('is-out', focusIds !== null);
   }, [focusIds, data, selectedId]);
+
+  // A closed mine chosen in the search is drawn dark.
+  useLayoutEffect(() => {
+    const root = dotsGRef.current;
+    if (!root) return;
+    for (const el of root.querySelectorAll<SVGElement>('.mmv2-closed')) {
+      el.classList.toggle('is-picked', pickedClosed !== null && el.dataset.closed === String(pickedClosed));
+    }
+  }, [pickedClosed, data]);
 
   // A new selection re-labels at once.
   useEffect(() => {
