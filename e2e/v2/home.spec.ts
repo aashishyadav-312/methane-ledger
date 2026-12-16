@@ -50,7 +50,7 @@ async function scrollToResults(page: Page) {
 test.describe('v2 home', () => {
   test('type "moo", Enter: the panel opens, the link names the mine, Run gives the record break-even', async ({ page }) => {
     await page.goto('./#/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Which closing mines can pay for their own methane?');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText("Can carbon credits pay to capture a coal mine's methane?");
     await search(page, 'moo');
     await expect(panel(page).getByRole('heading', { level: 1, name: 'Moonidih' })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`#/mine/${MOONIDIH}`));
@@ -137,7 +137,7 @@ test.describe('v2 home', () => {
     await page.keyboard.press('Escape');
     await expect(panel(page)).toHaveCount(0);
     await expect(page).toHaveURL(/#\/$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Which closing mines can pay for their own methane?');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText("Can carbon credits pay to capture a coal mine's methane?");
     await expect.poll(() => mapG(page).getAttribute('transform')).toBe(fit);
   });
 

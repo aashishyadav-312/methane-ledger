@@ -5,8 +5,9 @@ import { mineHref } from '../../../app/router';
 import type { SupplyBarV2 } from './entries';
 
 // The v2 supply curve: one bar per mine, width is the credits over the period, height is the credit price needed
-// to break even, cheapest first. The ten cheapest bars carry a name. Hovering a bar names the mine; a click opens
-// its page. Bars taller than the chart are clipped at the top and marked, and the table below lists them in full.
+// to break even, cheapest first. The ten cheapest bars carry a name, and the dearest mines share one hatched bar
+// (see `supplyBarsV2`). Hovering a bar names the mine; a click opens its page. Bars taller than the chart are
+// clipped at the top and marked, and the table below lists them in full.
 // Colours come from the tokens. Nothing here is a result.
 
 export interface SupplyCurveV2Props {
@@ -114,8 +115,8 @@ interface PlacedBar {
   top: number;
   centre: number;
   text: string;
-  /** `flat` over a bar wide enough for the name, `rotated` rising from the bar top, or no name. */
-  label: 'none' | 'flat' | 'rotated';
+  /** `flat` over a bar wide enough for the name, `rotated` rising from the bar top, `inside` (the grouped bar), or no name. */
+  label: 'none' | 'flat' | 'rotated' | 'inside';
 }
 
 /** Where each bar sits, and how its name is written: flat, rotated, or left to the hover card when there is no room. */
@@ -126,8 +127,9 @@ function placeBars({ bars, x, y, topUsdPerT, plotTop, formatPrice }: PlaceArgs):
     const w = Math.max(MIN_BAR_PX, x(b.startTco2e + b.erTco2e) - left - BAR_GAP_PX);
     const centre = left + w / 2;
     const top = y(Math.min(b.breakevenUsdPerT, topUsdPerT));
-    const priceText = formatPrice(b.breakevenUsdPerT);
+    const priceText = b.group ? `${formatPrice(b.breakevenUsdPerT)}+` : formatPrice(b.breakevenUsdPerT);
     const none: PlacedBar = { b, left, w, top, centre, text: '', label: 'none' };
+    if (b.group) return w >= LABEL_LINE_PX ? { ...none, text: `${b.name}, ${priceText}`, label: 'inside' } : none;
     if (!b.labelled) return none;
     const flat = `${shorten(b.name, LABEL_MAX_CHARS)}, ${priceText}`;
     if (flat.length * CHAR_PX + LABEL_RISE_PX <= w) return { ...none, text: flat, label: 'flat' };
@@ -199,6 +201,12 @@ export function SupplyCurveV2({
   return (
     <div className="supply-chart supply-chart-v2" style={{ position: 'relative' }}>
       <svg width={width} height={height} role="img" aria-label={ariaLabel} style={{ display: 'block' }}>
+        <defs>
+          <pattern id="supply-rest-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="6" height="6" style={{ fill: 'var(--line-soft)' }} />
+            <line x1="0" y1="0" x2="0" y2="6" style={{ stroke: 'var(--line-strong)', strokeWidth: 2 }} />
+          </pattern>
+        </defs>
         {y.ticks(Y_TICKS).map((t) => (
           <g key={t}>
             <line x1={plotLeft} x2={plotRight} y1={y(t)} y2={y(t)} style={{ stroke: 'var(--line-soft)' }} />
@@ -228,7 +236,7 @@ export function SupplyCurveV2({
                 width={w}
                 height={Math.max(1, plotBottom - top)}
                 style={{
-                  fill: b.pays ? 'var(--ink)' : 'var(--line-strong)',
+                  fill: b.group ? 'url(#supply-rest-hatch)' : b.pays ? 'var(--ink)' : 'var(--line-strong)',
                   opacity: hover !== null && hover.id !== b.id ? 0.55 : 1,
                   stroke: marked ? 'var(--eyebrow)' : 'none',
                   strokeWidth: marked ? 2 : 0,
@@ -245,6 +253,16 @@ export function SupplyCurveV2({
                   x={centre}
                   y={top - LABEL_RISE_PX}
                   textAnchor="middle"
+                  className="num"
+                  style={{ ...font, fill: 'var(--ink)', ...halo }}
+                >
+                  {text}
+                </text>
+              ) : null}
+              {label === 'inside' ? (
+                <text
+                  transform={`translate(${centre + 4} ${plotBottom - LABEL_RISE_PX}) rotate(-90)`}
+                  textAnchor="start"
                   className="num"
                   style={{ ...font, fill: 'var(--ink)', ...halo }}
                 >
@@ -330,13 +348,25 @@ export function SupplyCurveV2({
           }}
         >
           <strong>{oneLine(hovered.name)}</strong>
-          <span>{hovered.subsidiary}</span>
-          <span className="num">
-            {formatPrice(hovered.breakevenUsdPerT)} a tonne to break even, {formatCredits(hovered.erTco2e)} of credits
-          </span>
-          <span>
-            {hovered.pays ? 'Pays at your price' : 'Needs a higher price'}.{hovered.opens ? ' Click to open.' : ''}
-          </span>
+          {hovered.group ? (
+            <>
+              <span className="num">
+                Each needs {formatPrice(hovered.breakevenUsdPerT)} to {formatPrice(hovered.group.maxBreakevenUsdPerT)} a
+                tonne to break even. Together {formatCredits(hovered.erTco2e)} of credits.
+              </span>
+              <span>Grouped because each is small. The list below names them all.</span>
+            </>
+          ) : (
+            <>
+              <span>{hovered.subsidiary}</span>
+              <span className="num">
+                {formatPrice(hovered.breakevenUsdPerT)} a tonne to break even, {formatCredits(hovered.erTco2e)} of credits
+              </span>
+              <span>
+                {hovered.pays ? 'Pays at your price' : 'Needs a higher price'}.{hovered.opens ? ' Click to open.' : ''}
+              </span>
+            </>
+          )}
         </div>
       ) : null}
 
@@ -356,7 +386,11 @@ export function SupplyCurveV2({
             {bars.map((b) => (
               <tr key={b.id}>
                 <th scope="row">{oneLine(b.name)}</th>
-                <td>{formatPrice(b.breakevenUsdPerT)}</td>
+                <td>
+                  {b.group
+                    ? `${formatPrice(b.breakevenUsdPerT)} to ${formatPrice(b.group.maxBreakevenUsdPerT)}`
+                    : formatPrice(b.breakevenUsdPerT)}
+                </td>
                 <td>{formatCredits(b.erTco2e)}</td>
                 <td>{b.pays ? 'Pays' : 'Short'}</td>
               </tr>

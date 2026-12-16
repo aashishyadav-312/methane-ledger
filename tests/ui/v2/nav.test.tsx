@@ -36,7 +36,7 @@ describe('routes', () => {
   it('resolves every route to a page with one H1', async () => {
     render(<App />);
     const h1 = () => screen.getByRole('heading', { level: 1 }).textContent;
-    expect(h1()).toBe('Which closing mines can pay for their own methane?');
+    expect(h1()).toBe("Can carbon credits pay to capture a coal mine's methane?");
     await goTo('#/mine/bccl-moonidih');
     expect(h1()).toBe('Moonidih');
     await goTo('#/method');
@@ -68,15 +68,12 @@ describe('routes', () => {
 });
 
 describe('header', () => {
-  it('shows the wordmark, the Research preview pill, Map, Data and About', async () => {
+  it('shows the wordmark, the Research preview pill, Map and About (Data sits in About)', async () => {
     render(<App />);
     expect(screen.getByRole('link', { name: 'Methane Ledger' }).getAttribute('href')).toBe('#/');
     expect(screen.getByText('Research preview')).toBeTruthy();
     const links = Array.from(nav().querySelectorAll('a')).map((a) => [a.textContent, a.getAttribute('href')]);
-    expect(links).toEqual([
-      ['Map', '#/'],
-      ['Data', '#/data'],
-    ]);
+    expect(links).toEqual([['Map', '#/']]);
     expect(aboutButton().getAttribute('aria-haspopup')).toBe('menu');
     expect(aboutButton().getAttribute('aria-expanded')).toBe('false');
   });
@@ -87,7 +84,7 @@ describe('header', () => {
     await goTo('#/mine/bccl-moonidih');
     expect(current()).toEqual(['Map']);
     await goTo('#/data');
-    expect(current()).toEqual(['Data']);
+    expect(current()).toEqual(['About']);
     await goTo('#/method');
     expect(current()).toEqual(['About']);
     await goTo('#/ui');
@@ -96,7 +93,7 @@ describe('header', () => {
 });
 
 describe('About menu', () => {
-  it('opens on click with its four pages and the link to the v1 site', async () => {
+  it('opens on click with its five pages and the link to the v1 site', async () => {
     const user = userEvent.setup();
     render(<App />);
     expect(screen.queryByRole('menu')).toBeNull();
@@ -105,21 +102,23 @@ describe('About menu', () => {
     expect(aboutButton().getAttribute('aria-expanded')).toBe('true');
     const items = within(menu).getAllByRole('menuitem');
     expect(items.map((el) => el.querySelector('.v2-menu-label')?.textContent)).toEqual([
-      'Compare',
+      'Compare mines',
+      'Use your own data',
       'Method',
       'Assumptions',
-      'Sources',
+      'Sources and citation',
       'Version 1 site',
     ]);
     expect(items.map((el) => el.getAttribute('href'))).toEqual([
       '#/compare',
+      '#/data',
       '#/method',
       '#/assumptions',
       '#/sources',
       '/methane-ledger/v1/',
     ]);
     // Each page has its one-line description.
-    for (const item of items.slice(0, 4)) expect(item.querySelector('.v2-menu-desc')?.textContent).toBeTruthy();
+    for (const item of items.slice(0, 5)) expect(item.querySelector('.v2-menu-desc')?.textContent).toBeTruthy();
     // Focus lands on the first item.
     expect(document.activeElement).toBe(items[0]);
   });
@@ -148,23 +147,23 @@ describe('About menu', () => {
     aboutButton().focus();
     await user.keyboard('{Enter}');
     const focused = () => document.activeElement?.querySelector('.v2-menu-label')?.textContent;
-    expect(focused()).toBe('Compare');
+    expect(focused()).toBe('Compare mines');
     await user.keyboard('{ArrowDown}');
-    expect(focused()).toBe('Method');
-    await user.keyboard('{ArrowDown}{ArrowDown}');
-    expect(focused()).toBe('Sources');
+    expect(focused()).toBe('Use your own data');
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    expect(focused()).toBe('Sources and citation');
     await user.keyboard('{ArrowUp}');
     expect(focused()).toBe('Assumptions');
     await user.keyboard('{End}');
     expect(focused()).toBe('Version 1 site');
     await user.keyboard('{ArrowDown}'); // wraps
-    expect(focused()).toBe('Compare');
+    expect(focused()).toBe('Compare mines');
     await user.keyboard('{ArrowUp}'); // wraps back
     expect(focused()).toBe('Version 1 site');
     await user.keyboard('{Home}');
-    expect(focused()).toBe('Compare');
+    expect(focused()).toBe('Compare mines');
     await user.keyboard('s');
-    expect(focused()).toBe('Sources');
+    expect(focused()).toBe('Sources and citation');
   });
 
   it('closes on Esc and returns focus to the button', async () => {
@@ -235,11 +234,11 @@ describe('phone nav', () => {
     const items = screen.getAllByRole('menuitem');
     expect(items.map((el) => el.querySelector('.v2-menu-label')?.textContent)).toEqual([
       'Map',
-      'Data',
-      'Compare',
+      'Compare mines',
+      'Use your own data',
       'Method',
       'Assumptions',
-      'Sources',
+      'Sources and citation',
       'Version 1 site',
     ]);
     expect(items.filter((el) => el.getAttribute('aria-current') === 'page').map((el) => el.textContent)).toEqual([

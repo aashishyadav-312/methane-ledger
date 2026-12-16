@@ -155,8 +155,8 @@ describe('Assumptions page', () => {
 describe('Sources page', () => {
   it('has the data-request mailto and a cite line', () => {
     render(<SourcesPage />);
-    const mail = screen.getByRole('link', { name: 'aashish.yadav@duke.edu' });
-    expect(mail.getAttribute('href')).toBe('mailto:aashish.yadav@duke.edu');
+    const mail = screen.getByRole('link', { name: 'sandeep.pai@duke.edu' });
+    expect(mail.getAttribute('href')).toBe('mailto:sandeep.pai@duke.edu');
     expect(screen.getByRole('heading', { name: 'How to cite' })).toBeTruthy();
   });
 

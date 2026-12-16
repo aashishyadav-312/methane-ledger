@@ -26,11 +26,11 @@ afterEach(() => cleanup());
 const EM_DASH = '—';
 const ARROW = '→';
 const PAGES = [
-  { hash: '#/compare', h1: 'Which mines pay?' },
+  { hash: '#/compare', h1: 'Which mines break even, and at what credit price?' },
   { hash: '#/method', h1: 'How the model works' },
   { hash: '#/assumptions', h1: 'What the model assumes' },
   { hash: '#/sources', h1: 'Where the data comes from' },
-  { hash: '#/data', h1: 'Use your own mine data' },
+  { hash: '#/data', h1: 'Get a more accurate answer with your mine’s numbers' },
 ] as const;
 
 describe.each(PAGES)('v2 page $hash', ({ hash, h1 }) => {
@@ -92,7 +92,7 @@ describe('Compare page', () => {
     render(<App />);
     await goTo('#/compare');
     expect(screen.getByTestId('headline').textContent).toMatch(
-      /^At \$15 a tonne, 4 of 58 mines break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/,
+      /^At \$15 a tonne, 4 of 58 mines where methane can be captured break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/,
     );
   });
 
@@ -100,8 +100,10 @@ describe('Compare page', () => {
     render(<App />);
     await goTo('#/compare');
     const bars = screen.getAllByTestId(/^supply-bar-/);
-    expect(bars).toHaveLength(58);
-    expect(bars.filter((b) => b.getAttribute('data-labelled') === 'true')).toHaveLength(10);
+    // The 12 cheapest get a bar each; the other 46 share one grouped bar.
+    expect(bars).toHaveLength(13);
+    expect(screen.getByTestId('supply-bar-rest').getAttribute('href')).toBeNull();
+    expect(bars.filter((b) => b.getAttribute('data-labelled') === 'true')).toHaveLength(11);
     expect(bars.filter((b) => b.getAttribute('data-pays') === 'true')).toHaveLength(4);
   });
 
@@ -122,18 +124,24 @@ describe('Compare page', () => {
     render(<App />);
     await goTo('#/compare');
     await userEvent.click(screen.getByRole('button', { name: /^BCCL \(\d+\)$/ }));
-    expect(screen.getByTestId('headline').textContent).toMatch(/of \d+ BCCL mines break even/);
+    expect(screen.getByTestId('headline').textContent).toMatch(/of \d+ BCCL mines where methane can be captured break even/);
     expect(screen.queryByTestId('rank-ecl-jhanjra-project-colliery')).toBeNull();
     expect(getOverrides()).toEqual({});
   });
 
-  it('the archetype toggle adds the archetypes', async () => {
+  it('lists the top five, with a button for the rest', async () => {
     render(<App />);
     await goTo('#/compare');
-    const before = screen.getAllByTestId(/^supply-bar-/).length;
-    await userEvent.click(screen.getByRole('button', { name: 'Show the five archetypes' }));
-    expect(screen.getAllByTestId(/^supply-bar-/).length).toBeGreaterThan(before);
-    expect(screen.getByTestId('headline').textContent).toContain('mines and archetypes');
+    expect(screen.getAllByTestId(/^rank-(?!toggle)/)).toHaveLength(5);
+    await userEvent.click(screen.getByTestId('rank-toggle'));
+    expect(screen.getAllByTestId(/^rank-(?!toggle)/)).toHaveLength(58);
+    expect(screen.queryByRole('button', { name: /archetype/i })).toBeNull();
+  });
+
+  it('says how many of the operating mines the page covers', async () => {
+    render(<App />);
+    await goTo('#/compare');
+    expect(screen.getByTestId('scope-note').textContent).toMatch(/Of the 311 operating\s+mines on the map, 58 qualify\. The other\s+253/);
   });
 
   it('side by side takes two or three mines', async () => {
