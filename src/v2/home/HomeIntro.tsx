@@ -26,7 +26,7 @@ export function rememberIntroDismissed(): void {
 const STEPS = [
   {
     title: 'Find a mine',
-    body: 'Search by name, or list the mines where capture works. Dot colour shows when the coal runs out.',
+    body: 'Search by name, or show the mines where methane can be captured. Dot colour shows when the coal runs out.',
   },
   {
     title: 'Check its numbers',

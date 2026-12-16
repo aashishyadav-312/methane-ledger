@@ -96,10 +96,10 @@ export function ModelRun({
   const verdictText = !result.abatable
     ? 'Not abatable'
     : covered
-      ? `Pays at ${usdPrice(price)}, ${usdPerT(price - Math.max(0, be))} a tonne to spare`
+      ? `Credits at ${usdPrice(price)} cover the cost, with ${usdPerT(price - Math.max(0, be))} a tonne to spare`
       : be === null
-        ? `Does not pay at ${usdPrice(price)}`
-        : `Short by ${usdPerT(be - price)} a tonne at ${usdPrice(price)}`;
+        ? `Credits at ${usdPrice(price)} do not cover the cost`
+        : `Credits at ${usdPrice(price)} fall ${usdPerT(be - price)} a tonne short`;
   const spoken = `${mine.name}. ${
     beView.kind === 'none'
       ? 'No break-even credit price'

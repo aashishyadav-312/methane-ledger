@@ -185,7 +185,7 @@ export function MineSearch<M extends SearchableMine = SearchableMine>({
   };
 
   const closedText = rankedClosed.length > 0 ? ` + ${rankedClosed.length} closed` : '';
-  const countText = hasQuery ? (groupQuery ? `${total} mines` : `${total} of ${mines.length}`) + closedText : '';
+  const countText = hasQuery ? (groupQuery ? `${total} mines` : `${total} ${total === 1 ? 'match' : 'matches'}`) + closedText : '';
   const activeId = listOpen && options.length > 0 ? `${listId}-${activeIndex}` : undefined;
 
   return (

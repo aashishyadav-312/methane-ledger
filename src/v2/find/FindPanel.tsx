@@ -10,6 +10,7 @@ import type { SheetSnap } from '../panel/sheet';
 import { InfoTip } from '../shell/InfoTip';
 import {
   captureLabel,
+  coverPhrase,
   encodeFilters,
   FIND_PRICE_RANGE,
   findMines,
@@ -56,7 +57,7 @@ const TYPE_OPTIONS: { value: TypeFilter; label: string }[] = [
 export const BREAKEVEN_TIP =
   'The lowest carbon credit price, in US dollars a tonne of CO2e, at which capturing the methane covers its costs over the crediting period. Below it the project loses money; above it, it earns.';
 export const WORKS_TIP =
-  'An underground mine with gas strong enough for a flare, an engine or an oxidiser. Opencast mines, and mines whose gas is too dilute, have no stream the model can capture.';
+  'Methane can be captured at an underground mine whose gas is strong enough to burn in a flare or an engine, or to destroy in an oxidiser. Opencast mines, and mines whose gas is too dilute, have no methane stream to capture.';
 
 function CloseIcon() {
   return (
@@ -83,9 +84,15 @@ function Verdict({ row, priceUsdPerT }: { row: FindRow; priceUsdPerT: number }) 
       <td className="num v2-find-be">{usdPerT(Math.max(0, c.breakevenUsdPerT))}</td>
       <td>
         {row.pays ? (
-          <span className="v2-find-pill v2-find-pill--ok">Pays{gap < 0 ? `, ${usdPerT(-gap)} spare` : ''}</span>
+          <>
+            <span className="v2-find-pill v2-find-pill--ok">Covered</span>
+            {gap < 0 ? <span className="v2-find-gap">{usdPerT(-gap)} to spare</span> : null}
+          </>
         ) : (
-          <span className="v2-find-pill v2-find-pill--short">Short {usdPerT(gap)}</span>
+          <>
+            <span className="v2-find-pill v2-find-pill--short">Not covered</span>
+            <span className="v2-find-gap">{usdPerT(gap)} short</span>
+          </>
         )}
       </td>
     </>
@@ -100,7 +107,9 @@ export function FindPanel({ mines, index, filters, onFilters, phone, still, stag
   const headingId = `v2-find-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const stateId = useId();
   const typeId = useId();
-  const [snap, setSnap] = useState<SheetSnap>('half');
+  const showName = useId();
+  // On a phone the sheet opens full: the list is the answer. Dragging it down shows the map.
+  const [snap, setSnap] = useState<SheetSnap>('full');
   const states = useMemo(() => statesOf(mines), [mines]);
   const { rows, counts } = useMemo(() => findMines(mines, index, filters), [mines, index, filters]);
   const price = filters.priceUsdPerT;
@@ -110,9 +119,9 @@ export function FindPanel({ mines, index, filters, onFilters, phone, still, stag
   const summaryCut = summary.lastIndexOf(' ') + 1;
 
   const shows: { value: ShowFilter; label: string; count: number }[] = [
-    { value: 'pays', label: `Pays at ${priceText}`, count: counts.pays },
-    { value: 'works', label: 'Capture works', count: counts.works },
-    { value: 'all', label: 'All mines', count: counts.all },
+    { value: 'pays', label: `Mines where ${coverPhrase(priceText)}`, count: counts.pays },
+    { value: 'works', label: 'Mines where methane can be captured', count: counts.works },
+    { value: 'all', label: 'All operating mines', count: counts.all },
   ];
 
   const open = (id: string) => {
@@ -163,13 +172,22 @@ export function FindPanel({ mines, index, filters, onFilters, phone, still, stag
           </div>
         </div>
 
-        <div className="segmented v2-find-show" role="group" aria-label="Which mines to list">
+        <fieldset className="v2-find-show">
+          <legend className="v2-find-legend">Show</legend>
           {shows.map((s) => (
-            <button key={s.value} type="button" aria-pressed={filters.show === s.value} onClick={() => set({ show: s.value })}>
-              {s.label} <span className="num v2-find-count">{s.count}</span>
-            </button>
+            <label key={s.value} className="v2-find-option" data-checked={filters.show === s.value || undefined}>
+              <input
+                type="radio"
+                name={showName}
+                value={s.value}
+                checked={filters.show === s.value}
+                onChange={() => set({ show: s.value })}
+              />
+              <span className="v2-find-option-label">{s.label}</span>
+              <span className="num v2-find-count">{s.count}</span>
+            </label>
           ))}
-        </div>
+        </fieldset>
 
         <div className="v2-find-selects">
           <label className="v2-find-select" htmlFor={stateId}>
@@ -204,7 +222,7 @@ export function FindPanel({ mines, index, filters, onFilters, phone, still, stag
           {/* The last word keeps the info mark, so the mark never drops to a line of its own. */}
           <span className="v2-find-lastword">
             {summary.slice(summaryCut)}
-            <InfoTip label="When does capture work?">{WORKS_TIP}</InfoTip>
+            <InfoTip label="When can methane be captured?">{WORKS_TIP}</InfoTip>
           </span>
         </p>
       </div>
@@ -219,7 +237,7 @@ export function FindPanel({ mines, index, filters, onFilters, phone, still, stag
         {rows.length === 0 ? (
           <p className="v2-find-empty">
             {filters.show === 'pays' && counts.works > 0
-              ? `No mine here breaks even at ${priceText}. Raise the price, or list where capture works to see how far each is.`
+              ? `At ${priceText} a tonne, credits do not cover the cost at any mine here. Raise the price, or show the mines where methane can be captured to see how far short each one is.`
               : 'No mine matches these filters.'}
           </p>
         ) : (
@@ -232,7 +250,7 @@ export function FindPanel({ mines, index, filters, onFilters, phone, still, stag
                   Break-even
                   <InfoTip label="What is the break-even?">{BREAKEVEN_TIP}</InfoTip>
                 </th>
-                <th scope="col">At {priceText}</th>
+                <th scope="col">At {priceText} a tonne</th>
               </tr>
             </thead>
             <tbody>

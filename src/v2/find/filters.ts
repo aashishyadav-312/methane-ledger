@@ -87,13 +87,13 @@ export function captureLabel(c: Capture | undefined): string {
   if (!c) return 'Not modelled';
   switch (c.kind) {
     case 'works':
-      return 'Capture works';
+      return 'Methane can be captured';
     case 'opencast':
-      return 'Opencast, no gas stream to capture';
+      return 'Opencast mine: no methane stream to capture';
     case 'dilute':
-      return 'Gas too dilute to capture';
+      return 'Methane too dilute to capture';
     case 'no_output':
-      return 'No recent output';
+      return 'No recent coal output to estimate from';
   }
 }
 
@@ -149,20 +149,25 @@ export function gapUsdPerT(c: Capture, priceUsdPerT: number): number | null {
   return c.kind === 'works' ? Math.max(0, c.breakevenUsdPerT) - priceUsdPerT : null;
 }
 
-/** A short summary of the list: "4 of the 58 underground mines where capture works pay at $15 a tonne." */
+/** What "the mines that pay" means, in words: "credits at $15 a tonne cover the cost". */
+export function coverPhrase(priceText: string): string {
+  return `credits at ${priceText} a tonne cover the cost`;
+}
+
+/** A short summary of the list: "At $15 a tonne, credits cover the cost at 4 of the 62 mines where methane can be captured." */
 export function summarySentence(f: FindFilters, counts: Record<ShowFilter, number>, priceText: string): string {
   const kind = f.type ? `${TYPE_PHRASE[f.type]} ` : '';
   const where = f.state ? ` in ${f.state}` : '';
   const mines = (n: number) => `${kind}${n === 1 ? 'mine' : 'mines'}`;
+  const at = `At ${priceText} a tonne, credits cover the cost`;
   if (f.show === 'all') {
-    return `${counts.all} operating ${mines(counts.all)}${where}. Capture works at ${counts.works} of them.`;
+    return `${counts.all} operating ${mines(counts.all)}${where}. Methane can be captured at ${counts.works} of them.`;
   }
   if (f.show === 'works') {
-    return `Capture works at ${counts.works} of ${counts.all} operating ${mines(counts.all)}${where}. ${counts.pays} of them pay at ${priceText} a tonne.`;
+    return `Methane can be captured at ${counts.works} of ${counts.all} operating ${mines(counts.all)}${where}. ${at} at ${counts.pays} of them.`;
   }
-  if (counts.works === 0) return `No ${mines(2)}${where} can capture their methane.`;
-  const verb = counts.pays === 1 ? 'pays' : 'pay';
-  return `${counts.pays} of the ${counts.works} ${mines(counts.works)}${where} where capture works ${verb} at ${priceText} a tonne.`;
+  if (counts.works === 0) return `Methane cannot be captured at any ${mines(1)}${where}.`;
+  return `${at} at ${counts.pays} of the ${counts.works} ${mines(counts.works)}${where} where methane can be captured.`;
 }
 
 const TYPE_PHRASE: Record<MineV2['type'], string> = {

@@ -120,7 +120,9 @@ export function HomeV2() {
     (id: string): string | null => {
       const c = capture?.byId.get(id);
       if (!c) return null;
-      return c.kind === 'works' ? `Capture works, break-even ${usdPerT(Math.max(0, c.breakevenUsdPerT))} a tonne` : captureLabel(c);
+      return c.kind === 'works'
+        ? `Methane can be captured, break-even ${usdPerT(Math.max(0, c.breakevenUsdPerT))} a tonne`
+        : captureLabel(c);
     },
     [capture],
   );

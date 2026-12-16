@@ -123,6 +123,8 @@
 }
 
 .v2-search-row {
+  /* A row is as tall as its lines: in the scrolling list a flex item would otherwise shrink and overlap the next. */
+  flex: none;
   display: flex;
   align-items: center;
   gap: 12px;
