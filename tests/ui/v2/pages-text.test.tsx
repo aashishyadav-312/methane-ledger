@@ -88,11 +88,11 @@ describe('Sources page', () => {
 });
 
 describe('Compare page', () => {
-  it('headline is computed: at $15, 7 of 62 mines (cheapest project)', async () => {
+  it('headline is computed: at $15, 5 of 61 mines (cheapest project)', async () => {
     render(<App />);
     await goTo('#/compare');
     expect(screen.getByTestId('headline').textContent).toMatch(
-      /^At \$15 a tonne, 7 of 62 mines where methane can be captured break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/,
+      /^At \$15 a tonne, 5 of 61 mines where methane can be captured break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/,
     );
   });
 
@@ -100,11 +100,11 @@ describe('Compare page', () => {
     render(<App />);
     await goTo('#/compare');
     const bars = screen.getAllByTestId(/^supply-bar-/);
-    // The 12 cheapest get a bar each; the other 50 share one grouped bar.
+    // The 12 cheapest get a bar each; the other 49 share one grouped bar.
     expect(bars).toHaveLength(13);
     expect(screen.getByTestId('supply-bar-rest').getAttribute('href')).toBeNull();
     expect(bars.filter((b) => b.getAttribute('data-labelled') === 'true')).toHaveLength(11);
-    expect(bars.filter((b) => b.getAttribute('data-pays') === 'true')).toHaveLength(7);
+    expect(bars.filter((b) => b.getAttribute('data-pays') === 'true')).toHaveLength(5);
   });
 
   it('every bar links to its mine page', async () => {
@@ -117,7 +117,7 @@ describe('Compare page', () => {
     render(<App />);
     await goTo('#/compare');
     expect(within(screen.getByTestId('rank-bccl-moonidih')).getByText('Illustrative inputs')).toBeTruthy();
-    expect(within(screen.getByTestId('rank-bccl-amp-colliery')).getByText('Estimated inputs')).toBeTruthy();
+    expect(within(screen.getByTestId('rank-ecl-jhanjra-project-colliery')).getByText('Estimated inputs')).toBeTruthy();
   });
 
   it('the subsidiary filter narrows the list and the headline', async () => {
@@ -134,23 +134,23 @@ describe('Compare page', () => {
     await goTo('#/compare');
     expect(screen.getAllByTestId(/^rank-(?!toggle)/)).toHaveLength(5);
     await userEvent.click(screen.getByTestId('rank-toggle'));
-    expect(screen.getAllByTestId(/^rank-(?!toggle)/)).toHaveLength(62);
+    expect(screen.getAllByTestId(/^rank-(?!toggle)/)).toHaveLength(61);
     expect(screen.queryByRole('button', { name: /archetype/i })).toBeNull();
   });
 
   it('says how many of the operating mines the page covers', async () => {
     render(<App />);
     await goTo('#/compare');
-    expect(screen.getByTestId('scope-note').textContent).toMatch(/Of the 404 operating\s+mines on the map, 62 qualify\. The other\s+342/);
+    expect(screen.getByTestId('scope-note').textContent).toMatch(/Of the 404 operating\s+mines on the map, 61 qualify\. The other\s+343/);
   });
 
   it('side by side takes two or three mines', async () => {
     render(<App />);
     await goTo('#/compare');
     expect(screen.getByTestId('side-by-side').querySelectorAll('thead th')).toHaveLength(2);
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Compare NAKC' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: "Compare Nakrakonda -Kumardihi 'B' UG" }));
     expect(screen.getByTestId('side-by-side').querySelectorAll('thead th')).toHaveLength(3);
-    const fourth = screen.getByRole('checkbox', { name: 'Compare Jhanjra Project Colliery' }) as HTMLInputElement;
+    const fourth = screen.getByRole('checkbox', { name: 'Compare Khottadih UG' }) as HTMLInputElement;
     expect(fourth.disabled).toBe(true);
   });
 });

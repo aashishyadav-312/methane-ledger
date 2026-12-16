@@ -4,10 +4,9 @@ import { readFileSync } from 'node:fs';
 /*
  * Step 8: the About pages, Compare for every mine, and the Data page, inside the v2 shell.
  *
- * Moonidih is taken from its record, as the rest of the app does ("measured beats estimated"). Its break-even
- * ($3.37) is below AMP Colliery's ($4.49), so at $7 two mines pay and Moonidih is the cheapest bar. With
- * Moonidih taken from its estimate ($11.77) the counts are 4 at $15 and 1 at $7 and AMP Colliery is first
- * (tests/ui/v2/pages-compare.test.ts checks both).
+ * Moonidih is taken from its record, as the rest of the app does ("measured beats estimated"). At the v3
+ * defaults (cheapest project, power at $60/MWh) Jhanjra ($6.76) is the cheapest bar and Moonidih ($9.60) the
+ * next: 5 mines pay at $15, 1 at $7 and none without credits (tests/ui/v2/pages-compare.test.ts checks these).
  */
 
 const TEMPLATE = readFileSync(new URL('../../public/templates/v2/mine_inputs_template.csv', import.meta.url), 'utf8');
@@ -54,78 +53,80 @@ test.describe('Compare', () => {
     const errors = watchConsole(page);
     await page.goto('#/compare');
     await expect(headline(page)).toHaveText(
-      /^At \$15 a tonne, 7 of 62 mines where methane can be captured break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/,
+      /^At \$15 a tonne, 5 of 61 mines where methane can be captured break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/,
     );
-    // The 12 cheapest have a bar each; the other 50 share one grouped bar.
+    // The 12 cheapest have a bar each; the other 49 share one grouped bar.
     await expect(page.locator('[data-testid^="supply-bar-"]')).toHaveCount(13);
-    await expect(page.getByTestId('scope-note')).toContainText('62 qualify');
+    await expect(page.getByTestId('scope-note')).toContainText('61 qualify');
     expect(errors).toEqual([]);
   });
 
-  test('7 mines pay at $15, and the price moves the count', async ({ page }) => {
+  test('5 mines pay at $15, and the price moves the count', async ({ page }) => {
     await page.goto('#/compare');
-    await expect(paying(page)).toHaveCount(7);
+    await expect(paying(page)).toHaveCount(5);
     await priceBox(page).fill('7');
-    await expect(headline(page)).toContainText('At $7 a tonne, 4 of 62 mines where methane can be captured break even');
-    await expect(paying(page)).toHaveCount(4);
-    await expect(bar(page, 'bccl-moonidih')).toHaveAttribute('data-pays', 'true');
-    await expect(bar(page, 'bccl-amp-colliery')).toHaveAttribute('data-pays', 'true');
-    // Power sales alone pay for the cheapest projects at Moonidih and AMP Colliery.
+    await expect(headline(page)).toContainText('At $7 a tonne, 1 of 61 mines where methane can be captured break even');
+    await expect(paying(page)).toHaveCount(1);
+    await expect(bar(page, 'ecl-jhanjra-project-colliery')).toHaveAttribute('data-pays', 'true');
+    await expect(bar(page, 'bccl-moonidih')).toHaveAttribute('data-pays', 'false');
+    // No project pays from power sales alone.
     await priceBox(page).fill('0');
-    await expect(headline(page)).toContainText('At $0 a tonne, 2 of 62 mines where methane can be captured break even');
+    await expect(headline(page)).toContainText(
+      'At $0 a tonne, none of the 61 mines where methane can be captured break even',
+    );
   });
 
   test('the ten cheapest bars carry a name, and so does the grouped bar', async ({ page }) => {
     await page.goto('#/compare');
     await expect(page.locator('[data-testid^="supply-bar-"][data-labelled="true"]')).toHaveCount(11);
-    await expect(bar(page, 'rest').locator('text')).toContainText('50 more mines');
-    await expect(bar(page, 'bccl-amp-colliery').locator('text')).toContainText('AMP Colliery');
+    await expect(bar(page, 'rest').locator('text')).toContainText('49 more mines');
+    await expect(bar(page, 'bccl-moonidih').locator('text')).toContainText('Moonidih');
   });
 
   test('hovering a bar names the mine', async ({ page }) => {
     await page.goto('#/compare');
-    await bar(page, 'bccl-amp-colliery').hover();
+    await bar(page, 'bccl-moonidih').hover();
     const tip = page.getByTestId('supply-tip');
     await expect(tip).toBeVisible();
-    await expect(tip).toContainText('AMP Colliery');
+    await expect(tip).toContainText('Moonidih');
     await expect(tip).toContainText('BCCL');
   });
 
-  test('clicking the cheapest bar opens its mine, and the next one opens AMP Colliery', async ({ page }) => {
+  test('clicking the cheapest bar opens its mine, and the next one opens Moonidih', async ({ page }) => {
     await page.goto('#/compare');
-    await bar(page, 'bccl-moonidih').click();
-    await expect(page).toHaveURL(/#\/mine\/bccl-moonidih/);
+    await bar(page, 'ecl-jhanjra-project-colliery').click();
+    await expect(page).toHaveURL(/#\/mine\/ecl-jhanjra-project-colliery/);
     await page.goBack();
     await expect(headline(page)).toBeVisible();
-    await bar(page, 'bccl-amp-colliery').click();
-    await expect(page).toHaveURL(/#\/mine\/bccl-amp-colliery/);
+    await bar(page, 'bccl-moonidih').click();
+    await expect(page).toHaveURL(/#\/mine\/bccl-moonidih/);
   });
 
   test('the ranked list links to a mine and tags estimated inputs', async ({ page }) => {
     await page.goto('#/compare');
-    const row = page.getByTestId('rank-bccl-amp-colliery');
+    const row = page.getByTestId('rank-ecl-jhanjra-project-colliery');
     await expect(row).toContainText('Estimated inputs');
     await expect(page.getByTestId('rank-bccl-moonidih')).toContainText('Illustrative inputs');
-    await row.getByRole('link', { name: 'AMP Colliery' }).click();
-    await expect(page).toHaveURL(/#\/mine\/bccl-amp-colliery/);
+    await row.getByRole('link', { name: 'Jhanjra Project Colliery' }).click();
+    await expect(page).toHaveURL(/#\/mine\/ecl-jhanjra-project-colliery/);
   });
 
   test('a subsidiary filter narrows the chart, the list and the headline', async ({ page }) => {
     await page.goto('#/compare');
     await page.getByRole('button', { name: /^ECL \(\d+\)$/ }).click();
     await expect(headline(page)).toContainText('ECL mines where methane can be captured break even');
-    await expect(bar(page, 'bccl-amp-colliery')).toHaveCount(0);
+    await expect(bar(page, 'bccl-moonidih')).toHaveCount(0);
     await expect.poll(() => page.url()).toContain('sub=ECL');
     await page.getByRole('button', { name: 'All', exact: true }).click();
-    await expect(bar(page, 'bccl-amp-colliery')).toHaveCount(1);
+    await expect(bar(page, 'bccl-moonidih')).toHaveCount(1);
   });
 
   test('the ranked list shows the top five, and every mine on request', async ({ page }) => {
     await page.goto('#/compare');
     const rows = page.locator('[data-testid^="rank-"]:not([data-testid="rank-toggle"])');
     await expect(rows).toHaveCount(5);
-    await page.getByRole('button', { name: 'Show all 62 mines' }).click();
-    await expect(rows).toHaveCount(62);
+    await page.getByRole('button', { name: 'Show all 61 mines' }).click();
+    await expect(rows).toHaveCount(61);
     await expect(page.getByRole('button', { name: /archetype/i })).toHaveCount(0);
   });
 
@@ -133,14 +134,14 @@ test.describe('Compare', () => {
     await page.goto('#/compare');
     const table = page.getByTestId('side-by-side');
     await expect(table.locator('thead th')).toHaveCount(2);
-    await page.getByRole('checkbox', { name: 'Compare NAKC' }).check();
+    await page.getByRole('checkbox', { name: "Compare Nakrakonda -Kumardihi 'B' UG" }).check();
     await expect(table.locator('thead th')).toHaveCount(3);
-    await expect(page.getByRole('checkbox', { name: 'Compare Jhanjra Project Colliery' })).toBeDisabled();
+    await expect(page.getByRole('checkbox', { name: 'Compare Khottadih UG' })).toBeDisabled();
     await expect.poll(() => page.url()).toContain('sel=');
     const url = page.url();
     await page.goto('about:blank');
     await page.goto(url);
-    await expect(page.getByRole('checkbox', { name: 'Compare NAKC' })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: "Compare Nakrakonda -Kumardihi 'B' UG" })).toBeChecked();
   });
 });
 
@@ -180,10 +181,13 @@ test.describe('About pages', () => {
       // A label is capitals by style (text-transform) or by typing: neither is allowed.
       const caps = await page.evaluate(() => {
         const out: string[] = [];
-        for (const el of document.querySelectorAll('main h1, main h2, main h3, main th, main label, main button, main .eyebrow, main .tag')) {
+        for (const el of document.querySelectorAll(
+          'main h1, main h2, main h3, main th, main label, main button, main .eyebrow, main .tag',
+        )) {
           const text = (el.textContent ?? '').trim();
           // Two or more capital-only words in a row ("ESTIMATED INPUTS"); a lone acronym or mine name such as NAKC is fine.
-          const typed = text.split(/\s+/).filter((w) => /^[A-Z]{2,}$/.test(w)).length >= 2 && text === text.toUpperCase();
+          const typed =
+            text.split(/\s+/).filter((w) => /^[A-Z]{2,}$/.test(w)).length >= 2 && text === text.toUpperCase();
           const styled = getComputedStyle(el).textTransform === 'uppercase';
           if (typed || styled) out.push(text);
         }
@@ -218,9 +222,11 @@ test.describe('Data', () => {
 
   test('an uploaded degree overrides the estimate on Compare, and can be removed', async ({ page }) => {
     await page.goto('#/compare');
+    // AMP Colliery is not among the five cheapest, so open the full list first.
+    await page.getByTestId('rank-toggle').click();
     const before = await page.getByTestId('rank-bccl-amp-colliery').textContent();
     await page.goto('#/data');
-    const edited = TEMPLATE.trimEnd().replace(/,3,23\.7$/, ',1,');
+    const edited = TEMPLATE.trimEnd().replace(/,3,0\.6$/, ',1,');
     expect(edited).not.toBe(TEMPLATE.trimEnd());
     await page.getByTestId('upload-inputs').locator('input[type=file]').setInputFiles(csv('inputs.csv', edited));
     await expect(page.getByTestId('uploaded-count')).toContainText('1 of your numbers is in use');
@@ -231,12 +237,13 @@ test.describe('Data', () => {
     await page.getByRole('button', { name: 'Go back to our estimates' }).click();
     await expect(page.getByTestId('uploaded-count')).toContainText('Nothing uploaded yet');
     await page.goto('#/compare');
+    await page.getByTestId('rank-toggle').click();
     await expect(page.getByTestId('rank-bccl-amp-colliery')).toHaveText(before!);
   });
 
   test('a bad row is listed by row and column and is not used', async ({ page }) => {
     await page.goto('#/data');
-    const bad = TEMPLATE.trimEnd().replace(/,3,23\.7$/, ',7,23.7');
+    const bad = TEMPLATE.trimEnd().replace(/,3,0\.6$/, ',7,0.6');
     await page.getByTestId('upload-inputs').locator('input[type=file]').setInputFiles(csv('inputs.csv', bad));
     const errors = page.getByTestId('upload-errors');
     await expect(errors).toBeVisible();

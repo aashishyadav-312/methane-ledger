@@ -93,7 +93,7 @@ describe('the cheapest project, by rule', () => {
     const cheapest = run(input);
     const all = run(input, { projectDesign: 'all' });
     const amm = (r: Result) => r.streams.find((s) => s.kind === 'amm')!.capexUsd;
-    expect(amm(all)).toBeGreaterThan(1e6);
+    expect(amm(all)).toBeGreaterThan(1e5);
     expect(amm(cheapest)).toBe(0);
   });
 

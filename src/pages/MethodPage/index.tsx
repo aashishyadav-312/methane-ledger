@@ -266,23 +266,29 @@ export function MethodPage({ positionsSection }: MethodPageProps = {}) {
           </h2>
           <ul>
             <li>
-              <strong>Only what the law does not already require.</strong> Gassy mines must drain gas for safety, but
-              need not destroy it, so destroying it earns credits. If a rule ever required it, those credits would go.
+              <strong>Only what the law does not require.</strong> Mines must drain gas for safety but need not destroy
+              it, so destroying it earns credits. A rule requiring it would end those credits
               {w.mandatedBreakevenUsdPerT !== null ? (
                 <>
-                  {' '}
-                  At Moonidih that would move the break-even to{' '}
+                  : at Moonidih the break-even would move to{' '}
                   <span className="num">{usdPerT(w.mandatedBreakevenUsdPerT)}</span>.
                 </>
-              ) : null}
+              ) : (
+                '.'
+              )}
             </li>
             <li>
-              <strong>Methodology.</strong> ACM0008 is the UN method for coal mine methane credits; Verra&rsquo;s
-              registry accepts it. India&rsquo;s Carbon Credit Trading Scheme (CCTS) may become a second market.
+              <strong>Only projects that need the credits.</strong> A project that power sales already pay for may fail
+              the additionality test and earn none. The ICVCM&rsquo;s April 2026 approval of ACM0008 covers drained gas
+              and ventilation air, not gas from closed mines.
             </li>
             <li>
-              <strong>Benchmarks only.</strong> {w.benchmarkLabels.join(', ')} show what carbon trades for elsewhere.
-              Coal India cannot sell into them.
+              <strong>Methodology.</strong> ACM0008, the UN method, is accepted by Verra; India&rsquo;s Carbon Credit
+              Trading Scheme (CCTS) may become a second market.
+            </li>
+            <li>
+              <strong>Benchmarks only.</strong> {w.benchmarkLabels.join(', ')} show prices elsewhere; Coal India cannot
+              sell into them.
             </li>
           </ul>
         </section>
@@ -292,7 +298,7 @@ export function MethodPage({ positionsSection }: MethodPageProps = {}) {
             What the model leaves out
           </h2>
           <ul>
-            <li>Credits for grid electricity the engines replace, which ACM0008 allows. Leaving them out is cautious.</li>
+            <li>Credits for grid power the engines replace (ACM0008 allows them).</li>
             <li>Gas sales, tax and depreciation.</li>
             <li>Downtime: engines are sized to run {shareText(0.9)} of the year, but all captured gas counts as burnt.</li>
             <li>Upkeep of new drainage is charged every year, after closure too.</li>

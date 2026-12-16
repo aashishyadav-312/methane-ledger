@@ -99,7 +99,7 @@ describe('uploading the unmodified templates', () => {
 function expectSeries(input: MineInput): MineInput {
   const years = 8;
   const flat = (v: number) => Array.from({ length: years }, () => v);
-  return { ...input, productionMtPerYr: flat(0.6), drainedMm3PerYr: flat(20), vamMm3PerYr: flat(3.45) };
+  return { ...input, productionMtPerYr: flat(0.39), drainedMm3PerYr: flat(2.925), vamMm3PerYr: flat(2.925) };
 }
 
 describe('merging changed values', () => {
@@ -125,7 +125,7 @@ describe('merging changed values', () => {
   });
 
   it('a changed series reaches evaluate and is cleared with the other uploads', () => {
-    const edited = SERIES.replace('2028,0.6,20,3.45', '2028,0.6,10,3.45');
+    const edited = SERIES.replace('2028,0.39,2.925,2.925', '2028,0.39,1.5,2.925');
     const report = checkSeriesCsv(edited, NO_OVERRIDES);
     expect(report.errors).toEqual([]);
     expect(report.assignments.filter((a) => a.changed).map((a) => a.path)).toEqual([
@@ -133,7 +133,7 @@ describe('merging changed values', () => {
     ]);
     applyReport(report);
     const input = applyUploadedSeries(runMoonidih(NO_OVERRIDES).input, getOverrides());
-    expect(input.drainedMm3PerYr).toEqual([20, 10, 20, 20, 20, 20, 20, 20]);
+    expect(input.drainedMm3PerYr).toEqual([2.925, 1.5, 2.925, 2.925, 2.925, 2.925, 2.925, 2.925]);
     expect(runMoonidih(getOverrides()).result.erTotalTco2e).toBeLessThan(runMoonidih(NO_OVERRIDES).result.erTotalTco2e);
     clearUploaded();
     expect(getOverrides()).toEqual({});
@@ -141,7 +141,7 @@ describe('merging changed values', () => {
 });
 
 describe('the mine page uses an uploaded series', () => {
-  const edited = SERIES.replace('2028,0.6,20,3.45', '2028,0.6,10,3.45');
+  const edited = SERIES.replace('2028,0.39,2.925,2.925', '2028,0.39,1.5,2.925');
 
   it('leaves the mine page numbers alone when nothing was uploaded', () => {
     const base = mineBase(MOONIDIH, NO_OVERRIDES);
@@ -156,24 +156,24 @@ describe('the mine page uses an uploaded series', () => {
     const base = mineBase(MOONIDIH, overrides);
     expect(base.hasUploadedSeries).toBe(true);
     const { result } = renderHook(() => useMineModel(base, base.defaults));
-    expect(result.current.input.drainedMm3PerYr).toEqual([20, 10, 20, 20, 20, 20, 20, 20]);
+    expect(result.current.input.drainedMm3PerYr).toEqual([2.925, 1.5, 2.925, 2.925, 2.925, 2.925, 2.925, 2.925]);
     expect(result.current.result.erTotalTco2e).toBeLessThan(runMoonidih(NO_OVERRIDES).result.erTotalTco2e);
     expect(result.current.result.erTotalTco2e).toBe(runMoonidih(overrides).result.erTotalTco2e);
   });
 });
 
 describe('row errors', () => {
-  const row = (cells: string) => INPUTS.replace('bccl-moonidih,2034,0.6,,20,,0.5,3.45,0.003', cells);
+  const row = (cells: string) => INPUTS.replace('bccl-moonidih,2034,0.39,,2.925,,0.5,2.925,0.003', cells);
 
   it('names the row, the column and the problem for a value outside its range', () => {
-    const report = checkInputsCsv(row('bccl-moonidih,2034,0.6,,20,,0.5,3.45,5'));
+    const report = checkInputsCsv(row('bccl-moonidih,2034,0.39,,2.925,,0.5,2.925,5'));
     expect(report.rowsUsed).toBe(0);
     expect(report.errors).toEqual([{ row: 3, column: 'vam_conc', message: 'must be at most 1 (found 5)' }]);
     expect(report.assignments).toEqual([]);
   });
 
   it('says when a cell is not a number', () => {
-    const report = checkInputsCsv(row('bccl-moonidih,2034,lots,,20,,0.5,3.45,0.003'));
+    const report = checkInputsCsv(row('bccl-moonidih,2034,lots,,2.925,,0.5,2.925,0.003'));
     expect(report.errors).toEqual([{ row: 3, column: 'production_mt_per_yr', message: '"lots" is not a number' }]);
   });
 

@@ -1,6 +1,14 @@
 // The numbers behind the Compare page: one `evaluate` run per mine record, then the supply curve and the headline.
 // Pure functions only, so the page and its tests share them.
-import { evaluate, type MineInput, type Result, type Settings, type StreamKind, type TechLibrary } from '../../model';
+import {
+  evaluate,
+  withDrainedChoice,
+  type MineInput,
+  type Result,
+  type Settings,
+  type StreamKind,
+  type TechLibrary,
+} from '../../model';
 import { pct } from '../../lib/format';
 import { listMines } from '../../data/load';
 import type { MineRecord, PriceScenario } from '../../data/schemas';
@@ -92,12 +100,12 @@ export function entryView(base: MineBase, focusView: MineView, isFocus: boolean)
 
 /** The model input for a view, built the same way as on the mine page. */
 export function entryInput(base: MineBase, view: MineView, overrides: Overrides): MineInput {
-  const input: MineInput = {
-    ...base.input,
-    closureYear: view.closureYear,
-    vamConc: view.vamConc,
-    techOverride: { ...base.input.techOverride, drained: view.drainedUse, amm: view.drainedUse },
-  };
+  const input: MineInput = withDrainedChoice(
+    { ...base.input, closureYear: view.closureYear, vamConc: view.vamConc },
+    base.settings,
+    view.drainedUse,
+    base.defaults.drainedUse,
+  );
   if (view.drainedMm3PerYr !== null) input.drainedMm3PerYr = view.drainedMm3PerYr;
   return applyUploadedSeries(input, overrides);
 }

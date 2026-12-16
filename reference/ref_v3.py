@@ -12,6 +12,16 @@ at this mine breaks even?":
    combination is costed and the lowest break-even wins; on a tie the earlier combination wins, and the first is the
    rule-table project with every stream in. A stream with a technology override stays in with that technology.
 
+v3 inputs that differ from v1 and v2 (each one a correction found when checking why mines paid without credits):
+
+- Power price: 60 USD/MWh, not 80. Industrial tariffs near the coalfields were about INR 4.4 a unit (DVC, Jharkhand)
+  to INR 6 (DVC, West Bengal, with arrears) in 2025; 60 USD is about INR 5.7 at INR 95 a dollar.
+- Moonidih record: FY2025-26 output 0.39 Mt (CIL portal), and its gas from that output: 15 m3/t (Degree III,
+  matching GEM's 15.2 m3/t gas content) gives 5.85 Mm3 a year, half drained and half in the ventilation air. That
+  matches IMEO's measurement-based 3.92 kt a year. The v1 record's 20 Mm3 of drained gas was a quarter of the GMI
+  profile's plateau for a planned 2-3 Mt a year longwall.
+- Mixed mines use their real underground share of output (ref_v2.ug_share), already in ref_v2.
+
 Run from the repo root: python3 reference/ref_v3.py  (writes tests/golden/design_v3.json)."""
 import copy, itertools, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +34,13 @@ import ref_v2 as V2
 from ref_v1 import r6
 
 OUT = os.path.join(HERE, '..', 'tests', 'golden', 'design_v3.json')
+
+POWER_PRICE_V3 = 60.0                         # USD/MWh, ESTIMATED (see the module note)
+MOONIDIH_V3 = dict(production=0.39, drained=2.925, vam=2.925)   # Mt a year; Mm3 CH4 a year (0.39 x 15 x 0.5 each)
+
+
+def moonidih_v3(st, active, tech='power'):
+    return R.moonidih_case(st, active=active, drained=MOONIDIH_V3['drained'], vam=MOONIDIH_V3['vam'], tech=tech)
 
 
 def options(s, fixed):
@@ -75,22 +92,23 @@ def case(streams, st, fixed=()):
 
 
 def main():
-    st = Settings()
+    st = Settings(power_price=POWER_PRICE_V3)
     cases = dict(
-        moonidih_record_2034=case(R.moonidih_case(st, active=8), st),
-        moonidih_record_2030=case(R.moonidih_case(st, active=4), st),
-        moonidih_record_2027=case(R.moonidih_case(st, active=1), st),
+        moonidih_record_2034=case(moonidih_v3(st, active=8), st),
+        moonidih_record_2030=case(moonidih_v3(st, active=4), st),
+        moonidih_record_2027=case(moonidih_v3(st, active=1), st),
     )
-    for mine_id in ('bccl-amp-colliery', 'ecl-jhanjra-project-colliery', 'ecl-khottadih-ug', 'ccl-dhori-khas-ug',
-                    'ecl-belbaid-colliery', 'bccl-maheshpur'):
+    for mine_id in ('bccl-amp-colliery', 'bccl-nakc', 'ecl-jhanjra-project-colliery', 'ecl-nakrakonda-kumardihi-b-ug',
+                    'ecl-khottadih-ug', 'ccl-dhori-khas-ug', 'ecl-belbaid-colliery', 'bccl-maheshpur'):
         est, streams = V2.estimate(mine_id, st)
         if est['modelStatus'] == 'ok':
             cases[mine_id] = case(streams, st)
     years = list(range(st.start_year, st.start_year + st.crediting_years))
-    curve = {tech: {y: case(R.moonidih_case(st, active=y - st.start_year + 1, tech=tech), st,
+    curve = {tech: {y: case(moonidih_v3(st, active=y - st.start_year + 1, tech=tech), st,
                             fixed=('drained', 'amm'))['breakeven'] for y in years} for tech in ('power', 'flare')}
     out = dict(note='The cheapest project at each mine (v3): equipment reuse after closure, and each stream treated only '
                     'if it lowers the break-even. India cost build-up defaults (ref_v1_1.COST_DEFAULT).',
+               inputs=dict(power_price=POWER_PRICE_V3, moonidih_record=MOONIDIH_V3),
                cases=cases, moonidih_record_curve=curve)
     json.dump(r6(out), open(OUT, 'w'), indent=1)
     for k, v in cases.items():

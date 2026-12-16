@@ -1,36 +1,44 @@
 {
  "note": "The cheapest project at each mine (v3): equipment reuse after closure, and each stream treated only if it lowers the break-even. India cost build-up defaults (ref_v1_1.COST_DEFAULT).",
+ "inputs": {
+  "power_price": 60.0,
+  "moonidih_record": {
+   "production": 0.39,
+   "drained": 2.925,
+   "vam": 2.925
+  }
+ },
  "cases": {
   "moonidih_record_2034": {
-   "breakeven": -0.263138,
-   "all_streams_breakeven": 1.804581,
-   "capex": 21163245.149459,
-   "er_total": 2814843.393823,
-   "npv_at_15": 26759381.135188,
+   "breakeven": 9.600091,
+   "all_streams_breakeven": 13.940615,
+   "capex": 1179378.896875,
+   "er_total": 417824.42247,
+   "npv_at_15": 1389474.33959,
    "streams": {
-    "drained": "power",
+    "drained": "flare",
     "vam": null,
-    "amm": "power"
+    "amm": "flare"
    }
   },
   "moonidih_record_2030": {
-   "breakeven": 7.114271,
-   "all_streams_breakeven": 9.127742,
-   "capex": 21163245.149459,
-   "er_total": 1627024.153935,
-   "npv_at_15": 9076500.708841,
+   "breakeven": 12.967549,
+   "all_streams_breakeven": 22.583617,
+   "capex": 1179378.896875,
+   "er_total": 262869.883868,
+   "npv_at_15": 365321.810867,
    "streams": {
-    "drained": "power",
+    "drained": "flare",
     "vam": null,
-    "amm": "power"
+    "amm": "flare"
    }
   },
   "moonidih_record_2027": {
-   "breakeven": 5.116434,
-   "all_streams_breakeven": 37.604232,
-   "capex": 438379.8532,
-   "er_total": 358188.80061,
-   "npv_at_15": 2107012.913798,
+   "breakeven": 16.512916,
+   "all_streams_breakeven": 55.572091,
+   "capex": 296994.5476,
+   "er_total": 89356.267956,
+   "npv_at_15": -80460.265877,
    "streams": {
     "drained": null,
     "vam": null,
@@ -38,32 +46,56 @@
    }
   },
   "bccl-amp-colliery": {
-   "breakeven": -0.865617,
-   "all_streams_breakeven": 4.48885,
-   "capex": 12967097.751054,
-   "er_total": 1994700.13125,
-   "npv_at_15": 18473512.26221,
+   "breakeven": 33.516502,
+   "all_streams_breakeven": 58.228458,
+   "capex": 497218.386815,
+   "er_total": 91582.88625,
+   "npv_at_15": -989892.828619,
+   "streams": {
+    "drained": "flare",
+    "vam": "rto",
+    "amm": null
+   }
+  },
+  "bccl-nakc": {
+   "breakeven": 112.466413,
+   "all_streams_breakeven": 217.041965,
+   "capex": 311804.596704,
+   "er_total": 22895.721562,
+   "npv_at_15": -1302639.421432,
+   "streams": {
+    "drained": "flare",
+    "vam": "rto",
+    "amm": null
+   }
+  },
+  "ecl-jhanjra-project-colliery": {
+   "breakeven": 6.760484,
+   "all_streams_breakeven": 15.64377,
+   "capex": 5967688.439043,
+   "er_total": 823129.42125,
+   "npv_at_15": 3958992.820616,
    "streams": {
     "drained": "power",
     "vam": null,
     "amm": null
    }
   },
-  "ecl-jhanjra-project-colliery": {
-   "breakeven": 2.337931,
-   "all_streams_breakeven": 14.940566,
-   "capex": 5967688.439043,
-   "er_total": 823129.42125,
-   "npv_at_15": 6083978.703727,
+  "ecl-nakrakonda-kumardihi-b-ug": {
+   "breakeven": 10.537515,
+   "all_streams_breakeven": 18.333485,
+   "capex": 917246.3875,
+   "er_total": 348162.15,
+   "npv_at_15": 906928.911048,
    "streams": {
-    "drained": "power",
+    "drained": "flare",
     "vam": null,
     "amm": null
    }
   },
   "ecl-khottadih-ug": {
    "breakeven": 13.847813,
-   "all_streams_breakeven": 20.331694,
+   "all_streams_breakeven": 21.034898,
    "capex": 674178.060625,
    "er_total": 221331.6525,
    "npv_at_15": 148861.106714,
@@ -74,11 +106,11 @@
    }
   },
   "ccl-dhori-khas-ug": {
-   "breakeven": 74.481282,
-   "all_streams_breakeven": 135.008192,
+   "breakeven": 73.80488,
+   "all_streams_breakeven": 136.324415,
    "capex": 692296.68595,
    "er_total": 31490.694092,
-   "npv_at_15": -1361599.677513,
+   "npv_at_15": -1346115.995739,
    "streams": {
     "drained": "flare",
     "vam": "rto",
@@ -86,11 +118,11 @@
    }
   },
   "ecl-belbaid-colliery": {
-   "breakeven": 130.067701,
-   "all_streams_breakeven": 265.542379,
+   "breakeven": 129.391299,
+   "all_streams_breakeven": 266.858601,
    "capex": 451043.948159,
    "er_total": 14313.95186,
-   "npv_at_15": -1197291.438731,
+   "npv_at_15": -1190253.401561,
    "streams": {
     "drained": "flare",
     "vam": "rto",
@@ -98,11 +130,11 @@
    }
   },
   "bccl-maheshpur": {
-   "breakeven": 20.636999,
-   "all_streams_breakeven": 29.617569,
+   "breakeven": 20.358184,
+   "all_streams_breakeven": 31.759541,
    "capex": 744436.77363,
    "er_total": 183165.7725,
-   "npv_at_15": -602708.342083,
+   "npv_at_15": -572897.371536,
    "streams": {
     "drained": "flare",
     "vam": "rto",
@@ -112,28 +144,28 @@
  },
  "moonidih_record_curve": {
   "power": {
-   "2027": 34.383353,
-   "2028": 18.895443,
-   "2029": 11.460504,
-   "2030": 7.114271,
-   "2031": 4.278295,
-   "2032": 2.294241,
-   "2033": 0.839198,
-   "2034": -0.263138,
-   "2035": -1.116167,
-   "2036": -1.782805
+   "2027": 48.024436,
+   "2028": 34.033584,
+   "2029": 26.25043,
+   "2030": 21.323589,
+   "2031": 17.948898,
+   "2032": 15.514316,
+   "2033": 13.695884,
+   "2034": 12.307947,
+   "2035": 11.239378,
+   "2036": 10.424666
   },
   "flare": {
-   "2027": 19.595204,
-   "2028": 13.50117,
-   "2029": 10.575833,
-   "2030": 8.865862,
-   "2031": 7.750178,
-   "2032": 6.969746,
-   "2033": 6.397522,
-   "2034": 5.96415,
-   "2035": 5.628973,
-   "2036": 5.367283
+   "2027": 22.979498,
+   "2028": 17.731893,
+   "2029": 14.813706,
+   "2030": 12.967549,
+   "2031": 11.704179,
+   "2032": 10.794072,
+   "2033": 10.115847,
+   "2034": 9.600091,
+   "2035": 9.205502,
+   "2036": 8.908162
   }
  }
 }

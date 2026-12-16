@@ -5,10 +5,12 @@ import { getEstimationParams, getEstimationRecord, estimateById, getEstimateMine
 import { getConstants, getCosts, getDefaultSettings, getMapData, getMine, getTech, getTimeline } from '../../src/data/load';
 import { expectGolden } from './helpers';
 import golden from '../golden/estimation_v2.json';
+import design from '../golden/design_v3.json';
+import { V2_REFERENCE } from '../v2reference';
 
 // These cases reproduce the v2 reference (reference/ref_v2.py), which treats every qualifying stream. The v3 default,
 // the cheapest project, has its own goldens in tests/model/design.test.ts.
-const settings = { ...getDefaultSettings(), projectDesign: 'all' as const };
+const settings = { ...getDefaultSettings(), ...V2_REFERENCE };
 const tech = getTech();
 const constants = getConstants();
 const costs = getCosts();
@@ -123,10 +125,10 @@ describe('all 404 mines', () => {
     expect(count('ok')).toBe(golden.summary.by_status.ok);
     expect(count('not_abatable')).toBe(golden.summary.by_status.not_abatable);
     expect(count('no_output')).toBe(golden.summary.by_status.no_output);
-    expect(ok).toHaveLength(62);
+    expect(ok).toHaveLength(61);
   });
 
-  test('4 mines pay at $15 and 1 pays at $7', () => {
+  test('the golden counts of mines that pay at $15 and at $7', () => {
     expect(ok.filter((x) => x.r.breakevenUsdPerT! <= 15)).toHaveLength(golden.summary.pays_at_15);
     expect(ok.filter((x) => x.r.breakevenUsdPerT! <= 7)).toHaveLength(golden.summary.pays_at_7);
   });
@@ -162,12 +164,16 @@ describe('measured beats estimated', () => {
     const p = pickMineInput('bccl-moonidih')!;
     expect(p.source).toBe('record');
     expect(p.input!.productionMtPerYr).toBe(getMine('bccl-moonidih')!.productionMtPerYr.value);
-    expect(p.input!.drainedMm3PerYr).toBe(20);
+    expect(p.input!.productionMtPerYr).toBe(design.inputs.moonidih_record.production);
+    expect(p.input!.drainedMm3PerYr).toBe(design.inputs.moonidih_record.drained);
+    expect(p.input!.vamMm3PerYr).toBe(design.inputs.moonidih_record.vam);
     expect(p.estimate).toBeUndefined();
-    expectGolden(run(p.input!).breakevenUsdPerT, 3.373114, 'usdPerT', 'Moonidih record break-even');
+    // At the v3 defaults (cheapest project, 60 USD a MWh), as in the v3 reference.
+    const v3 = evaluate(p.input!, getDefaultSettings(), getTech(), getConstants(), getCosts());
+    expectGolden(v3.breakevenUsdPerT, design.cases.moonidih_record_2034.breakeven, 'usdPerT', 'Moonidih record break-even');
   });
 
-  test('the Moonidih estimate is still available and is much dearer', () => {
+  test('the Moonidih estimate is still available, with the same gas as the record', () => {
     const e = estimateById('bccl-moonidih')!;
     expect(e.status).toBe('ok');
     expectGolden(run(e.input!).breakevenUsdPerT, 11.774879, 'usdPerT', 'Moonidih estimate break-even');
@@ -196,21 +202,40 @@ describe('overrides', () => {
   const timeline = getTimeline()['bccl-amp-colliery']!;
   const params = getEstimationParams();
   const est = (o = {}) => estimateMineInput(mine, timeline, params, settings, o);
+  // AMP Colliery is a mixed mine: 3.12 Mt from its opencast and 0.04 Mt from its underground workings in FY2025-26.
+  const ugShare = 0.04 / 3.16;
+  const ugMt = 3.16 * ugShare;
+
+  test('a mixed mine takes its underground share from the CIL portal split, and half without one', () => {
+    expect(mine.type).toBe('Mixed');
+    expect(mine.undergroundShare).toBeCloseTo(ugShare, 12);
+    const { undergroundShare: _drop, ...noSplit } = mine;
+    void _drop;
+    const half = estimateMineInput(noSplit, timeline, params, settings);
+    expect(half.totalMm3).toBeCloseTo(3.16 * params.mixedUndergroundShare * 15, 9);
+  });
+
+  test('a mixed mine whose output is all opencast cannot be captured', () => {
+    const e = estimateById('ecl-chapapur-ii-chappapur-10-quarry-oc')!;
+    expect(e.status).toBe('not_abatable');
+    expect(e.reason).toMatch(/opencast workings/);
+  });
 
   test('with no overrides the estimate is the golden one', () => {
-    expect(est().totalMm3).toBeCloseTo(23.7, 9);
+    expect(est().totalMm3).toBeCloseTo(golden.cases['bccl-amp-colliery'].totalMm3, 9);
+    expect(est().totalMm3).toBeCloseTo(ugMt * 15, 9);
   });
 
   test('degree changes the gas', () => {
     const e = est({ degree: 2 });
     expect(e.degree).toBe(2);
-    expect(e.totalMm3).toBeCloseTo(1.58 * 5, 9);
+    expect(e.totalMm3).toBeCloseTo(ugMt * 5, 9);
     expect(e.input!.drainedConc).toBe(0.35);
   });
 
   test('output override changes the gas and the closure year can be set', () => {
     const e = est({ outputMtPerYr: 1, closureYear: 2030 });
-    expect(e.totalMm3).toBeCloseTo(0.5 * 15, 9);
+    expect(e.totalMm3).toBeCloseTo(ugShare * 15, 9);
     expect(e.closureYear).toBe(2030);
     expect(e.activeYears).toBe(4);
     expect(e.input!.closureYear).toBe(2030);
@@ -222,12 +247,12 @@ describe('overrides', () => {
     expect(e.drainedMm3).toBeCloseTo(5, 9);
     expect(e.vamMm3).toBeCloseTo(5, 9);
     expect(e.input!.drainedMm3PerYr).toBeCloseTo(5, 9);
-    expect(e.specificEmission).toBeCloseTo(10 / 1.58, 9);
+    expect(e.specificEmission).toBeCloseTo(10 / ugMt, 9);
   });
 
   test('the effective rate times the output is the total, also for a mixed mine', () => {
     const input = est().input!;
-    expect((input.productionMtPerYr as number) * input.specificEmissionM3PerT!).toBeCloseTo(23.7, 9);
+    expect((input.productionMtPerYr as number) * input.specificEmissionM3PerT!).toBeCloseTo(ugMt * 15, 9);
   });
 
   test('a no-output mine models once output is entered', () => {

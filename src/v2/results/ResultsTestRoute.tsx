@@ -22,6 +22,8 @@ export interface ResultsTestQuery {
   showMini: boolean;
   /** `pd=all`: the v2 reference project (every qualifying stream), so browser tests can pin a positive break-even. */
   projectDesign?: 'all';
+  /** `pp=`: the power price, USD per MWh, so browser tests can pin a case with engines and a negative structure. */
+  powerPriceUsdPerMwh?: number;
 }
 
 /** Reads `#/__results?m=...&p=...`; null when the hash is another route. */
@@ -33,12 +35,14 @@ export function parseResultsTestHash(hash: string): ResultsTestQuery | null {
   const params = new URLSearchParams(q >= 0 ? raw.slice(q + 1) : '');
   const p = Number(params.get('p'));
   const dr = Number(params.get('dr'));
+  const pp = Number(params.get('pp'));
   return {
     mineId: params.get('m') || DEFAULT_MINE,
     priceUsdPerT: params.has('p') && Number.isFinite(p) && p >= 0 ? p : null,
     discountRate: params.has('dr') && Number.isFinite(dr) && dr >= 0 && dr < 1 ? dr : null,
     showMini: params.get('mini') !== '0',
     ...(params.get('pd') === 'all' ? { projectDesign: 'all' as const } : {}),
+    ...(params.has('pp') && Number.isFinite(pp) && pp >= 0 ? { powerPriceUsdPerMwh: pp } : {}),
   };
 }
 
@@ -64,8 +68,10 @@ export function ResultsTestRoute() {
   const settings = useMemo(() => {
     const s = settingsAtPrice(priceUsdPerT);
     const design = query.projectDesign ? { ...s, projectDesign: query.projectDesign } : s;
-    return query.discountRate === null ? design : { ...design, discountRate: query.discountRate };
-  }, [priceUsdPerT, query.discountRate, query.projectDesign]);
+    const power =
+      query.powerPriceUsdPerMwh === undefined ? design : { ...design, powerPriceUsdPerMwh: query.powerPriceUsdPerMwh };
+    return query.discountRate === null ? power : { ...power, discountRate: query.discountRate };
+  }, [priceUsdPerT, query.discountRate, query.projectDesign, query.powerPriceUsdPerMwh]);
   const picked = useMemo(() => pickMineInput(query.mineId, {}, settings), [query.mineId, settings]);
   const mine = getMineV2(query.mineId);
   const result = useMemo(

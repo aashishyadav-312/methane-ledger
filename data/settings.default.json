@@ -48,10 +48,10 @@
     "quality": "dummy"
   },
   "powerPriceUsdPerMwh": {
-    "value": 80,
+    "value": 60,
     "unit": "USD per MWh",
-    "source": "What the mine would otherwise pay for grid power: Indian industrial (high-tension) tariffs are about ₹6 to ₹8 a kWh. If the power is sold to a utility instead, use the lower price it pays.",
-    "quality": "dummy"
+    "source": "What the mine would otherwise pay for grid power. Industrial tariffs near the coalfields were about ₹4.4 a kWh (DVC, Jharkhand) to ₹6 (DVC, West Bengal, with arrears) in 2025 (PTI, May 2025); $60 is about ₹5.7 at ₹95 a dollar. Spare power sold to a utility earns less. Enter the mine's own tariff.",
+    "quality": "estimated"
   },
   "validationCostUsd": {
     "value": 80000,

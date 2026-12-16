@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import {
   evaluate,
-  selectTech,
+  defaultDrainedChoice,
+  withDrainedChoice,
   type Constants,
   type CostParams,
   type MineInput,
@@ -25,7 +26,7 @@ import {
 import type { MineRecord, PriceScenario } from '../../data/schemas';
 import { applyOverrides, type Overrides } from '../../state/session';
 import { applyUploadedSeries } from '../DataPage/upload';
-import { CUSTOM_BASIS, type DrainedUse, type MineView, type PanelChanges, type PanelState } from '../../state/url';
+import { CUSTOM_BASIS, type MineView, type PanelChanges, type PanelState } from '../../state/url';
 import { NPV_CURVE_STEP_USD_PER_T, PRICE_SLIDER_USD_PER_T } from './controls';
 
 export interface ClosureBasis {
@@ -58,11 +59,6 @@ export interface MineBase {
   /** `now` first, then the record's closure alternatives. Empty when the record has none. */
   bases: ClosureBasis[];
   defaults: MineView;
-}
-
-function defaultUse(input: MineInput, tech: TechLibrary): DrainedUse {
-  const choice = selectTech('drained', input.drainedConc, input.powerOfftake, tech, input.techOverride?.drained);
-  return choice.tech === 'flare' ? 'flare' : 'power';
 }
 
 function withPrices(prices: PriceScenario[], changes: PanelChanges): PriceScenario[] {
@@ -111,7 +107,7 @@ export function mineBase(record: MineRecord, overrides: Overrides, panel: PanelS
     closureBasis: bases.length > 0 ? 'now' : CUSTOM_BASIS,
     closureYear: input.closureYear,
     vamConc: input.vamConc,
-    drainedUse: defaultUse(input, tech),
+    drainedUse: defaultDrainedChoice(input, settings, tech, constants, costs),
     grantShare: settings.grantShare,
     discountRate: settings.discountRate,
     gwp: settings.gwp,
@@ -166,16 +162,25 @@ export function useMineModel(base: MineBase, view: MineView): MineModel {
   const { closureYear, vamConc, drainedMm3PerYr, drainedUse, discountRate, gwp, grantShare, creditingYears } = view;
 
   const input = useMemo<MineInput>(() => {
-    const next: MineInput = {
-      ...base.input,
-      closureYear,
-      vamConc,
-      techOverride: { ...base.input.techOverride, drained: drainedUse, amm: drainedUse },
-    };
+    const next: MineInput = withDrainedChoice(
+      { ...base.input, closureYear, vamConc },
+      base.settings,
+      drainedUse,
+      base.defaults.drainedUse,
+    );
     if (drainedMm3PerYr !== null) next.drainedMm3PerYr = drainedMm3PerYr;
     // Same order as the Compare page, so the two pages agree: an uploaded series wins over the slider.
     return applyUploadedSeries(next, base.overrides);
-  }, [base.input, base.overrides, closureYear, vamConc, drainedMm3PerYr, drainedUse]);
+  }, [
+    base.input,
+    base.overrides,
+    base.settings,
+    base.defaults.drainedUse,
+    closureYear,
+    vamConc,
+    drainedMm3PerYr,
+    drainedUse,
+  ]);
 
   const settingsAtAnyPrice = useMemo<Settings>(
     () => ({ ...base.settings, discountRate, gwp, grantShare, creditingYears }),

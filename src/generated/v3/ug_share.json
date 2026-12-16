@@ -1,0 +1,217 @@
+{
+ "note": "Underground share of each mixed mine's FY2025-26 output: portal units whose name says UG are underground, the rest opencast. Source: CIL_Mine_Closure_Timeline_v5.xlsx, sheet Portal Production Data (CIL coal production portal, read 11 Oct 2026).",
+ "mines": {
+  "bccl-amp-colliery": {
+   "ugMt": 0.04,
+   "totalMt": 3.16,
+   "units": [
+    {
+     "unit": "AMLG. MURAIDIH PHULARITAND OCM",
+     "underground": false,
+     "outputMt": 3.12
+    },
+    {
+     "unit": "AMLG. MURAIDIH PHULARITAND UG",
+     "underground": true,
+     "outputMt": 0.04
+    },
+    {
+     "unit": "MURAIDIH UG",
+     "underground": true,
+     "outputMt": 0.0
+    }
+   ]
+  },
+  "bccl-nakc": {
+   "ugMt": 0.01,
+   "totalMt": 0.79,
+   "units": [
+    {
+     "unit": "NEW AKASHKINAREE COLLIERY OCM",
+     "underground": false,
+     "outputMt": 0.78
+    },
+    {
+     "unit": "NEW AKASHKINAREE COLLIERY UG",
+     "underground": true,
+     "outputMt": 0.01
+    }
+   ]
+  },
+  "ecl-badjna-colliery": {
+   "ugMt": 0.03,
+   "totalMt": 0.07,
+   "units": [
+    {
+     "unit": "BADJNA UG",
+     "underground": true,
+     "outputMt": 0.03
+    },
+    {
+     "unit": "BADJNA OC",
+     "underground": false,
+     "outputMt": 0.04
+    }
+   ]
+  },
+  "ecl-bansra-colliery": {
+   "ugMt": 0.07,
+   "totalMt": 0.07,
+   "units": [
+    {
+     "unit": "BANSRA UG",
+     "underground": true,
+     "outputMt": 0.07
+    },
+    {
+     "unit": "BANSRA OC",
+     "underground": false,
+     "outputMt": 0.0
+    }
+   ]
+  },
+  "ecl-bhanora-west-block-colliery-bhanora-oc-patch-h": {
+   "ugMt": 0.03,
+   "totalMt": 0.48,
+   "units": [
+    {
+     "unit": "BHANORA WB UG",
+     "underground": true,
+     "outputMt": 0.03
+    },
+    {
+     "unit": "BHANORA WB OC",
+     "underground": false,
+     "outputMt": 0.0
+    },
+    {
+     "unit": "BHANORA OC",
+     "underground": false,
+     "outputMt": 0.45
+    }
+   ]
+  },
+  "ecl-chapapur-ii-chappapur-10-quarry-oc": {
+   "ugMt": 0.0,
+   "totalMt": 1.12,
+   "units": [
+    {
+     "unit": "CHAPAPUR UG",
+     "underground": true,
+     "outputMt": 0.0
+    },
+    {
+     "unit": "CHAPAPUR OC",
+     "underground": false,
+     "outputMt": 1.12
+    }
+   ]
+  },
+  "ecl-chora-block-incline-ug-shankarpur-oc-banbahal-oc": {
+   "ugMt": 0.03,
+   "totalMt": 0.03,
+   "units": [
+    {
+     "unit": "CHORA BLOCK INC UG",
+     "underground": true,
+     "outputMt": 0.03
+    },
+    {
+     "unit": "SHANKARPUR OC",
+     "underground": false,
+     "outputMt": 0.0
+    },
+    {
+     "unit": "BONBAHAL OC",
+     "underground": false,
+     "outputMt": 0.0
+    }
+   ]
+  },
+  "ecl-madhabpur-ug-madhabpur-oc": {
+   "ugMt": 0.01,
+   "totalMt": 0.01,
+   "units": [
+    {
+     "unit": "MADHABPUR UG",
+     "underground": true,
+     "outputMt": 0.01
+    },
+    {
+     "unit": "MADHABPUR OC",
+     "underground": false,
+     "outputMt": 0.0
+    }
+   ]
+  },
+  "ecl-madhaipur-ug-madhaipur-oc-patch": {
+   "ugMt": 0.04,
+   "totalMt": 0.13,
+   "units": [
+    {
+     "unit": "MADHAIPUR UG",
+     "underground": true,
+     "outputMt": 0.04
+    },
+    {
+     "unit": "MADHAIPUR OC",
+     "underground": false,
+     "outputMt": 0.09
+    }
+   ]
+  },
+  "ecl-nakrakonda-kumardihi-b-ug": {
+   "ugMt": 1.4,
+   "totalMt": 2.19,
+   "units": [
+    {
+     "unit": "KUMARDIHI B UG",
+     "underground": true,
+     "outputMt": 1.4
+    },
+    {
+     "unit": "NAKRAKONDA OC",
+     "underground": false,
+     "outputMt": 0.79
+    }
+   ]
+  },
+  "ecl-nimcha-colliery-nimcha-oc-amkola-nimcha-highwall": {
+   "ugMt": 0.14,
+   "totalMt": 0.57,
+   "units": [
+    {
+     "unit": "NIMCHA UG",
+     "underground": true,
+     "outputMt": 0.14
+    },
+    {
+     "unit": "AMKOLA OC",
+     "underground": false,
+     "outputMt": 0.35
+    },
+    {
+     "unit": "NIMCHA HIGHWALL",
+     "underground": false,
+     "outputMt": 0.08
+    }
+   ]
+  },
+  "ecl-siduli-colliery": {
+   "ugMt": 0.06,
+   "totalMt": 0.06,
+   "units": [
+    {
+     "unit": "SIDULI UG",
+     "underground": true,
+     "outputMt": 0.06
+    },
+    {
+     "unit": "SIDULI OC",
+     "underground": false,
+     "outputMt": 0.0
+    }
+   ]
+  }
+ }
+}

@@ -26,15 +26,15 @@
       }
     ],
     "productionMtPerYr": {
-      "value": 0.6,
+      "value": 0.39,
       "unit": "Mt per year",
-      "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India.",
-      "quality": "estimated"
+      "source": "Moonidih's FY2025-26 output from the Coal India production portal (closure workbook, v5).",
+      "quality": "measured"
     },
     "drainedMm3PerYr": {
-      "value": 20,
+      "value": 2.925,
       "unit": "Mm3 CH4 per year",
-      "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India. A quarter of GMI's 78 Mm3 a year plateau.",
+      "source": "Half of the 5.85 Mm³ a year the mine gives off: 0.39 Mt × 15 m³ a tonne, the Degree III rate (GEM puts Moonidih's gas content at 15.2 m³ a tonne). That total matches the 3.92 kt a year of IMEO's measurement-based estimate. Replace with measured flows from CMPDI or Coal India.",
       "quality": "estimated"
     },
     "drainedConc": {
@@ -44,9 +44,9 @@
       "quality": "estimated"
     },
     "vamMm3PerYr": {
-      "value": 3.45,
+      "value": 2.925,
       "unit": "Mm3 CH4 per year",
-      "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India. 0.6 Mt x 5.75 m3/t, the GMI ventilation ratio.",
+      "source": "The other half of the 5.85 Mm³ a year, left in the ventilation air when half is drained. Replace with measured flows from CMPDI or Coal India.",
       "quality": "estimated"
     },
     "vamConc": {

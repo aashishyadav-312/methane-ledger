@@ -10,7 +10,7 @@ import { getEstimateMine, pickMineInput, type PickedMineInput } from '../../data
 import { acceptsValue, buildRegistry, valueAt, type RegistryEntry, type ViewKey } from '../../data/registry';
 import type { MineRecord, PriceScenario } from '../../data/schemas';
 import type { GassinessDegree, MineInput } from '../../model/types';
-import { selectTech } from '../../model/technology';
+import { defaultDrainedChoice } from '../../model/evaluate';
 import type { SheetRow } from '../../components/advanced/AssumptionsSheet';
 import { DEFAULT_PANEL, mineBase, type ClosureBasis, type MineBase } from '../../pages/MinePage/useMineModel';
 import {
@@ -25,7 +25,6 @@ import type { Overrides } from '../../state/session';
 import {
   closureRange,
   CUSTOM_BASIS,
-  type DrainedUse,
   type MineView,
   type MineViewContext,
   type PanelContext,
@@ -99,11 +98,6 @@ export interface PanelBase {
   base: MineBase | null;
 }
 
-function defaultUse(input: MineInput, tech: MineBase['tech']): DrainedUse {
-  const choice = selectTech('drained', input.drainedConc, input.powerOfftake, tech, input.techOverride?.drained);
-  return choice.tech === 'flare' ? 'flare' : 'power';
-}
-
 /** Total methane of a model input in its first year, Mm³ (drained gas plus ventilation air, or output × rate). */
 export function totalMethaneMm3(input: MineInput): number {
   const first = (x: number | number[] | undefined) => (Array.isArray(x) ? (x[0] ?? 0) : (x ?? 0));
@@ -118,7 +112,8 @@ function withTotalMethane(input: MineInput, totalMm3: number): MineInput {
   const now = totalMethaneMm3(input);
   if (!(now > 0)) return input;
   const f = totalMm3 / now;
-  const scale = (x: number | number[] | undefined) => (Array.isArray(x) ? x.map((v) => v * f) : x === undefined ? x : x * f);
+  const scale = (x: number | number[] | undefined) =>
+    Array.isArray(x) ? x.map((v) => v * f) : x === undefined ? x : x * f;
   return {
     ...input,
     drainedMm3PerYr: scale(input.drainedMm3PerYr),
@@ -209,6 +204,10 @@ export function panelBase(
       ...b.defaults,
       closureBasis: 'now',
       drainedMm3PerYr: typeof input.drainedMm3PerYr === 'number' ? input.drainedMm3PerYr : null,
+      drainedUse:
+        input === b.input
+          ? b.defaults.drainedUse
+          : defaultDrainedChoice(input, b.settings, b.tech, b.constants, b.costs),
     };
     return { picked, record, base: { ...b, input, bases, defaults } };
   }
@@ -224,7 +223,7 @@ export function panelBase(
     closureBasis: 'now',
     closureYear: input.closureYear,
     vamConc: input.vamConc,
-    drainedUse: defaultUse(input, shared.tech),
+    drainedUse: defaultDrainedChoice(input, settings, shared.tech, shared.constants, shared.costs),
     grantShare: settings.grantShare,
     discountRate: settings.discountRate,
     gwp: settings.gwp,
@@ -335,7 +334,10 @@ export function registryFor(record: MineRecord | undefined): RegistryEntry[] {
   return buildRegistry(templateRecord()).filter((e) => !e.path.startsWith('mine.') || e.view !== undefined);
 }
 
-export function sheetContext(entries: readonly RegistryEntry[], defaultCostModel: PanelState['costModel']): PanelContext {
+export function sheetContext(
+  entries: readonly RegistryEntry[],
+  defaultCostModel: PanelState['costModel'],
+): PanelContext {
   const byPath = new Map(entries.map((e) => [e.path, e]));
   return {
     defaultCostModel,
@@ -393,7 +395,10 @@ export function sheetRows(
 /* ---------- smog ---------- */
 
 /** Methane of a mine for the smog strength (Appendix D): its record or estimate, else the tracker's figure. */
-export function smogMethaneMm3(id: MineId, gemMethaneMm3: number | null): { methaneMm3PerYr: number | null; floor: boolean } {
+export function smogMethaneMm3(
+  id: MineId,
+  gemMethaneMm3: number | null,
+): { methaneMm3PerYr: number | null; floor: boolean } {
   const picked = pickMineInput(id);
   if (picked === undefined) return { methaneMm3PerYr: gemMethaneMm3, floor: false };
   const floor = picked.degree === null || picked.degree === 1;
