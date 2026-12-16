@@ -54,7 +54,7 @@ test.describe('Compare', () => {
     const errors = watchConsole(page);
     await page.goto('#/compare');
     await expect(headline(page)).toHaveText(
-      /^At \$15 a tonne, 4 of 62 mines where methane can be captured break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/,
+      /^At \$15 a tonne, 7 of 62 mines where methane can be captured break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/,
     );
     // The 12 cheapest have a bar each; the other 50 share one grouped bar.
     await expect(page.locator('[data-testid^="supply-bar-"]')).toHaveCount(13);
@@ -62,16 +62,17 @@ test.describe('Compare', () => {
     expect(errors).toEqual([]);
   });
 
-  test('4 mines pay at $15, and the price moves the count', async ({ page }) => {
+  test('7 mines pay at $15, and the price moves the count', async ({ page }) => {
     await page.goto('#/compare');
-    await expect(paying(page)).toHaveCount(4);
+    await expect(paying(page)).toHaveCount(7);
     await priceBox(page).fill('7');
-    await expect(headline(page)).toContainText('At $7 a tonne, 2 of 62 mines where methane can be captured break even');
-    await expect(paying(page)).toHaveCount(2);
+    await expect(headline(page)).toContainText('At $7 a tonne, 4 of 62 mines where methane can be captured break even');
+    await expect(paying(page)).toHaveCount(4);
     await expect(bar(page, 'bccl-moonidih')).toHaveAttribute('data-pays', 'true');
     await expect(bar(page, 'bccl-amp-colliery')).toHaveAttribute('data-pays', 'true');
-    await priceBox(page).fill('0.5');
-    await expect(headline(page)).toHaveText('At $0.50 a tonne, none of the 62 mines where methane can be captured break even.');
+    // Power sales alone pay for the cheapest projects at Moonidih and AMP Colliery.
+    await priceBox(page).fill('0');
+    await expect(headline(page)).toContainText('At $0 a tonne, 2 of 62 mines where methane can be captured break even');
   });
 
   test('the ten cheapest bars carry a name, and so does the grouped bar', async ({ page }) => {

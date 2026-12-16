@@ -182,7 +182,7 @@ test.describe('screen reader', () => {
     const status = page.getByTestId('v2-result-status');
     await expect(status).toHaveText('');
     await page.getByRole('button', { name: 'Run the model' }).click();
-    await expect(status).toHaveText(/Moonidih\. Break-even credit price \$[\d.]+ a tonne\. .+\./);
+    await expect(status).toHaveText(/Moonidih\. (Break-even credit price|Pays without credits, break-even) \$[\d.]+ a tonne\. .+\./);
   });
 
   test('the live regions are in the page before they speak', async ({ page }) => {
