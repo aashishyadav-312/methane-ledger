@@ -69,11 +69,10 @@ describe('Method page', () => {
     expect(w.result.breakevenUsdPerT).toBeCloseTo(golden.breakeven, 3);
     expect(w.allStreamsBreakevenUsdPerT).toBeCloseTo(golden.all_streams_breakeven, 3);
     const { container } = render(<MethodPage />);
-    // Below zero: power pays for the project, so the page says so instead of printing a negative price.
-    expect(golden.breakeven).toBeLessThan(0);
-    expect(container.textContent).toContain(
-      `Closing in 2034, Moonidih pays without credits: power sales cover every cost with ${usdPerT(-golden.breakeven)} a tonne to spare.`,
-    );
+    // On its FY2025-26 output, Moonidih needs credits: the cheapest project flares the drained gas.
+    expect(golden.breakeven).toBeGreaterThan(0);
+    expect(golden.streams.drained).toBe('flare');
+    expect(container.textContent).toContain(`Closing in 2034, Moonidih breaks even at ${usdPerT(golden.breakeven)} a tonne.`);
     expect(container.textContent).toContain(`would raise the break-even to ${usdPerT(golden.all_streams_breakeven)}`);
   });
 

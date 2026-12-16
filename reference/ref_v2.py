@@ -12,6 +12,8 @@ from ref_v1 import r6
 ROOT = os.path.join(HERE, '..')
 MAP = json.load(open(os.path.join(ROOT, 'src', 'generated', 'mines_map.json')))
 TL = json.load(open(os.path.join(ROOT, 'src', 'generated', 'closure_timeline.json')))
+# Underground share of each mixed mine's output, from the CIL portal rows (scripts/data/ug_share.py).
+UG = json.load(open(os.path.join(ROOT, 'src', 'generated', 'v3', 'ug_share.json')))['mines']
 OUT = os.path.join(ROOT, 'tests', 'golden', 'estimation_v2.json')
 
 # Gassiness grade (DGMS degree) by coalfield, until a mine-wise DGMS list replaces it. ESTIMATED.
@@ -23,8 +25,14 @@ BY_DEGREE = {1: dict(se=0.8, dshare=0.0, dconc=0.0, vconc=0.0005),
              2: dict(se=5.0, dshare=0.30, dconc=0.35, vconc=0.002),
              3: dict(se=15.0, dshare=0.50, dconc=0.50, vconc=0.004)}
 OPENCAST = dict(se=0.3, dshare=0.0, dconc=0.0, vconc=0.0)
-MIXED_UG_SHARE = 0.5          # share of a mixed mine's output assumed to come from underground workings
+MIXED_UG_SHARE = 0.5          # share of a mixed mine's output assumed to come from underground workings, when the
+                              # portal does not split it (UG gives the real share for every mixed mine with output)
 F_AMM, AMM_CONC, CAP_VAM, CAP_AMM = 0.30, 0.60, 0.85, 0.70
+
+
+def ug_share(mine_id):
+    u = UG.get(mine_id)
+    return u['ugMt'] / u['totalMt'] if u and u['totalMt'] > 0 else MIXED_UG_SHARE
 
 
 def estimate(mine_id, st, closure_override=None, tech_override=None):
@@ -52,8 +60,14 @@ def estimate(mine_id, st, closure_override=None, tech_override=None):
     else:
         degree = DEGREE_BY_FIELD.get(m['field'], DEFAULT_DEGREE)
         p = BY_DEGREE[degree]
-        P_ug = P * (MIXED_UG_SHARE if m['type'] == 'Mixed' else 1.0)
+        P_ug = P * (ug_share(mine_id) if m['type'] == 'Mixed' else 1.0)
     total = P_ug * p['se']                       # Mm3 CH4 a year (Mt x m3/t)
+    if m['type'] == 'Mixed' and degree is not None and total <= 0:
+        out.update(productionMt=P, ugProductionMt=P_ug, degree=degree, specificEmission=p['se'], totalMm3=0.0,
+                   closureYear=closure, activeYears=active, drainedMm3=0.0, vamMm3=0.0,
+                   drainedConc=p['dconc'], vamConc=p['vconc'], modelStatus='not_abatable',
+                   reason='All of its recent output came from its opencast workings: no concentrated stream to capture.')
+        return out, []
     out.update(productionMt=P, ugProductionMt=P_ug, degree=degree, specificEmission=p['se'], totalMm3=total,
                closureYear=closure, activeYears=active,
                drainedMm3=total * p['dshare'], vamMm3=total * (1 - p['dshare']), drainedConc=p['dconc'], vamConc=p['vconc'])

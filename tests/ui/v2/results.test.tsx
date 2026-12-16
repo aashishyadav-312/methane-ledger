@@ -3,7 +3,6 @@
 // render fully drawn (the same path as reduced motion).
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { pickMineInput } from '../../../src/data/estimation';
 import { getConstants, getCosts, getTech } from '../../../src/data/load';
 import { pct, tonnes, usdM, usdPerT } from '../../../src/lib/format';
 import { evaluate } from '../../../src/model/evaluate';
@@ -20,12 +19,15 @@ import {
 } from '../../../src/v2/results';
 import golden from '../../golden/estimation_v2.json';
 import design from '../../golden/design_v3.json';
+import { V2_REFERENCE } from '../../v2reference';
+import { MOONIDIH_WB2034 } from '../../../src/model/fixtures';
 
 const MOONIDIH = 'bccl-moonidih';
 // The bindings run on the v2 reference project (every qualifying stream), so the numbers match the v2 goldens. The
 // v3 default, the cheapest project, is checked in tests/model/design.test.ts and in the last test below.
-const settings = { ...settingsAtPrice(15), projectDesign: 'all' as const };
-const input = pickMineInput(MOONIDIH)!.input!;
+const settings = { ...settingsAtPrice(15), ...V2_REFERENCE };
+// Moonidih on its v1 record (20 Mm3 of drained gas), as the v2 reference runs it.
+const input: MineInput = { ...MOONIDIH_WB2034, id: MOONIDIH, name: 'Moonidih' };
 const result = evaluate(input, settings, getTech(), getConstants(), getCosts());
 const model = resultsModel(input, settings);
 
@@ -98,7 +100,7 @@ describe('bindings at the defaults (Moonidih record)', () => {
     expect(model.finance.E.breakevenUsdPerT).toBeCloseTo(-0.91, 2);
     expect(screen.getByTestId('structure-E-free').textContent).toContain('Pays without credits');
     expect(within(screen.getByTestId('structure-E-free')).getByRole('tooltip', { hidden: true }).textContent).toBe(
-      'The break-even is below zero: power sales cover all costs with $0.91 a tonne to spare, so any credit price is extra margin.',
+      'The break-even is below zero: power sales cover all costs with $0.91 a tonne to spare, so any credit price is extra margin. A project that pays without credits may not qualify for them: a standard can rule the credits not additional.',
     );
     expect(screen.getByTestId('structure-E').textContent).toContain('A 30% grant');
     expect(screen.getByTestId('structure-D').textContent).toContain('A price floor of $10');
@@ -181,20 +183,28 @@ describe('the test route', () => {
       showMini: true,
     });
     expect(parseResultsTestHash('#/__results?m=x&p=7&mini=0')).toEqual({ mineId: 'x', priceUsdPerT: 7, discountRate: null, showMini: false });
+    expect(parseResultsTestHash('#/__results?m=x&pd=all&pp=100')).toEqual({
+      mineId: 'x',
+      priceUsdPerT: null,
+      discountRate: null,
+      showMini: true,
+      projectDesign: 'all',
+      powerPriceUsdPerMwh: 100,
+    });
     expect(parseResultsTestHash('#/mine/bccl-moonidih')).toBeNull();
   });
 
-  it('renders the AMP Colliery estimate at the defaults: its cheapest project pays without credits', () => {
+  it('renders the AMP Colliery estimate at the defaults: 0.04 Mt underground, so it needs a high price', () => {
     act(() => {
       window.location.hash = '#/__results?m=bccl-amp-colliery';
     });
     render(<ResultsTestRoute />);
     const amp = design.cases['bccl-amp-colliery'].breakeven;
-    expect(amp).toBeLessThan(0);
-    expect(screen.getByTestId('results-breakeven').textContent).toBe('$0.00');
-    expect(screen.getByTestId('results-verdict').textContent).toBe('Pays without credits');
+    expect(amp).toBeGreaterThan(15);
+    expect(screen.getByTestId('results-breakeven').textContent).toBe(usdPerT(amp));
+    expect(screen.getByTestId('results-verdict').textContent).toBe(`Short by ${usdPerT(amp - 15)} a tonne`);
     expect(screen.getByText('Estimated inputs')).toBeTruthy();
-    expect(screen.getByTestId('closure-crossover').textContent).toBe(crossoverLabel(2030));
+    expect(screen.queryByTestId('closure-crossover')).toBeNull();
     expect(screen.getByTestId('closure-mine-point').textContent).toBe(`AMP Colliery, mining past 2036: ${usdPerT(amp)}`);
   });
 });

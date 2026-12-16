@@ -11,8 +11,20 @@ export const HOME_PHONE_QUERY = `(max-width: ${PHONE_MAX_W_PX - 0.02}px)`;
  * before the map. The fitted India view keeps clear of both.
  */
 export const HOME_INSETS_DESKTOP = { top: 72, left: 48 + 440 + 32, right: 0, bottom: 0 } as const;
-/** V2-Phone: the map starts under the headline and the search box, 150px from the top. */
+/**
+ * V2-Phone: the map starts under the headline and the search box, at least 150px from the top. The home measures
+ * the headline block (with the "Show mines where" links) and starts the map that far down plus this gap.
+ */
 export const HOME_INSETS_PHONE = { top: 150, left: 0, right: 0, bottom: 0 } as const;
+export const HOME_PHONE_LEAD_GAP_PX = 12;
+
+/** The phone map's insets once the headline block is measured: India is fitted below it. */
+export function phoneInsets(leadBottomPx: number) {
+  return {
+    ...HOME_INSETS_PHONE,
+    top: Math.max(HOME_INSETS_PHONE.top, Math.ceil(leadBottomPx) + HOME_PHONE_LEAD_GAP_PX),
+  };
+}
 
 /** PLAN_V2 Step 6 item 4: input changes after the first run recompute live, debounced 150 ms. */
 export const RECOMPUTE_DEBOUNCE_MS = 150;

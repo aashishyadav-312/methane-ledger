@@ -31,7 +31,7 @@ export function noBreakevenReason(result: Pick<Result, 'abatable' | 'streams' | 
 
 /** The tip for a break-even below zero, with the margin computed. */
 export function freeTip(breakevenUsdPerT: number): string {
-  return `The break-even is below zero: power sales cover all costs with ${usdPerT(-breakevenUsdPerT)} a tonne to spare, so any credit price is extra margin.`;
+  return `The break-even is below zero: power sales cover all costs with ${usdPerT(-breakevenUsdPerT)} a tonne to spare, so any credit price is extra margin. A project that pays without credits may not qualify for them: a standard can rule the credits not additional.`;
 }
 
 export function breakevenView(

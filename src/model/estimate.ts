@@ -13,6 +13,8 @@ import { AMM_DEFAULTS } from './constants';
 
 export const NO_OUTPUT_REASON = 'No recent output. Enter coal output to model this mine.';
 export const OPENCAST_REASON = 'Opencast: no concentrated stream to capture.';
+export const MIXED_OPENCAST_REASON =
+  'All of its recent output came from its opencast workings: no concentrated stream to capture.';
 
 /** A fraction written as a percentage without trailing zeros: 0.0005 gives "0.05". */
 const percent = (fraction: number): string => String(Number((fraction * 100).toPrecision(6)));
@@ -48,7 +50,8 @@ export function estimateMineInput(
     degree === null
       ? { specificEmissionM3PerT: params.opencastSpecificEmissionM3PerT, drainedShare: 0, drainedConc: 0, vamConc: 0 }
       : params.byDegree[String(degree) as '1' | '2' | '3'];
-  const undergroundShare = degree !== null && mine.type === 'Mixed' ? params.mixedUndergroundShare : 1;
+  const undergroundShare =
+    degree !== null && mine.type === 'Mixed' ? (mine.undergroundShare ?? params.mixedUndergroundShare) : 1;
   const undergroundMt = outputMt * undergroundShare;
   const totalMm3 = overrides.totalMm3 ?? undergroundMt * gas.specificEmissionM3PerT; // Mt x m3/t = Mm3
   const specificEmission =
@@ -77,6 +80,9 @@ export function estimateMineInput(
   }
   if (uncertain) warnings.push('closure_uncertain');
 
+  if (!(totalMm3 > 0) && mine.type === 'Mixed') {
+    return { ...base, input: null, status: 'not_abatable', reason: MIXED_OPENCAST_REASON };
+  }
   const hasDrained = gas.drainedShare > 0;
   const hasVam = gas.vamConc >= params.oxidiserMinVamConc;
   if (!hasDrained && !hasVam) {

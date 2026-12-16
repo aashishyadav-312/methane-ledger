@@ -183,15 +183,16 @@ describe('Moonidih', () => {
   const timeline = getTimeline();
   const moonidihRecord = getMine('bccl-moonidih')!;
 
-  // PLAN_V1 Appendix B6, written out here so this test does not depend on Step 2's fixtures.
+  // PLAN_V1 Appendix B6, written out here so this test does not depend on Step 2's fixtures, with v3's corrected
+  // output and gas: FY2025-26 output 0.39 Mt, and 0.39 x 15 m3/t = 5.85 Mm3 a year, half drained (reference/ref_v3.py).
   const moonidihV1 = {
     id: 'bccl-moonidih',
     name: 'Moonidih',
     closureYear: 2030,
-    productionMtPerYr: 0.6,
-    drainedMm3PerYr: 20,
+    productionMtPerYr: 0.39,
+    drainedMm3PerYr: 2.925,
     drainedConc: 0.5,
-    vamMm3PerYr: 3.45,
+    vamMm3PerYr: 2.925,
     vamConc: 0.003,
     hasDrainageSystem: false,
     powerOfftake: true,
@@ -200,7 +201,7 @@ describe('Moonidih', () => {
     destructionMandated: { drained: false, vam: false, amm: false },
   };
 
-  test('with the closure year forced to 2030 it deep-equals the moonidih_v1 input', () => {
+  test('with the closure year forced to 2030 it deep-equals the moonidih_v1 input, with the v3 gas', () => {
     expect(unwrapMine(moonidihRecord, timeline, { closureYear: 2030 })).toStrictEqual(moonidihV1);
   });
 
@@ -328,7 +329,7 @@ describe('technology library, constants and settings', () => {
       gwp: 28,
       brokerShare: 0.05,
       issuanceFeeUsdPerT: 0.2,
-      powerPriceUsdPerMwh: 80,
+      powerPriceUsdPerMwh: 60,
       validationCostUsd: 80000,
       verificationCostUsdPerYr: 50000,
       contingency: 0.15,

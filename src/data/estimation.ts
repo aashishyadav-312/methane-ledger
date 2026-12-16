@@ -3,6 +3,7 @@
 
 import { z } from 'zod';
 import estimationJson from '../../data/estimation.json';
+import ugShareJson from '../generated/v3/ug_share.json';
 import { estimateMineInput } from '../model/estimate';
 import type {
   EstimateMine,
@@ -73,14 +74,36 @@ export interface PickedMineInput {
 
 let mineIndex: Map<string, EstimateMine> | undefined;
 
+const UgShareSchema = z.strictObject({
+  note: z.string(),
+  mines: z.record(
+    z.string().min(1),
+    z.strictObject({
+      ugMt: z.number().min(0),
+      totalMt: z.number().positive(),
+      units: z.array(z.strictObject({ unit: z.string(), underground: z.boolean(), outputMt: z.number() })),
+    }),
+  ),
+});
+
+/** Underground share of each mixed mine's FY2025-26 output, from the CIL portal's split by unit. */
+export function getUndergroundShares(): Record<string, number> {
+  const { mines } = parseData('src/generated/v3/ug_share.json', UgShareSchema, ugShareJson);
+  return Object.fromEntries(Object.entries(mines).map(([id, m]) => [id, m.ugMt / m.totalMt]));
+}
+
 /** The mine as the estimate needs it, from the map data; undefined for an unknown id. */
 export function getEstimateMine(id: string): EstimateMine | undefined {
-  mineIndex ??= new Map(
-    getMapData().mines.map((m) => [
-      m.id,
-      { id: m.id, name: m.name, type: m.type === 'OC' || m.type === 'Mixed' ? m.type : 'UG', field: m.field },
-    ]),
-  );
+  if (mineIndex === undefined) {
+    const shares = getUndergroundShares();
+    mineIndex = new Map(
+      getMapData().mines.map((m) => {
+        const type = m.type === 'OC' || m.type === 'Mixed' ? m.type : 'UG';
+        const share = type === 'Mixed' ? shares[m.id] : undefined;
+        return [m.id, { id: m.id, name: m.name, type, field: m.field, ...(share === undefined ? {} : { undergroundShare: share }) }];
+      }),
+    );
+  }
   return mineIndex.get(id);
 }
 

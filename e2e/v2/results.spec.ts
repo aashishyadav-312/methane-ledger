@@ -73,10 +73,11 @@ const FONT_HOSTS = /fonts\.(googleapis|gstatic)\.com/;
 
 /**
  * Opens `#/__results?<query>` with fonts blocked (they are not under test) and console errors collected. The default
- * is Moonidih on the v2 reference project (`pd=all`), whose break-even is above zero, so the count-up, the NPV
- * crossing and the structures have something to show. The v3 default, the cheapest project, has its own tests below.
+ * is Moonidih with power worth 100 USD a MWh (`pp=100`): engines win from 2030, the break-even is above zero, and the
+ * 30% grant structure is below it, so the count-up, the NPV crossing, the closure crossover and a "Pays without
+ * credits" structure all have something to show. The v3 defaults have their own tests below.
  */
-async function open(page: Page, query = `m=${MOONIDIH}&pd=all`, opts: { fonts?: boolean } = {}) {
+async function open(page: Page, query = `m=${MOONIDIH}&pp=100`, opts: { fonts?: boolean } = {}) {
   const errors: string[] = [];
   page.on('console', (m) => {
     if (m.type() === 'error' && !FONT_HOSTS.test(m.text()) && !FONT_HOSTS.test(m.location().url)) errors.push(m.text());
@@ -89,32 +90,40 @@ async function open(page: Page, query = `m=${MOONIDIH}&pd=all`, opts: { fonts?: 
   return errors;
 }
 
-// PLAN_V2_1 B4: E is below zero (−$0.91), so it shows $0.00 and says "Pays without credits".
-const STRUCTURES = { A: '$3.37', B: '$8.21', C: '$3.65', D: '$0.00', E: '$0.00' } as const;
+// PLAN_V2_1 B4: E is below zero (−$1.49), so it shows $0.00 and says "Pays without credits".
+const BREAKEVEN = '$3.46';
+const STRUCTURES = { A: BREAKEVEN, B: '$9.55', C: '$3.74', D: '$0.00', E: '$0.00' } as const;
 const structureValue = (page: Page, k: string) => page.getByTestId(`structure-${k}-value`);
 /** The dash offset of the closure chart's engines line: 1 undrawn, 0 drawn. */
 const lineOffset = (page: Page) =>
-  page.locator('[data-testid="chart-closure"] .v2r-line--power').evaluate((el) => Number(el.getAttribute('stroke-dashoffset')));
+  page
+    .locator('[data-testid="chart-closure"] .v2r-line--power')
+    .evaluate((el) => Number(el.getAttribute('stroke-dashoffset')));
 
 test.describe('results dashboard', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('Moonidih: the closure chart crossover reads 2031, and the mine is ringed', async ({ page }) => {
+  test('Moonidih: the closure chart crossover reads 2030, and the mine is ringed', async ({ page }) => {
     const errors = await open(page);
     await page.getByTestId('chart-closure').scrollIntoViewIfNeeded();
-    await expect(page.getByTestId('closure-crossover')).toHaveText('Engines cheaper from 2031');
-    await expect(page.getByTestId('closure-flare-zone')).toHaveAttribute('aria-label', 'Closing by 2030: a flare is cheaper');
-    await expect(page.getByTestId('closure-mine-point')).toHaveText('Moonidih, 2034: $3.37');
+    await expect(page.getByTestId('closure-crossover')).toHaveText('Engines cheaper from 2030');
+    await expect(page.getByTestId('closure-flare-zone')).toHaveAttribute(
+      'aria-label',
+      'Closing by 2029: a flare is cheaper',
+    );
+    await expect(page.getByTestId('closure-mine-point')).toHaveText(`Moonidih, 2034: ${BREAKEVEN}`);
     await expect(page.getByTestId('closure-offscale')).toHaveText('Values above $30 are clipped; see the table.');
     expect(errors).toEqual([]);
   });
 
-  test('the five structures at the defaults: A $3.37, B $8.21, C $3.65, D $0.00, E (30%) $0.00, pays without credits', async ({ page }) => {
+  test('the five structures: A $3.46, B $9.55, C $3.74, D $0.00, E (30%) $0.00, pays without credits', async ({
+    page,
+  }) => {
     await open(page);
     await page.getByTestId('chart-structures').scrollIntoViewIfNeeded();
     for (const [k, v] of Object.entries(STRUCTURES)) await expect(structureValue(page, k)).toHaveText(v);
     await expect(page.getByTestId('structure-E')).toContainText('A 30% grant');
-    await expect(page.getByTestId('results-breakeven')).toHaveText('$3.37');
+    await expect(page.getByTestId('results-breakeven')).toHaveText(BREAKEVEN);
   });
 
   test('charts draw once when 40% visible: the tornado waits below the fold, then grows', async ({ page }) => {
@@ -125,7 +134,7 @@ test.describe('results dashboard', () => {
     await page.getByTestId('chart-tornado').scrollIntoViewIfNeeded();
     await expect(firstTornadoBar).not.toHaveAttribute('transform', /.+/, { timeout: 3000 });
     // The headline counted up to the break-even.
-    await expect(page.getByTestId('results-breakeven')).toHaveText('$3.37');
+    await expect(page.getByTestId('results-breakeven')).toHaveText(BREAKEVEN);
   });
 
   test('a re-run morphs values in place, with no redraw from zero', async ({ page }) => {
@@ -140,7 +149,7 @@ test.describe('results dashboard', () => {
     await expect(page.getByTestId('results-verdict')).toHaveText('Covered at $7');
     await expect(page.getByTestId('chart-structures')).toContainText('Your price $7');
     // The project break-even does not depend on the price; A stays put.
-    await expect(structureValue(page, 'A')).toHaveText('$3.37');
+    await expect(structureValue(page, 'A')).toHaveText(BREAKEVEN);
   });
 
   test('a negative structure shows "Pays without credits" and its tip', async ({ page }) => {
@@ -150,12 +159,12 @@ test.describe('results dashboard', () => {
     await expect(note).toContainText('Pays without credits');
     await note.getByRole('button').focus();
     await expect(note.getByRole('tooltip')).toHaveText(
-      'The break-even is below zero: power sales cover all costs with $0.91 a tonne to spare, so any credit price is extra margin.',
+      'The break-even is below zero: power sales cover all costs with $1.49 a tonne to spare, so any credit price is extra margin. A project that pays without credits may not qualify for them: a standard can rule the credits not additional.',
     );
   });
 
   test('the economics card shows the discount rate that was set', async ({ page }) => {
-    await open(page, `m=${MOONIDIH}&pd=all&dr=0.12`);
+    await open(page, `m=${MOONIDIH}&pp=100&dr=0.12`);
     const card = page.getByTestId('results-economics');
     await expect(card.getByTestId('econ-discount')).toContainText('12%');
     await expect(card.getByTestId('econ-gwp')).toContainText('28 (100-year, AR5)');
@@ -165,7 +174,7 @@ test.describe('results dashboard', () => {
   test('the NPV chart marks $7, $11 and $15', async ({ page }) => {
     await open(page);
     for (const p of [7, 11, 15]) await expect(page.getByTestId(`npv-mark-${p}`)).toBeAttached();
-    await expect(page.getByTestId('npv-zero')).toContainText('Break-even $3.37');
+    await expect(page.getByTestId('npv-zero')).toContainText(`Break-even ${BREAKEVEN}`);
   });
 
   test('the summary bar is at most 96px, with a 72px mini map', async ({ page }) => {
@@ -212,7 +221,7 @@ test.describe('reduced motion', () => {
   test('shows final values immediately, with charts fully drawn', async ({ page }) => {
     await open(page);
     // Read once, with no waiting: nothing counts up or draws in.
-    expect(await page.getByTestId('results-breakeven').textContent()).toBe('$3.37');
+    expect(await page.getByTestId('results-breakeven').textContent()).toBe(BREAKEVEN);
     expect(await structureValue(page, 'B').textContent()).toBe(STRUCTURES.B);
     expect(await structureValue(page, 'E').textContent()).toBe(STRUCTURES.E);
     expect(await lineOffset(page)).toBe(0);
@@ -240,28 +249,30 @@ test.describe('phone', () => {
 test.describe('AMP Colliery estimate', () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
-  test('on the v2 reference project: its own break-even and crossover', async ({ page }) => {
+  test('on the v2 reference project (every stream): its own break-even, and engines never win', async ({ page }) => {
     await open(page, 'm=bccl-amp-colliery&pd=all');
-    await expect(page.getByTestId('results-breakeven')).toHaveText('$4.49');
-    await expect(page.getByTestId('closure-crossover')).toHaveText('Engines cheaper from 2032');
+    await expect(page.getByTestId('results-breakeven')).toHaveText('$58.23');
+    await expect(page.getByTestId('closure-crossover')).toHaveCount(0);
     await expect(page.getByText('Estimated inputs')).toBeVisible();
   });
 
-  test('at the defaults (cheapest project): power pays for it, and engines win from 2030', async ({ page }) => {
+  test('at the defaults (cheapest project): only 0.04 Mt is mined underground, so it needs $33.52', async ({
+    page,
+  }) => {
     await open(page, 'm=bccl-amp-colliery');
-    await expect(page.getByTestId('results-breakeven')).toHaveText('$0.00');
-    await expect(page.getByTestId('results-verdict')).toHaveText('Pays without credits');
-    await expect(page.getByTestId('closure-crossover')).toHaveText('Engines cheaper from 2030');
+    await expect(page.getByTestId('results-breakeven')).toHaveText('$33.52');
+    await expect(page.getByTestId('results-verdict')).toHaveText('Short by $18.52 a tonne');
+    await expect(page.getByTestId('closure-crossover')).toHaveCount(0);
   });
 });
 
 test.describe('Moonidih at the defaults (cheapest project)', () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
-  test('drained gas to engines, ventilation air left out: power pays for the project', async ({ page }) => {
+  test('drained gas and gas after closure to a flare, ventilation air left out: it needs $9.60', async ({ page }) => {
     await open(page, `m=${MOONIDIH}`);
-    await expect(page.getByTestId('results-breakeven')).toHaveText('$0.00');
-    await expect(page.getByTestId('results-verdict')).toHaveText('Pays without credits');
+    await expect(page.getByTestId('results-breakeven')).toHaveText('$9.60');
+    await expect(page.getByTestId('results-verdict')).toHaveText('Covered at $15');
   });
 });
 
@@ -312,9 +323,12 @@ test.describe('screenshots', () => {
       await page.getByTestId('chart-closure').scrollIntoViewIfNeeded();
       const top = await page.getByTestId('chart-closure').boundingBox();
       pngs.push(
-        (await page.screenshot({ fullPage: true, clip: { x: 0, y: top!.y + (await scrollY(page)) - 24, width: 1440, height: 1240 } })).toString(
-          'base64',
-        ),
+        (
+          await page.screenshot({
+            fullPage: true,
+            clip: { x: 0, y: top!.y + (await scrollY(page)) - 24, width: 1440, height: 1240 },
+          })
+        ).toString('base64'),
       );
     }
     const cell = 720;

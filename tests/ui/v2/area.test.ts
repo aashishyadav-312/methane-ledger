@@ -77,7 +77,7 @@ describe('break-even display (PLAN_V2_1 B4)', () => {
       kind: 'free',
       text: '$0.00',
       label: 'Pays without credits',
-      tip: 'The break-even is below zero: power sales cover all costs with $0.91 a tonne to spare, so any credit price is extra margin.',
+      tip: 'The break-even is below zero: power sales cover all costs with $0.91 a tonne to spare, so any credit price is extra margin. A project that pays without credits may not qualify for them: a standard can rule the credits not additional.',
     });
   });
   it('shows a plain value, and says why there is none', () => {

@@ -14,7 +14,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 interface Golden {
   closure_curve: { moonidih_record: { curve: { power: Record<string, number> } } };
-  cases: Record<string, { name: string; type: string; modelStatus: string; breakeven: number | null; closureYear: number }>;
+  cases: Record<
+    string,
+    { name: string; type: string; modelStatus: string; breakeven: number | null; closureYear: number }
+  >;
 }
 const golden = JSON.parse(readFileSync(resolve(ROOT, 'tests/golden/estimation_v2.json'), 'utf8')) as Golden;
 const timeline = JSON.parse(readFileSync(resolve(ROOT, 'src/generated/closure_timeline.json'), 'utf8')) as Record<
@@ -52,9 +55,13 @@ async function scrollToResults(page: Page) {
 }
 
 test.describe('v2 home', () => {
-  test('type "moo", Enter: the panel opens, the link names the mine, Run gives the record break-even', async ({ page }) => {
+  test('type "moo", Enter: the panel opens, the link names the mine, Run gives the record break-even', async ({
+    page,
+  }) => {
     await page.goto('./#/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText("Can carbon credits pay to capture a coal mine's methane?");
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      "Can carbon credits pay to capture a coal mine's methane?",
+    );
     await search(page, 'moo');
     await expect(panel(page).getByRole('heading', { level: 1, name: 'Moonidih' })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`#/mine/${MOONIDIH}`));
@@ -87,7 +94,9 @@ test.describe('v2 home', () => {
     await expect(panel(page).getByRole('heading', { level: 1, name: OPENCAST.name })).toBeVisible();
     await expect(page.getByTestId('v2-not-modelled')).toHaveText(/not abatable/i);
     await expect(panel(page).getByRole('group', { name: 'Gassiness grade' })).toHaveCount(0);
-    await expect(panel(page).getByTestId('v2-opencast')).toContainText('Opencast mines have no drained gas or ventilation air to capture.');
+    await expect(panel(page).getByTestId('v2-opencast')).toContainText(
+      'Opencast mines have no drained gas or ventilation air to capture.',
+    );
     await expect(panel(page).getByLabel('Measured methane')).toBeVisible();
     await expect(panel(page).getByRole('button', { name: 'Run the model' })).toHaveCount(0);
   });
@@ -108,7 +117,9 @@ test.describe('v2 home', () => {
     await page.goto('./#/');
     await search(page, 'moo');
     const econ = panel(page).getByTestId('v2-economics');
-    await expect(econ.getByRole('group', { name: 'Discount rate' }).getByRole('button', { name: '10%' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      econ.getByRole('group', { name: 'Discount rate' }).getByRole('button', { name: '10%' }),
+    ).toHaveAttribute('aria-pressed', 'true');
     await econ.getByRole('group', { name: 'Discount rate' }).getByRole('button', { name: '12%' }).click();
     await panel(page).getByRole('button', { name: 'Run the model' }).click();
     await expect(page.getByTestId('econ-discount')).toContainText('12%');
@@ -141,7 +152,9 @@ test.describe('v2 home', () => {
     await page.keyboard.press('Escape');
     await expect(panel(page)).toHaveCount(0);
     await expect(page).toHaveURL(/#\/$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText("Can carbon credits pay to capture a coal mine's methane?");
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      "Can carbon credits pay to capture a coal mine's methane?",
+    );
     await expect.poll(() => mapG(page).getAttribute('transform')).toBe(fit);
   });
 
@@ -252,10 +265,26 @@ test.describe('home map input (PLAN_V2_1 C1)', () => {
   });
 });
 
+test.describe('phone home (owner feedback)', () => {
+  test.use({ viewport: { width: 390, height: 664 }, hasTouch: true });
+
+  test('the map of India starts below the "Show mines where" links, not under them', async ({ page }) => {
+    await page.goto('./#/');
+    const links = page.getByTestId('v2-home-find');
+    await expect(links).toBeVisible();
+    await page.waitForTimeout(1500); // the load animation is over
+    const linksBottom = (await links.boundingBox())!.y + (await links.boundingBox())!.height;
+    const mapTop = (await page.locator('.mmv2-base g').first().boundingBox())!.y;
+    expect(mapTop).toBeGreaterThanOrEqual(linksBottom);
+  });
+});
+
 test.describe('phone sheets (owner feedback)', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test('the state list shows several rows, its head is opaque, and scrolling opens the sheet fully', async ({ page }) => {
+  test('the state list shows several rows, its head is opaque, and scrolling opens the sheet fully', async ({
+    page,
+  }) => {
     await page.goto('./#/state/maharashtra');
     const sheet = page.locator('.v2-sheet');
     await expect(sheet.getByRole('heading', { level: 1, name: 'Maharashtra' })).toBeVisible();
@@ -264,23 +293,29 @@ test.describe('phone sheets (owner feedback)', () => {
     // At half height at least three rows are fully in view, under a head that does not wrap into the rows.
     const scroller = page.getByTestId('v2-area-scroll');
     const sb = (await scroller.boundingBox())!;
-    const inView = await sheet.locator('tbody tr').evaluateAll(
-      (rows, box) => rows.filter((r) => r.getBoundingClientRect().top >= box.top && r.getBoundingClientRect().bottom <= box.bottom).length,
-      { top: sb.y, bottom: sb.y + sb.height },
-    );
+    const inView = await sheet
+      .locator('tbody tr')
+      .evaluateAll(
+        (rows, box) =>
+          rows.filter((r) => r.getBoundingClientRect().top >= box.top && r.getBoundingClientRect().bottom <= box.bottom)
+            .length,
+        { top: sb.y, bottom: sb.y + sb.height },
+      );
     expect(inView).toBeGreaterThanOrEqual(3);
     // The head cells are one height, and the element at the head's centre is the head, never a row.
-    const heights = await sheet.locator('thead th').evaluateAll((ths) => ths.map((t) => Math.round(t.getBoundingClientRect().height)));
+    const heights = await sheet
+      .locator('thead th')
+      .evaluateAll((ths) => ths.map((t) => Math.round(t.getBoundingClientRect().height)));
     expect(new Set(heights).size).toBe(1);
     // Scroll the list: the sheet goes to full, and the head stays on top of the rows.
     await scroller.evaluate((el) => (el.scrollTop = 120));
     await expect(sheet).toHaveAttribute('data-snap', 'full');
     await scroller.evaluate((el) => (el.scrollTop = 200));
     const headBox = (await sheet.locator('thead th').first().boundingBox())!;
-    const top = await page.evaluate(
-      ({ x, y }) => document.elementFromPoint(x, y)?.closest('th, td')?.tagName ?? null,
-      { x: headBox.x + headBox.width / 2, y: headBox.y + headBox.height / 2 },
-    );
+    const top = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('th, td')?.tagName ?? null, {
+      x: headBox.x + headBox.width / 2,
+      y: headBox.y + headBox.height / 2,
+    });
     expect(top).toBe('TH');
   });
 
@@ -378,7 +413,11 @@ test.describe('screenshots', () => {
 
   test('phone', async ({ browser }) => {
     mkdirSync(OUT, { recursive: true });
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      hasTouch: true,
+    });
     const page = await ctx.newPage();
     await page.goto('./#/');
     await settle(page);

@@ -177,6 +177,11 @@ export interface EstimateMine {
   type: 'UG' | 'OC' | 'Mixed';
   /** Coalfield key, for example `jharia`. */
   field: string;
+  /**
+   * A mixed mine only: the share of its output that came from underground workings, from the CIL portal's split by
+   * unit. When absent, `EstimationParams.mixedUndergroundShare` stands in.
+   */
+  undergroundShare?: number;
 }
 
 /** The part of a mine's closure timeline entry the estimate needs. */

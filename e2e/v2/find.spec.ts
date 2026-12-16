@@ -8,7 +8,9 @@ import { expect, test } from '@playwright/test';
 const panel = (page: import('@playwright/test').Page) => page.getByTestId('v2-find');
 
 test.describe('find a mine', () => {
-  test('the home link lists the mines that pay at $15, cheapest first, and dims the rest of the map', async ({ page }) => {
+  test('the home link lists the mines that pay at $15, cheapest first, and dims the rest of the map', async ({
+    page,
+  }) => {
     await page.goto('./#/');
     const link = page.getByTestId('v2-home-find').getByRole('link', { name: /credits at \$15 a tonne cover the cost/ });
     await expect(link.locator('.v2-find-count')).toHaveText(/^\d+$/);
@@ -18,12 +20,12 @@ test.describe('find a mine', () => {
     await expect(panel(page).getByRole('heading', { level: 1, name: 'Find a mine' })).toBeVisible();
     const rows = panel(page).locator('tbody tr');
     await expect(rows).toHaveCount(count);
-    await expect(rows.first()).toContainText('AMP Colliery');
+    await expect(rows.first()).toContainText('Jhanjra Project Colliery');
     await expect(rows.nth(1)).toContainText('Moonidih');
     await expect(rows.first()).toContainText('Covered');
     await expect(rows.first()).toContainText(/to spare|Covered$/);
-    // AMP Colliery's break-even is below zero: the list says so rather than a bare $0.00.
-    await expect(rows.first()).toContainText('Pays without credits');
+    // At the defaults no mine pays from power sales alone.
+    await expect(rows).not.toContainText(['Pays without credits']);
     await expect(page.locator('.mmv2.has-area')).toHaveCount(1);
   });
 
@@ -36,10 +38,14 @@ test.describe('find a mine', () => {
     await expect(page).toHaveURL(/p=30/);
     await expect.poll(() => rows.count()).toBeGreaterThan(before);
     await expect(page.getByTestId('v2-find-summary')).toContainText('At $30 a tonne, credits cover the cost');
-    await expect(panel(page).getByRole('radio', { name: /Mines where credits at \$30 a tonne cover the cost/ })).toBeChecked();
+    await expect(
+      panel(page).getByRole('radio', { name: /Mines where credits at \$30 a tonne cover the cost/ }),
+    ).toBeChecked();
   });
 
-  test('a row opens the mine at the same price with its result, and the mine goes back to the list', async ({ page }) => {
+  test('a row opens the mine at the same price with its result, and the mine goes back to the list', async ({
+    page,
+  }) => {
     await page.goto('./#/find?show=works&p=20&state=West%20Bengal');
     const first = panel(page).locator('tbody tr').first();
     const name = (await first.locator('th a').textContent())!.trim();
@@ -110,6 +116,8 @@ test.describe('first visit and the buyer price', () => {
     // A break-even above zero falls short at $0; one at or below zero still pays.
     const be = (await page.getByTestId('v2-breakeven').textContent()) ?? '';
     const positive = /^\$\d/.test(be) && !be.startsWith('$0.00');
-    await expect(verdict).toHaveText(positive ? /^Credits at \$0 fall \$[\d.]+ a tonne short$/ : /^Credits at \$0 cover the cost/);
+    await expect(verdict).toHaveText(
+      positive ? /^Credits at \$0 fall \$[\d.]+ a tonne short$/ : /^Credits at \$0 cover the cost/,
+    );
   });
 });

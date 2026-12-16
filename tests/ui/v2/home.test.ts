@@ -109,9 +109,9 @@ describe('panel base', () => {
 
   it('scales a record to the total methane the panel sets', () => {
     const plain = panelBase(MOONIDIH, NO_CHOICES, {})!.base!;
-    const scaled = panelBase(MOONIDIH, { ...NO_CHOICES, totalMm3: 11.92 }, {})!.base!;
+    const scaled = panelBase(MOONIDIH, { ...NO_CHOICES, totalMm3: 3 }, {})!.base!;
     const total = (x: typeof plain.input) => Number(x.drainedMm3PerYr) + Number(x.vamMm3PerYr ?? 0);
-    if (plain.input.vamMm3PerYr !== undefined) expect(total(scaled.input)).toBeCloseTo(11.92, 6);
+    if (plain.input.vamMm3PerYr !== undefined) expect(total(scaled.input)).toBeCloseTo(3, 6);
     expect(Number(scaled.input.drainedMm3PerYr)).toBeLessThan(Number(plain.input.drainedMm3PerYr));
   });
 

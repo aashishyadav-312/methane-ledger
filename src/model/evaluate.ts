@@ -22,6 +22,7 @@ import {
   type ProjectComponents,
 } from './finance';
 import { buildupFlows } from './costs';
+import { selectTech } from './technology';
 import { designProject } from './design';
 import { buildStreams } from './streams';
 import { buildTimeline, type Timeline } from './timeline';
@@ -219,4 +220,56 @@ export function evaluate(
   const timeline = buildTimeline(mine, settings);
   const streams = buildStreams(mine, settings, tech, timeline);
   return evaluateStreams(streams, settings, tech, constants, timeline, costs, designContext(mine));
+}
+
+/** Choices for drained gas the mine page offers: engines that make power, or a flare. */
+export type DrainedChoice = 'power' | 'flare';
+
+/** The input with no technology fixed for drained gas or gas after closure. */
+function withoutDrainedChoice(mine: MineInput): MineInput {
+  if (mine.techOverride === undefined) return mine;
+  const { drained: _d, amm: _a, ...rest } = mine.techOverride;
+  void _d;
+  void _a;
+  const next: MineInput = { ...mine };
+  if (Object.keys(rest).length > 0) next.techOverride = rest;
+  else delete next.techOverride;
+  return next;
+}
+
+/**
+ * The drained-gas choice the mine page starts on. With the cheapest project it is what that project gives drained
+ * gas (or, when it leaves drained gas out, gas after closure); otherwise, or when the project treats neither, the
+ * rule-table technology for the drained gas.
+ */
+export function defaultDrainedChoice(
+  mine: MineInput,
+  settings: Settings,
+  tech: TechLibrary,
+  constants: Constants,
+  costs?: CostParams,
+): DrainedChoice {
+  if (settings.projectDesign === 'cheapest') {
+    const r = evaluate(withoutDrainedChoice(mine), settings, tech, constants, costs);
+    const pick = (kind: StreamInput['kind']) => r.streams.find((s) => s.kind === kind && s.status === 'ok')?.tech;
+    const t = pick('drained') ?? pick('amm');
+    if (t === 'power' || t === 'flare') return t;
+  }
+  const rule = selectTech('drained', mine.drainedConc, mine.powerOfftake, tech, mine.techOverride?.drained);
+  return rule.tech === 'flare' ? 'flare' : 'power';
+}
+
+/**
+ * The input for a drained-gas choice. With the cheapest project, the choice is fixed only when it differs from
+ * `defaultChoice`, so the page's starting view is exactly the cheapest project; otherwise it is always fixed, for
+ * drained gas and gas after closure alike.
+ */
+export function withDrainedChoice(
+  mine: MineInput,
+  settings: Pick<Settings, 'projectDesign'>,
+  choice: DrainedChoice,
+  defaultChoice: DrainedChoice,
+): MineInput {
+  if (settings.projectDesign === 'cheapest' && choice === defaultChoice) return withoutDrainedChoice(mine);
+  return { ...mine, techOverride: { ...mine.techOverride, drained: choice, amm: choice } };
 }
