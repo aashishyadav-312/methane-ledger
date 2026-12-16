@@ -60,3 +60,30 @@ test.describe('find a mine', () => {
     await expect(panel(page)).toHaveCount(0);
   });
 });
+
+test.describe('first visit and the buyer price', () => {
+  test('the three-step card shows once, gives way to the legend, and comes back on request', async ({ page }) => {
+    await page.goto('./#/');
+    const intro = page.getByTestId('v2-intro');
+    await expect(intro).toBeVisible();
+    await expect(page.getByTestId('v2-legend')).toHaveCount(0);
+    await intro.getByRole('button', { name: 'Got it' }).click();
+    await expect(intro).toHaveCount(0);
+    await expect(page.getByTestId('v2-legend')).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId('v2-legend')).toBeVisible();
+    await expect(page.getByTestId('v2-intro')).toHaveCount(0);
+    await page.getByRole('button', { name: 'How to use this' }).click();
+    await expect(page.getByTestId('v2-intro')).toBeVisible();
+  });
+
+  test("the result card takes the buyer's price and says the margin or the shortfall", async ({ page }) => {
+    await page.goto('./#/mine/bccl-moonidih?p=15');
+    const verdict = page.getByTestId('v2-peek-verdict');
+    await expect(verdict).toHaveText(/^Pays at \$15, \$[\d.]+ a tonne to spare$/);
+    const field = page.getByTestId('v2-peek').getByRole('spinbutton', { name: "Your buyer's price" });
+    await field.fill('2');
+    await expect(verdict).toHaveText(/^Short by \$[\d.]+ a tonne at \$2$/);
+    await expect(page).toHaveURL(/[?&]p=2(&|$)/);
+  });
+});

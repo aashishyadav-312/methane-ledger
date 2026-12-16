@@ -48,6 +48,7 @@ import { emittersFromSources, SmogLayer } from '../smog';
 import { HOME_INSETS_DESKTOP, HOME_INSETS_PHONE, HOME_PHONE_QUERY, panelWidthPx } from './layout';
 import { Legend } from './Legend';
 import { HomeFind } from './HomeFind';
+import { HomeIntro, introDismissed, rememberIntroDismissed } from './HomeIntro';
 import { playLoad, playRipple, RIPPLE_DIAMETER_PX } from './motion';
 import './home.css';
 
@@ -121,6 +122,12 @@ export function HomeV2() {
     },
     [capture],
   );
+  // The first-visit card: open until dismissed once in this browser; "How to use this" opens it again.
+  const [introOpen, setIntroOpen] = useState(() => !introDismissed());
+  const closeIntro = useCallback(() => {
+    rememberIntroDismissed();
+    setIntroOpen(false);
+  }, []);
   const found = useMemo(
     () => (finding && capture ? findMines(data.mines, capture, filters) : null),
     [finding, capture, data, filters],
@@ -341,7 +348,13 @@ export function HomeV2() {
             reducedMotion={reduced || jump}
             smog={<SmogLayer emitters={emitters} viewBox={data.viewBox} mode={smogMode} map={mapApi} />}
           >
-            {!phone && !open && !area && !finding ? <Legend data={data} /> : null}
+            {!phone && !open && !area && !finding ? (
+              introOpen ? (
+                <HomeIntro onClose={closeIntro} />
+              ) : (
+                <Legend data={data} />
+              )
+            ) : null}
             {!phone ? <ZoomControls map={mapRef} /> : null}
           </MineMapV2>
         </div>
@@ -379,6 +392,7 @@ export function HomeV2() {
               capture={capture}
               worksHref={findHref({ show: 'works', priceUsdPerT: DEFAULT_PRICE_USD_PER_T })}
               paysHref={findHref({ show: 'pays', priceUsdPerT: DEFAULT_PRICE_USD_PER_T })}
+              onHowTo={phone || introOpen ? undefined : () => setIntroOpen(true)}
             />
           )}
         </div>

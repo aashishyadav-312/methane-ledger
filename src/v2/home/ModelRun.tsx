@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { usdPerT } from '../../lib/format';
+import { PRICE_INPUT_USD_PER_T } from '../../pages/MinePage/controls';
 import { usdPrice } from '../../pages/MinePage/units';
+import { NumberField } from '../panel/NumberField';
 import { useMineModel, type MineBase } from '../../pages/MinePage/useMineModel';
 import type { MineView } from '../../state/url';
 import { VerdictPill } from '../../ui';
@@ -26,13 +28,27 @@ export interface ModelRunProps {
   onSeeResults: () => void;
   /** The results' mini map is a link back to the map: scroll to the top. */
   onBackToMap: () => void;
+  /** The buyer's price typed in the result card, US$ per tCO2e. */
+  onPrice?: (priceUsdPerT: number) => void;
 }
 
 /**
  * The panel's footer: the result peek and "Run the model". After the first run every input change recomputes live,
  * RECOMPUTE_DEBOUNCE_MS after the last change. The results section (Step 7) mounts below the map through a portal.
  */
-export function ModelRun({ mine, base, view, source, ran, onRun, resultsSlot, onEditInputs, onSeeResults, onBackToMap }: ModelRunProps) {
+export function ModelRun({
+  mine,
+  base,
+  view,
+  source,
+  ran,
+  onRun,
+  resultsSlot,
+  onEditInputs,
+  onSeeResults,
+  onBackToMap,
+  onPrice,
+}: ModelRunProps) {
   const [modelView, setModelView] = useState(view);
   const [running, setRunning] = useState(false);
   const frame = useRef(0);
@@ -76,13 +92,14 @@ export function ModelRun({ mine, base, view, source, ran, onRun, resultsSlot, on
   const beView = breakevenView(be, result);
   const price = modelView.priceUsdPerT;
   const covered = be !== null && be <= price;
+  // The verdict at the buyer's price: the margin when it pays, the shortfall when it does not.
   const verdictText = !result.abatable
     ? 'Not abatable'
     : covered
-      ? `Covered at ${usdPrice(price)}`
+      ? `Pays at ${usdPrice(price)}, ${usdPerT(price - Math.max(0, be))} a tonne to spare`
       : be === null
-        ? `Not covered at ${usdPrice(price)}`
-        : `Short by ${usdPerT(be - price)} a tonne`;
+        ? `Does not pay at ${usdPrice(price)}`
+        : `Short by ${usdPerT(be - price)} a tonne at ${usdPrice(price)}`;
   const spoken = `${mine.name}. ${
     beView.kind === 'none'
       ? 'No break-even credit price'
@@ -99,22 +116,42 @@ export function ModelRun({ mine, base, view, source, ran, onRun, resultsSlot, on
       </p>
       {ran ? (
         <div className="v2-peek" data-testid="v2-peek">
-          <div className="v2-peek-text">
-            <span className="v2-peek-label">Break-even credit price</span>
-            <span className="v2-peek-num" data-testid="v2-breakeven">
-              {beView.kind === 'none' ? 'No break-even' : beView.text}
-              {beView.kind === 'none' ? null : <span className="v2-peek-unit"> a tonne</span>}
-            </span>
-            {beView.kind === 'value' ? null : (
-              <span className="v2-peek-free">
-                {beView.kind === 'free' ? beView.label : null}
-                <InfoTip label={beView.kind === 'free' ? 'Why is the break-even zero?' : 'Why is there no break-even?'}>
-                  {beView.tip}
-                </InfoTip>
+          <div className="v2-peek-row">
+            <div className="v2-peek-text">
+              <span className="v2-peek-label">Break-even credit price</span>
+              <span className="v2-peek-num" data-testid="v2-breakeven">
+                {beView.kind === 'none' ? 'No break-even' : beView.text}
+                {beView.kind === 'none' ? null : <span className="v2-peek-unit"> a tonne</span>}
               </span>
-            )}
+              {beView.kind === 'value' ? null : (
+                <span className="v2-peek-free">
+                  {beView.kind === 'free' ? beView.label : null}
+                  <InfoTip
+                    label={beView.kind === 'free' ? 'Why is the break-even zero?' : 'Why is there no break-even?'}
+                  >
+                    {beView.tip}
+                  </InfoTip>
+                </span>
+              )}
+            </div>
+            {onPrice ? (
+              <div className="v2-peek-price">
+                <NumberField
+                  label="Your buyer's price"
+                  unit="a tonne"
+                  value={view.priceUsdPerT}
+                  min={PRICE_INPUT_USD_PER_T.min}
+                  max={PRICE_INPUT_USD_PER_T.max}
+                  step={PRICE_INPUT_USD_PER_T.step}
+                  decimals={2}
+                  onCommit={onPrice}
+                />
+              </div>
+            ) : null}
           </div>
-          <VerdictPill verdict={result.abatable && covered ? 'ok' : 'short'}>{verdictText}</VerdictPill>
+          <span className="v2-peek-verdict" data-testid="v2-peek-verdict">
+            <VerdictPill verdict={result.abatable && covered ? 'ok' : 'short'}>{verdictText}</VerdictPill>
+          </span>
         </div>
       ) : null}
       <button

@@ -313,12 +313,45 @@
 
 .v2-peek {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
   padding: 12px 14px;
   border-radius: 12px;
   background: var(--paper);
+}
+
+/* The break-even on the left, the buyer's price on the right, the verdict at that price under both. */
+.v2-peek-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.v2-peek-price {
+  flex: none;
+  width: 150px;
+}
+
+.v2-peek-price .v2-numfield {
+  gap: 4px;
+  font-size: 13px;
+}
+
+.v2-peek-price .v2-numfield-box {
+  height: 38px;
+  padding: 0 10px;
+}
+
+.v2-peek-price .v2-numfield-box::before {
+  content: '$';
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+
+.v2-peek-verdict .pill {
+  min-height: 30px;
 }
 
 .v2-peek-text {
