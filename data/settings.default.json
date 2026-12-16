@@ -88,5 +88,11 @@
     "unit": "cost basis: buildup or v1",
     "source": "Costs are built up item by item with Indian labour and import factors.",
     "quality": "estimated"
+  },
+  "projectDesign": {
+    "value": "cheapest",
+    "unit": "which project the break-even is for: cheapest or all",
+    "source": "The project a developer would build: each stream is treated only if it lowers the break-even, engines or a flare by the same test, and engines bought for drained gas are reused after closure.",
+    "quality": "estimated"
   }
 }

@@ -335,6 +335,7 @@ describe('technology library, constants and settings', () => {
       grantShare: 0,
       usdToInr: 95,
       costModel: 'buildup',
+      projectDesign: 'cheapest',
     });
   });
 

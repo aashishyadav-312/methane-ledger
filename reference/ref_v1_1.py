@@ -45,13 +45,16 @@ def flows_buildup(streams, st, C, price=None, grant=0.0):
     any_power = False
     for s in streams:
         t = T[s.tech]; cap = max(s.volumes) * s.capture_eff
+        # v3: capacity already built for another stream (drained-gas engines or flare reused after closure) is not
+        # bought again. Missing means 0, so every v1.1 and v2 case is unchanged.
+        new_cap = max(0.0, cap - getattr(s, "reuse_mm3", 0.0))
         base = {}
         kw = 0.0
         if s.tech == "power":
             any_power = True
-            kw = mass_t(cap) * LHV * t["eff"] / 3.6 * 1000 / (8760 * t["avail"]); base["power"] = kw * t["capex_per_kw"]
+            kw = mass_t(new_cap) * LHV * t["eff"] / 3.6 * 1000 / (8760 * t["avail"]); base["power"] = kw * t["capex_per_kw"]
         elif s.tech == "flare":
-            base["flare"] = cap * t["capex_per_mm3"]
+            base["flare"] = new_cap * t["capex_per_mm3"]
         elif s.tech == "rto":
             base["rto"] = cap * 1e6 / s.conc / (8760 * 3600) * t["capex_per_m3s"]
         if s.needs_drainage_capex:
@@ -70,7 +73,7 @@ def flows_buildup(streams, st, C, price=None, grant=0.0):
                 mwh = captured * LHV * t["eff"] / 3.6
                 erev[i] += mwh * st.power_price
                 opex["om"][i] += mwh * C["nonlabour_om"]["power_per_mwh"]
-                if kw > 0 and C["overhaul_hours"] > 0:
+                if C["overhaul_hours"] > 0:  # follows hours run, so reused engines pay it too (0 when no gas)
                     opex["overhaul"][i] += C["overhaul_usd_per_kw"] * (mwh * 1000 / C["overhaul_hours"])  # $/kW x running kW-h / interval
             elif s.tech == "flare":
                 opex["om"][i] += stream_capex * C["nonlabour_om"]["flare_frac"]  # v1 basis: whole stream capex incl. drainage

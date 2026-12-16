@@ -1,0 +1,139 @@
+{
+ "note": "The cheapest project at each mine (v3): equipment reuse after closure, and each stream treated only if it lowers the break-even. India cost build-up defaults (ref_v1_1.COST_DEFAULT).",
+ "cases": {
+  "moonidih_record_2034": {
+   "breakeven": -0.263138,
+   "all_streams_breakeven": 1.804581,
+   "capex": 21163245.149459,
+   "er_total": 2814843.393823,
+   "npv_at_15": 26759381.135188,
+   "streams": {
+    "drained": "power",
+    "vam": null,
+    "amm": "power"
+   }
+  },
+  "moonidih_record_2030": {
+   "breakeven": 7.114271,
+   "all_streams_breakeven": 9.127742,
+   "capex": 21163245.149459,
+   "er_total": 1627024.153935,
+   "npv_at_15": 9076500.708841,
+   "streams": {
+    "drained": "power",
+    "vam": null,
+    "amm": "power"
+   }
+  },
+  "moonidih_record_2027": {
+   "breakeven": 5.116434,
+   "all_streams_breakeven": 37.604232,
+   "capex": 438379.8532,
+   "er_total": 358188.80061,
+   "npv_at_15": 2107012.913798,
+   "streams": {
+    "drained": null,
+    "vam": null,
+    "amm": "flare"
+   }
+  },
+  "bccl-amp-colliery": {
+   "breakeven": -0.865617,
+   "all_streams_breakeven": 4.48885,
+   "capex": 12967097.751054,
+   "er_total": 1994700.13125,
+   "npv_at_15": 18473512.26221,
+   "streams": {
+    "drained": "power",
+    "vam": null,
+    "amm": null
+   }
+  },
+  "ecl-jhanjra-project-colliery": {
+   "breakeven": 2.337931,
+   "all_streams_breakeven": 14.940566,
+   "capex": 5967688.439043,
+   "er_total": 823129.42125,
+   "npv_at_15": 6083978.703727,
+   "streams": {
+    "drained": "power",
+    "vam": null,
+    "amm": null
+   }
+  },
+  "ecl-khottadih-ug": {
+   "breakeven": 13.847813,
+   "all_streams_breakeven": 20.331694,
+   "capex": 674178.060625,
+   "er_total": 221331.6525,
+   "npv_at_15": 148861.106714,
+   "streams": {
+    "drained": "flare",
+    "vam": null,
+    "amm": null
+   }
+  },
+  "ccl-dhori-khas-ug": {
+   "breakeven": 74.481282,
+   "all_streams_breakeven": 135.008192,
+   "capex": 692296.68595,
+   "er_total": 31490.694092,
+   "npv_at_15": -1361599.677513,
+   "streams": {
+    "drained": "flare",
+    "vam": "rto",
+    "amm": "flare"
+   }
+  },
+  "ecl-belbaid-colliery": {
+   "breakeven": 130.067701,
+   "all_streams_breakeven": 265.542379,
+   "capex": 451043.948159,
+   "er_total": 14313.95186,
+   "npv_at_15": -1197291.438731,
+   "streams": {
+    "drained": "flare",
+    "vam": "rto",
+    "amm": "flare"
+   }
+  },
+  "bccl-maheshpur": {
+   "breakeven": 20.636999,
+   "all_streams_breakeven": 29.617569,
+   "capex": 744436.77363,
+   "er_total": 183165.7725,
+   "npv_at_15": -602708.342083,
+   "streams": {
+    "drained": "flare",
+    "vam": "rto",
+    "amm": null
+   }
+  }
+ },
+ "moonidih_record_curve": {
+  "power": {
+   "2027": 34.383353,
+   "2028": 18.895443,
+   "2029": 11.460504,
+   "2030": 7.114271,
+   "2031": 4.278295,
+   "2032": 2.294241,
+   "2033": 0.839198,
+   "2034": -0.263138,
+   "2035": -1.116167,
+   "2036": -1.782805
+  },
+  "flare": {
+   "2027": 19.595204,
+   "2028": 13.50117,
+   "2029": 10.575833,
+   "2030": 8.865862,
+   "2031": 7.750178,
+   "2032": 6.969746,
+   "2033": 6.397522,
+   "2034": 5.96415,
+   "2035": 5.628973,
+   "2036": 5.367283
+  }
+ }
+}

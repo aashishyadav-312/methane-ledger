@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import golden from '../../golden/estimation_v2.json';
+import design from '../../golden/design_v3.json';
 import { estimateById } from '../../../src/data/estimation';
 import { evaluate } from '../../../src/model';
 import {
@@ -20,6 +21,9 @@ const NONE: Overrides = {};
 const base = compareBase(NONE);
 const view = (priceUsdPerT: number) => ({ ...base.defaults, priceUsdPerT });
 const set = modelMines(base, view(15), NONE);
+// The v2 reference treats every qualifying stream; its goldens (estimation_v2.json) are checked against this set.
+const baseAll = { ...base, settings: { ...base.settings, projectDesign: 'all' as const } };
+const setAll = modelMines(baseAll, view(15), NONE);
 
 describe('modelMines', () => {
   it('models 62 mines: 61 estimated and Moonidih from its record', () => {
@@ -30,36 +34,53 @@ describe('modelMines', () => {
     expect(set.noOutputCount).toBe(golden.summary.by_status.no_output);
   });
 
-  it('is sorted cheapest first: Moonidih from its record, then AMP Colliery', () => {
+  it('is sorted cheapest first: AMP Colliery, then Moonidih from its record (cheapest project, v3 goldens)', () => {
     const be = set.rows.map((r) => r.breakevenUsdPerT);
     expect(be).toEqual([...be].sort((a, b) => a - b));
-    expect(set.rows[0].id).toBe('bccl-moonidih');
-    expect(set.rows[1].name).toBe('AMP Colliery');
-    expect(set.rows[1].breakevenUsdPerT).toBeCloseTo(Number(golden.summary.cheapest[0][1]), 2);
+    expect(set.rows[0].name).toBe('AMP Colliery');
+    expect(set.rows[0].breakevenUsdPerT).toBeCloseTo(design.cases['bccl-amp-colliery'].breakeven, 2);
+    expect(set.rows[1].id).toBe('bccl-moonidih');
+    expect(set.rows[1].breakevenUsdPerT).toBeCloseTo(design.cases.moonidih_record_2034.breakeven, 2);
+  });
+
+  it('treating every stream reproduces the v2 order: Moonidih from its record, then AMP Colliery', () => {
+    expect(setAll.rows[0].id).toBe('bccl-moonidih');
+    expect(setAll.rows[1].name).toBe('AMP Colliery');
+    expect(setAll.rows[1].breakevenUsdPerT).toBeCloseTo(Number(golden.summary.cheapest[0][1]), 2);
+  });
+
+  it('the cheapest project is never dearer than treating every stream', () => {
+    const all = new Map(setAll.rows.map((r) => [r.id, r.breakevenUsdPerT]));
+    for (const r of set.rows) expect(r.breakevenUsdPerT).toBeLessThanOrEqual(all.get(r.id)! + 1e-9);
   });
 
   it('uses the record for Moonidih, which is cheaper than its estimate', () => {
     const moonidih = set.rows.find((r) => r.id === 'bccl-moonidih')!;
     expect(moonidih.source).toBe('record');
     const estimate = estimateById('bccl-moonidih')!;
-    const est = evaluate(estimate.input!, base.settings, base.tech, base.constants, base.costs);
+    const est = evaluate(estimate.input!, baseAll.settings, base.tech, base.constants, base.costs);
     expect(est.breakevenUsdPerT).toBeCloseTo(11.77, 2);
     expect(moonidih.breakevenUsdPerT).toBeLessThan(est.breakevenUsdPerT!);
   });
 
   it('matches the golden counts when Moonidih is taken from its estimate', () => {
-    const rows = set.rows.map((r) => {
+    const rows = setAll.rows.map((r) => {
       if (r.id !== 'bccl-moonidih') return r.breakevenUsdPerT;
       const e = estimateById('bccl-moonidih')!;
-      return evaluate(e.input!, base.settings, base.tech, base.constants, base.costs).breakevenUsdPerT!;
+      return evaluate(e.input!, baseAll.settings, base.tech, base.constants, base.costs).breakevenUsdPerT!;
     });
     expect(rows.filter((b) => b <= 15)).toHaveLength(golden.summary.pays_at_15);
     expect(rows.filter((b) => b <= 7)).toHaveLength(golden.summary.pays_at_7);
   });
 
-  it('pays at 15 for 4 mines; at 7 the record makes it 2', () => {
-    expect(set.rows.filter((r) => paysAt(r, 15))).toHaveLength(4);
-    expect(set.rows.filter((r) => paysAt(r, 7)).map((r) => r.name)).toEqual(['Moonidih', 'AMP Colliery']);
+  it('pays at 15 for 7 mines; at 7 for 4 (cheapest project)', () => {
+    expect(set.rows.filter((r) => paysAt(r, 15))).toHaveLength(7);
+    expect(set.rows.filter((r) => paysAt(r, 7)).map((r) => r.name)).toEqual([
+      'AMP Colliery',
+      'Moonidih',
+      'Jhanjra Project Colliery',
+      'NAKC',
+    ]);
   });
 
   it('an uploaded degree and methane value replace the estimate for that mine', () => {
@@ -75,10 +96,10 @@ describe('modelMines', () => {
 describe('headline and bars', () => {
   it('builds the computed sentence', () => {
     const h = headlineFor(set.rows, 15, 10);
-    expect(h.paying).toBe(4);
-    expect(headlineSentence(h, '$15', 'mines')).toMatch(/^At \$15 a tonne, 4 of 62 mines break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/);
-    expect(headlineSentence(headlineFor(set.rows, 0.5, 10), '$0.50', 'mines')).toBe(
-      'At $0.50 a tonne, none of the 62 mines break even.',
+    expect(h.paying).toBe(7);
+    expect(headlineSentence(h, '$15', 'mines')).toMatch(/^At \$15 a tonne, 7 of 62 mines break even, cutting \d+\.\d{2} MtCO2e over 10 years\.$/);
+    expect(headlineSentence(headlineFor(set.rows, -2, 10), '-$2.00', 'mines')).toBe(
+      'At -$2.00 a tonne, none of the 62 mines break even.',
     );
   });
 

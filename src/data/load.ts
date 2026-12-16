@@ -23,6 +23,7 @@ import {
   type MineRecord,
   type PriceScenario,
   type CostModelRecord,
+  type ProjectDesignRecord,
   type SettingsRecord,
   type TechRecord,
 } from './schemas';
@@ -36,6 +37,7 @@ export interface DataBundle {
   constants: ConstantsRecord;
   settings: SettingsRecord;
   costModel: CostModelRecord;
+  projectDesign: ProjectDesignRecord;
   costs: CostsRecord;
   timeline: ClosureTimeline;
   map: MapData;
@@ -43,7 +45,11 @@ export interface DataBundle {
 
 /** Validates every data file. Throws a `DataValidationError` naming the first bad file. */
 export function loadAll(): DataBundle {
-  const { costModel, ...settings } = parseData('data/settings.default.json', SettingsFileSchema, settingsJson);
+  const { costModel, projectDesign, ...settings } = parseData(
+    'data/settings.default.json',
+    SettingsFileSchema,
+    settingsJson,
+  );
   return {
     mines: parseData('data/mines.json', MineRecordsSchema, minesJson),
     tech: parseData('data/technologies.json', TechRecordSchema, technologiesJson),
@@ -51,6 +57,7 @@ export function loadAll(): DataBundle {
     constants: parseData('data/constants.json', ConstantsRecordSchema, constantsJson),
     settings,
     costModel,
+    projectDesign,
     costs: parseData('data/costs.json', CostsRecordSchema, costsJson),
     timeline: parseData('src/generated/closure_timeline.json', ClosureTimelineSchema, closureTimelineJson),
     map: parseData('src/generated/mines_map.json', MapDataSchema, minesMapJson),
@@ -92,9 +99,16 @@ export function getSettings(): Settings {
   return getDefaultSettings();
 }
 
-/** The default settings exactly as `data/settings.default.json` has them, including the cost basis ("buildup"). */
+/**
+ * The default settings exactly as `data/settings.default.json` has them, including the cost basis ("buildup") and
+ * the project design ("cheapest": the break-even of the project a developer would build).
+ */
 export function getDefaultSettings(): Settings {
-  return { ...unwrap(DATA.settings), costModel: unwrap(DATA.costModel) };
+  return { ...unwrap(DATA.settings), costModel: unwrap(DATA.costModel), projectDesign: unwrap(DATA.projectDesign) };
+}
+
+export function getProjectDesignRecord(): ProjectDesignRecord {
+  return DATA.projectDesign;
 }
 
 export function getCostModelRecord(): CostModelRecord {
