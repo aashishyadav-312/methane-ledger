@@ -85,8 +85,15 @@ export type SettingsRecord = z.infer<typeof SettingsRecordSchema>;
 export const CostModelRecordSchema = field(z.enum(['v1', 'buildup']));
 export type CostModelRecord = z.infer<typeof CostModelRecordSchema>;
 
-/** The whole of `settings.default.json`: the numeric settings plus the cost basis. */
-export const SettingsFileSchema = SettingsRecordSchema.extend({ costModel: CostModelRecordSchema });
+/** Which project the break-even is for. Missing means "all" (the reference model); the data file sets "cheapest". */
+export const ProjectDesignRecordSchema = field(z.enum(['all', 'cheapest']));
+export type ProjectDesignRecord = z.infer<typeof ProjectDesignRecordSchema>;
+
+/** The whole of `settings.default.json`: the numeric settings plus the cost basis and the project design. */
+export const SettingsFileSchema = SettingsRecordSchema.extend({
+  costModel: CostModelRecordSchema,
+  projectDesign: ProjectDesignRecordSchema,
+});
 export type SettingsFile = z.infer<typeof SettingsFileSchema>;
 
 /* ---------- costs.json (PLAN_V1 Appendix G) ---------- */

@@ -9,3 +9,4 @@ export * from './cashflow';
 export * from './finance';
 export * from './costs';
 export * from './evaluate';
+export * from './design';

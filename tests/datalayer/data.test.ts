@@ -170,10 +170,11 @@ describe('quality values', () => {
     }
   });
 
-  test('dummy values say DUMMY or placeholder in their source', () => {
+  test('sources are plain words: no internal plan, spec or file names, and no "dummy"', () => {
     const bundle = loadAll();
-    for (const { path, field } of listDummyFields([bundle.mines, bundle.tech, bundle.settings])) {
-      expect(field.source, path).toMatch(/DUMMY|placeholder/i);
+    const all = [bundle.mines, bundle.tech, bundle.prices, bundle.constants, bundle.settings, getCostsRecord()];
+    for (const { path, field } of all.flatMap((x) => collectFields(x))) {
+      expect(field.source, path).not.toMatch(/DUMMY|SPEC_V\d|PLAN_V\d|reference\/|\.py\b|golden/i);
     }
   });
 });
@@ -334,6 +335,7 @@ describe('technology library, constants and settings', () => {
       grantShare: 0,
       usdToInr: 95,
       costModel: 'buildup',
+      projectDesign: 'cheapest',
     });
   });
 

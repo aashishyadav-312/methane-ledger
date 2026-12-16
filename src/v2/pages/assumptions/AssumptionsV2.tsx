@@ -13,8 +13,8 @@ function GroupTable({ group }: { group: EstimationGroup }) {
             <th scope="col">Assumption</th>
             <th scope="col">Value</th>
             <th scope="col">Unit</th>
-            <th scope="col">Source</th>
-            <th scope="col">Quality</th>
+            <th scope="col">Where it comes from</th>
+            <th scope="col">Basis</th>
           </tr>
         </thead>
         <tbody>
@@ -45,12 +45,13 @@ function EstimationSection() {
       <div className="doc-body">
         <section className="doc-section" aria-labelledby="a-estimation" data-testid="estimation-table">
           <h2 className="t-h2" id="a-estimation">
-            Estimated inputs for every mine
+            Gas at mines without their own data
           </h2>
           <p className="doc-note">
-            A mine without a record gets its inputs from these values, together with its real output and closure year.
-            Every one is a first estimate, tagged Estimated, until a mine-wise DGMS list and measured gas data arrive. A
-            mine with a record, which today is Moonidih, never uses them. The Method page explains how they combine.
+            Most mines have no published gas measurements. For those, the model starts from the mine&rsquo;s real coal
+            output and closure year, and takes its gas from these values for its gassiness grade. The grade comes from
+            the coalfield until a mine-by-mine list from the Directorate General of Mines Safety (DGMS) is available.
+            Enter your own figures in a mine&rsquo;s inputs and they replace these.
           </p>
           {groups.map((g) => (
             <GroupTable key={g.id} group={g} />
@@ -61,7 +62,7 @@ function EstimationSection() {
   );
 }
 
-/** The Assumptions page inside v2: the v1 tables, then the estimation parameters. */
+/** The Assumptions page inside v2: the v1 tables, then the gas values for mines without their own data. */
 export function AssumptionsV2() {
   return (
     <div className="v2-pages-stack">

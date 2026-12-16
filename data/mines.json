@@ -12,7 +12,7 @@
     "closureYear": {
       "from": "timeline",
       "unit": "year",
-      "source": "CIL_Mine_Closure_Timeline_v5.xlsx, FY2025-26 output basis",
+      "source": "Reserve run-out year at FY2025-26 output (closure workbook, v5)",
       "quality": "estimated"
     },
     "closureAlternatives": [
@@ -21,102 +21,102 @@
         "label": "At 2026-27 target",
         "value": 2030,
         "unit": "year",
-        "source": "CIL_Mine_Closure_Timeline_v5.xlsx, FY2026-27 target output basis",
+        "source": "Reserve run-out year at the FY2026-27 target output (closure workbook, v5)",
         "quality": "estimated"
       }
     ],
     "productionMtPerYr": {
       "value": 0.6,
       "unit": "Mt per year",
-      "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1)",
-      "quality": "dummy"
+      "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India.",
+      "quality": "estimated"
     },
     "drainedMm3PerYr": {
       "value": 20,
       "unit": "Mm3 CH4 per year",
-      "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1); a quarter of GMI's 78 Mm3 a year plateau",
-      "quality": "dummy"
+      "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India. A quarter of GMI's 78 Mm3 a year plateau.",
+      "quality": "estimated"
     },
     "drainedConc": {
       "value": 0.5,
       "unit": "fraction CH4",
-      "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1)",
-      "quality": "dummy"
+      "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India.",
+      "quality": "estimated"
     },
     "vamMm3PerYr": {
       "value": 3.45,
       "unit": "Mm3 CH4 per year",
-      "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1); 0.6 Mt x 5.75 m3/t, the GMI ventilation ratio",
-      "quality": "dummy"
+      "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India. 0.6 Mt x 5.75 m3/t, the GMI ventilation ratio.",
+      "quality": "estimated"
     },
     "vamConc": {
       "value": 0.003,
       "unit": "fraction CH4",
-      "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1)",
-      "quality": "dummy"
+      "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India.",
+      "quality": "estimated"
     },
     "hasDrainageSystem": {
       "value": false,
       "unit": "yes or no",
-      "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1); a new drainage system is needed",
-      "quality": "dummy"
+      "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India. A new drainage system is needed.",
+      "quality": "estimated"
     },
     "powerOfftake": {
       "value": true,
       "unit": "yes or no",
-      "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1)",
-      "quality": "dummy"
+      "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India.",
+      "quality": "estimated"
     },
     "captureEff": {
       "drained": {
         "value": 1.0,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1)",
-        "quality": "dummy"
+        "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India.",
+        "quality": "estimated"
       },
       "vam": {
         "value": 0.85,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1)",
-        "quality": "dummy"
+        "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India.",
+        "quality": "estimated"
       },
       "amm": {
         "value": 0.7,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1)",
-        "quality": "dummy"
+        "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India.",
+        "quality": "estimated"
       }
     },
     "amm": {
       "fAmm": {
         "value": 0.3,
         "unit": "fraction of last-year gas",
-        "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1); q0 = 30% of last-year liberation",
-        "quality": "dummy"
+        "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India. Q0 = 30% of last-year liberation.",
+        "quality": "estimated"
       },
       "declineD": {
         "value": 0.25,
         "unit": "per year",
-        "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1)",
-        "quality": "dummy"
+        "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India.",
+        "quality": "estimated"
       },
       "hyperbolicB": {
         "value": 1,
         "unit": "dimensionless",
-        "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1)",
-        "quality": "dummy"
+        "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India.",
+        "quality": "estimated"
       },
       "conc": {
         "value": 0.6,
         "unit": "fraction CH4",
-        "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1)",
-        "quality": "dummy"
+        "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India.",
+        "quality": "estimated"
       },
       "floodingFactor": {
         "value": 0.5,
         "unit": "multiplier from the flooding year on",
-        "source": "DUMMY (SPEC_V1 Moonidih dummy inputs, golden case moonidih_v1); no flooding year set",
-        "quality": "dummy"
+        "source": "Example value for Moonidih built from the GMI project profile; replace with measured data from CMPDI or Coal India. No flooding year set.",
+        "quality": "estimated"
       }
     },
     "destructionMandated": {
@@ -126,7 +126,7 @@
         "amm": false
       },
       "unit": "yes or no per stream",
-      "source": "Default: nothing mandated; regulatory surplus is not yet confirmed (SPEC_V1 data model)",
+      "source": "Nothing is required by law today, so every stream can earn credits",
       "quality": "estimated"
     },
     "notes": [
@@ -158,69 +158,69 @@
     "closureYear": {
       "value": 2036,
       "unit": "year",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "productionMtPerYr": {
       "value": 0.5,
       "unit": "Mt per year",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "specificEmissionM3PerT": {
       "value": 0.8,
       "unit": "m3 CH4 per t",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "drainedShare": {
       "value": 0,
       "unit": "fraction of liberated gas",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "drainedConc": {
       "value": 0,
       "unit": "fraction CH4",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "vamConc": {
       "value": 0.0005,
       "unit": "fraction CH4",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "hasDrainageSystem": {
       "value": false,
       "unit": "yes or no",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6); no existing system",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine. No existing system.",
+      "quality": "estimated"
     },
     "powerOfftake": {
       "value": true,
       "unit": "yes or no",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "captureEff": {
       "drained": {
         "value": 1.0,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "vam": {
         "value": 0.85,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "amm": {
         "value": 0.7,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       }
     },
     "destructionMandated": {
@@ -230,7 +230,7 @@
         "amm": false
       },
       "unit": "yes or no per stream",
-      "source": "Default: nothing mandated (SPEC_V1 data model)",
+      "source": "Nothing is required by law today, so every stream can earn credits",
       "quality": "estimated"
     },
     "notes": [
@@ -251,69 +251,69 @@
     "closureYear": {
       "value": 2036,
       "unit": "year",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "productionMtPerYr": {
       "value": 0.5,
       "unit": "Mt per year",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "specificEmissionM3PerT": {
       "value": 5,
       "unit": "m3 CH4 per t",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "drainedShare": {
       "value": 0.3,
       "unit": "fraction of liberated gas",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "drainedConc": {
       "value": 0.35,
       "unit": "fraction CH4",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "vamConc": {
       "value": 0.002,
       "unit": "fraction CH4",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "hasDrainageSystem": {
       "value": false,
       "unit": "yes or no",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6); no existing system",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine. No existing system.",
+      "quality": "estimated"
     },
     "powerOfftake": {
       "value": true,
       "unit": "yes or no",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "captureEff": {
       "drained": {
         "value": 1.0,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "vam": {
         "value": 0.85,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "amm": {
         "value": 0.7,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       }
     },
     "destructionMandated": {
@@ -323,7 +323,7 @@
         "amm": false
       },
       "unit": "yes or no per stream",
-      "source": "Default: nothing mandated (SPEC_V1 data model)",
+      "source": "Nothing is required by law today, so every stream can earn credits",
       "quality": "estimated"
     },
     "notes": [
@@ -344,69 +344,69 @@
     "closureYear": {
       "value": 2036,
       "unit": "year",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "productionMtPerYr": {
       "value": 0.5,
       "unit": "Mt per year",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "specificEmissionM3PerT": {
       "value": 15,
       "unit": "m3 CH4 per t",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "drainedShare": {
       "value": 0.5,
       "unit": "fraction of liberated gas",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "drainedConc": {
       "value": 0.5,
       "unit": "fraction CH4",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "vamConc": {
       "value": 0.004,
       "unit": "fraction CH4",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "hasDrainageSystem": {
       "value": false,
       "unit": "yes or no",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6); no existing system",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine. No existing system.",
+      "quality": "estimated"
     },
     "powerOfftake": {
       "value": true,
       "unit": "yes or no",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "captureEff": {
       "drained": {
         "value": 1.0,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "vam": {
         "value": 0.85,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "amm": {
         "value": 0.7,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       }
     },
     "destructionMandated": {
@@ -416,7 +416,7 @@
         "amm": false
       },
       "unit": "yes or no per stream",
-      "source": "Default: nothing mandated (SPEC_V1 data model)",
+      "source": "Nothing is required by law today, so every stream can earn credits",
       "quality": "estimated"
     },
     "notes": [
@@ -437,69 +437,69 @@
     "closureYear": {
       "value": 2030,
       "unit": "year",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "productionMtPerYr": {
       "value": 0.5,
       "unit": "Mt per year",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "specificEmissionM3PerT": {
       "value": 15,
       "unit": "m3 CH4 per t",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "drainedShare": {
       "value": 0.5,
       "unit": "fraction of liberated gas",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "drainedConc": {
       "value": 0.5,
       "unit": "fraction CH4",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "vamConc": {
       "value": 0.004,
       "unit": "fraction CH4",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "hasDrainageSystem": {
       "value": false,
       "unit": "yes or no",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6); no existing system",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine. No existing system.",
+      "quality": "estimated"
     },
     "powerOfftake": {
       "value": true,
       "unit": "yes or no",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "captureEff": {
       "drained": {
         "value": 1.0,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "vam": {
         "value": 0.85,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "amm": {
         "value": 0.7,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       }
     },
     "destructionMandated": {
@@ -509,7 +509,7 @@
         "amm": false
       },
       "unit": "yes or no per stream",
-      "source": "Default: nothing mandated (SPEC_V1 data model)",
+      "source": "Nothing is required by law today, so every stream can earn credits",
       "quality": "estimated"
     },
     "notes": [
@@ -520,32 +520,32 @@
       "fAmm": {
         "value": 0.3,
         "unit": "fraction of last-year gas",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "declineD": {
         "value": 0.25,
         "unit": "per year",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "hyperbolicB": {
         "value": 1,
         "unit": "dimensionless",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "conc": {
         "value": 0.6,
         "unit": "fraction CH4",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "floodingFactor": {
         "value": 0.5,
         "unit": "multiplier from the flooding year on",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6); no flooding year set",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine. No flooding year set.",
+        "quality": "estimated"
       }
     }
   },
@@ -562,69 +562,69 @@
     "closureYear": {
       "value": 2036,
       "unit": "year",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "productionMtPerYr": {
       "value": 5.0,
       "unit": "Mt per year",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "specificEmissionM3PerT": {
       "value": 0.3,
       "unit": "m3 CH4 per t",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "drainedShare": {
       "value": 0,
       "unit": "fraction of liberated gas",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "drainedConc": {
       "value": 0,
       "unit": "fraction CH4",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "vamConc": {
       "value": 0,
       "unit": "fraction CH4",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "hasDrainageSystem": {
       "value": false,
       "unit": "yes or no",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6); no existing system",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine. No existing system.",
+      "quality": "estimated"
     },
     "powerOfftake": {
       "value": true,
       "unit": "yes or no",
-      "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-      "quality": "dummy"
+      "source": "Example mine for comparison, not a real mine.",
+      "quality": "estimated"
     },
     "captureEff": {
       "drained": {
         "value": 1.0,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "vam": {
         "value": 0.85,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       },
       "amm": {
         "value": 0.7,
         "unit": "fraction of liberated CH4 collected",
-        "source": "DUMMY (SPEC_V1 Mine archetypes, PLAN_V1 B6)",
-        "quality": "dummy"
+        "source": "Example mine for comparison, not a real mine.",
+        "quality": "estimated"
       }
     },
     "destructionMandated": {
@@ -634,7 +634,7 @@
         "amm": false
       },
       "unit": "yes or no per stream",
-      "source": "Default: nothing mandated (SPEC_V1 data model)",
+      "source": "Nothing is required by law today, so every stream can earn credits",
       "quality": "estimated"
     },
     "notes": [

@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import costsGolden from '../golden/costs_v1_1.json';
+import designGolden from '../golden/design_v3.json';
 import { AssumptionsPage } from '../../src/pages/AssumptionsPage';
 import { MethodPage } from '../../src/pages/MethodPage';
 import { workedCase } from '../../src/pages/MethodPage/worked';
@@ -41,8 +41,8 @@ describe.each(PAGES)('$name page', ({ Page, h1 }) => {
   });
 });
 
-// The Method page defaults to the cost build-up, so the matching case is the build-up one.
-const golden = costsGolden.moonidih_2034_default;
+// The Method page defaults to the cost build-up and the cheapest project, so the matching case is the v3 one.
+const golden = designGolden.cases.moonidih_record_2034;
 
 describe('Method page', () => {
   it('stays under 1000 words above the fold-out', () => {
@@ -67,8 +67,28 @@ describe('Method page', () => {
     // The default closure year is the workbook year, so the example is the 2034 golden case.
     expect(w.mine.closureYear).toBe(2034);
     expect(w.result.breakevenUsdPerT).toBeCloseTo(golden.breakeven, 3);
+    expect(w.allStreamsBreakevenUsdPerT).toBeCloseTo(golden.all_streams_breakeven, 3);
     const { container } = render(<MethodPage />);
-    expect(container.textContent).toContain(`${usdPerT(golden.breakeven)} a tonne when it closes in 2034`);
+    // Below zero: power pays for the project, so the page says so instead of printing a negative price.
+    expect(golden.breakeven).toBeLessThan(0);
+    expect(container.textContent).toContain(
+      `Closing in 2034, Moonidih pays without credits: power sales cover every cost with ${usdPerT(-golden.breakeven)} a tonne to spare.`,
+    );
+    expect(container.textContent).toContain(`would raise the break-even to ${usdPerT(golden.all_streams_breakeven)}`);
+  });
+
+  it('lists every formula in order, from methane to the break-even price', () => {
+    render(<MethodPage />);
+    const items = within(screen.getByTestId('method-formulas')).getAllByRole('listitem');
+    expect(items.map((li) => li.querySelector('strong')?.textContent)).toEqual([
+      'Methane given off.',
+      'Tonnes.',
+      'Credits.',
+      'Power.',
+      'Cash each year.',
+      'Today’s money.',
+      'Break-even price.',
+    ]);
   });
 
   it('worked credits equal the product of the factors shown', () => {
@@ -93,7 +113,25 @@ describe('Assumptions page', () => {
       expect(within(table).getAllByRole('columnheader').length).toBeGreaterThanOrEqual(5);
     }
     const settings = screen.getByRole('table', { name: 'Settings' });
-    expect(within(settings).getAllByText(/^(Measured|Estimated|Literature|Dummy)$/).length).toBeGreaterThan(0);
+    expect(within(settings).getAllByText(/^(Mine data|Estimated|Published|Industry standard)$/).length).toBeGreaterThan(0);
+  });
+
+  it('opens with the real-data disclaimer and a legend for every basis tag', () => {
+    render(<AssumptionsPage />);
+    expect(screen.getByTestId('assume-disclaimer').textContent).toMatch(/works best with real data/);
+    const legend = screen.getByLabelText('What the basis tags mean');
+    for (const label of ['Mine data', 'Published', 'Industry standard', 'Estimated']) {
+      expect(within(legend).getByText(label)).toBeTruthy();
+    }
+    expect(screen.queryByText(/dummy/i)).toBeNull();
+  });
+
+  it('leads with the inputs that matter most and hides running costs the default cost basis does not use', () => {
+    render(<AssumptionsPage />);
+    const key = screen.getByRole('table', { name: 'Inputs that matter most' });
+    expect(within(key).getAllByRole('row').length).toBe(9);
+    expect(screen.queryByText('Running cost per MWh')).toBeNull();
+    expect(screen.getByTestId('assume-cost-factors').textContent).toMatch(/gas engines by \d/);
   });
 
   it('shows no inputs, no banner and no reset until asked', () => {
@@ -121,7 +159,7 @@ describe('Assumptions page', () => {
     const user = userEvent.setup();
     render(<AssumptionsPage />);
     await user.click(screen.getByRole('button', { name: 'Change for this session' }));
-    const input = screen.getByRole('spinbutton', { name: /^Build cost per kW, USD per kW installed$/ });
+    const input = screen.getByRole('spinbutton', { name: /^Gas engine build cost per kW, USD per kW installed$/ });
     await user.clear(input);
     await user.type(input, '-5');
     expect(getOverrides()).toEqual({});

@@ -6,7 +6,7 @@
     "priceUsdPerT": {
       "value": 7,
       "unit": "USD per tCO2e",
-      "source": "Research doc, Aug to Oct 2026 (SPEC_V1 Price scenarios)",
+      "source": "Project team review of published prices, August to October 2026.",
       "quality": "literature"
     },
     "badge": {
@@ -26,7 +26,7 @@
     "priceUsdPerT": {
       "value": 11,
       "unit": "USD per tCO2e",
-      "source": "Research doc, Aug to Oct 2026 (SPEC_V1 Price scenarios)",
+      "source": "Project team review of published prices, August to October 2026.",
       "quality": "estimated"
     },
     "badge": {
@@ -46,7 +46,7 @@
     "priceUsdPerT": {
       "value": 15,
       "unit": "USD per tCO2e",
-      "source": "Research doc, Aug to Oct 2026 (SPEC_V1 Price scenarios)",
+      "source": "Project team review of published prices, August to October 2026.",
       "quality": "estimated"
     },
     "badge": {
@@ -66,7 +66,7 @@
     "priceUsdPerT": {
       "value": 18.25,
       "unit": "USD per tCO2e",
-      "source": "Research doc, Aug to Oct 2026 (SPEC_V1 Price scenarios)",
+      "source": "Project team review of published prices, August to October 2026.",
       "quality": "literature"
     },
     "badge": {
@@ -86,7 +86,7 @@
     "priceUsdPerT": {
       "value": 30,
       "unit": "USD per tCO2e",
-      "source": "Research doc, Aug to Oct 2026 (SPEC_V1 Price scenarios)",
+      "source": "Project team review of published prices, August to October 2026.",
       "quality": "estimated"
     },
     "badge": {
@@ -106,7 +106,7 @@
     "priceUsdPerT": {
       "value": 33.4,
       "unit": "USD per tCO2e",
-      "source": "Research doc, Aug to Oct 2026 (SPEC_V1 Price scenarios)",
+      "source": "Project team review of published prices, August to October 2026.",
       "quality": "literature"
     },
     "badge": {
@@ -126,7 +126,7 @@
     "priceUsdPerT": {
       "value": 95,
       "unit": "USD per tCO2e",
-      "source": "Research doc, Aug to Oct 2026 (SPEC_V1 Price scenarios)",
+      "source": "Project team review of published prices, August to October 2026.",
       "quality": "literature"
     },
     "badge": {

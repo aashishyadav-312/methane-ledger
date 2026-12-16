@@ -3,6 +3,7 @@
 
 import { getConstants, getCosts, getMapData, getMineInput, getPrices, getSettings, getTech, getTimeline } from '../../data/load';
 import {
+  AMM_DEFAULTS,
   COST_CATEGORIES,
   evaluate,
   EXPLOSIVE_RANGE_CONC,
@@ -43,6 +44,17 @@ export interface WorkedCase {
   targetBreakevenUsdPerT: number | null;
   /** The same case with destruction of the drained gas made mandatory. */
   mandatedBreakevenUsdPerT: number | null;
+  /** The break-even if every stream that qualifies were treated (`null` when the settings already treat them all). */
+  allStreamsBreakevenUsdPerT: number | null;
+  /** Streams the cheapest project leaves out, lower case, for example "ventilation air". */
+  leftOutLabels: string[];
+  /** Physical constants for the formulas. */
+  lhvGjPerT: number;
+  tonnesPerMm3: number;
+  co2PerCh4: number;
+  electricalEff: number;
+  ammDeclinePerYr: number;
+  fAmm: number;
   explanation: Explanation;
   creditingYears: number;
   discountRate: number;
@@ -141,6 +153,14 @@ export function workedCase(): WorkedCase {
     targetClosureYear: targetYear,
     targetBreakevenUsdPerT: targetResult?.breakevenUsdPerT ?? null,
     mandatedBreakevenUsdPerT: mandated.breakevenUsdPerT,
+    allStreamsBreakevenUsdPerT: result.allStreamsBreakevenUsdPerT ?? null,
+    leftOutLabels: result.streams.filter((s) => s.status === 'left_out').map((s) => s.label.toLowerCase()),
+    lhvGjPerT: constants.lhvGjPerT,
+    tonnesPerMm3: constants.rhoTPerThousandM3 * THOUSAND_M3_PER_MM3,
+    co2PerCh4: constants.co2PerCh4,
+    electricalEff: tech.power.electricalEff,
+    ammDeclinePerYr: mine.amm?.declineD ?? AMM_DEFAULTS.declineD,
+    fAmm: mine.amm?.fAmm ?? AMM_DEFAULTS.fAmm,
     explanation,
     creditingYears: settings.creditingYears,
     discountRate: settings.discountRate,

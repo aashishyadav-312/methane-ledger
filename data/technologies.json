@@ -3,37 +3,37 @@
     "minConc": {
       "value": 0.3,
       "unit": "fraction CH4",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH); minimum gas strength for engines, PLAN_V1 B2",
+      "source": "Engines take drained gas only well above the explosive range (5 to 15% methane); 30% is the usual safety floor in coal mine methane guidance (UNECE Best Practice Guidance on methane drainage and use, 2016).",
       "quality": "dummy"
     },
     "destructionEff": {
       "value": 0.995,
       "unit": "fraction of captured CH4 destroyed",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH)",
-      "quality": "dummy"
+      "source": "ACM0008, the UN coal mine methane methodology, credits 99.5% of the methane burnt in engines.",
+      "quality": "literature"
     },
     "electricalEff": {
       "value": 0.38,
       "unit": "fraction of fuel energy to electricity",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH)",
+      "source": "Lean-burn gas engines of 1 to 3 MW turn about 38 to 42% of the fuel energy into electricity (manufacturer data).",
       "quality": "dummy"
     },
     "capexUsdPerKw": {
       "value": 1300,
       "unit": "USD per kW installed",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH)",
+      "source": "Planning value for installed gas engine sets, before the India cost build-up adjusts it. Replace with a vendor quote.",
       "quality": "dummy"
     },
     "opexUsdPerMwh": {
       "value": 15,
       "unit": "USD per MWh generated",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH)",
+      "source": "Used only by the old all-in cost basis. The India cost build-up, the default, uses its own running costs instead, so this value does not change any result.",
       "quality": "dummy"
     },
     "availability": {
       "value": 0.9,
       "unit": "fraction of hours available",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH)",
+      "source": "Gas engine plants run about 90% of the hours in a year after planned maintenance. Engines are sized on this.",
       "quality": "dummy"
     }
   },
@@ -41,25 +41,25 @@
     "minConc": {
       "value": 0.25,
       "unit": "fraction CH4",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH); minimum gas strength for a flare, PLAN_V1 B2",
+      "source": "Enclosed flares are run on gas of about 25% methane or more, for the same safety reason as engines.",
       "quality": "dummy"
     },
     "destructionEff": {
       "value": 0.98,
       "unit": "fraction of captured CH4 destroyed",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH); the CDM conservative default is 0.90",
+      "source": "An enclosed flare with continuous monitoring destroys about 98%. Without monitoring, the UN flaring tool allows only 90%.",
       "quality": "dummy"
     },
     "capexUsdPerMm3Yr": {
       "value": 40000,
       "unit": "USD per Mm3 a year of capacity",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH)",
+      "source": "Planning value for an enclosed flare, per Mm³ of methane a year it can burn. Replace with a vendor quote.",
       "quality": "dummy"
     },
     "opexFracOfCapex": {
       "value": 0.05,
       "unit": "fraction of capex per year",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH)",
+      "source": "Used only by the old all-in cost basis. The India cost build-up, the default, uses its own running costs instead, so this value does not change any result.",
       "quality": "dummy"
     }
   },
@@ -67,31 +67,31 @@
     "minConc": {
       "value": 0.002,
       "unit": "fraction CH4",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH); minimum 0.2% CH4 in ventilation air",
+      "source": "Oxidiser vendors quote about 0.2% methane as the least that keeps the reaction going without extra fuel; a CSIRO field trial ran at 0.3 to 1.0% (US EPA, VAM technologies, 2019).",
       "quality": "dummy"
     },
     "destructionEff": {
       "value": 0.97,
       "unit": "fraction of captured CH4 destroyed",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH)",
+      "source": "Thermal oxidisers destroy about 95 to 98% of the methane in the air they treat.",
       "quality": "dummy"
     },
     "capexUsdPerM3s": {
       "value": 60000,
       "unit": "USD per m3/s of ventilation air treated",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH)",
+      "source": "Planning value per m³ a second of ventilation air treated. A 2025 EU study priced a 100 m³/s oxidiser at about €9.5 million, so real costs may be higher. Replace with a vendor quote.",
       "quality": "dummy"
     },
     "opexFracOfCapex": {
       "value": 0.06,
       "unit": "fraction of capex per year",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH)",
+      "source": "Used only by the old all-in cost basis. The India cost build-up, the default, uses its own running costs instead, so this value does not change any result.",
       "quality": "dummy"
     },
     "fanKwhPerM3sYr": {
       "value": 60000,
       "unit": "kWh per m3/s per year",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH); 60 MWh per m3/s per year",
+      "source": "Fan power to push ventilation air through the oxidiser beds: about 7 kW for each m³ a second, all year.",
       "quality": "dummy"
     }
   },
@@ -99,13 +99,13 @@
     "capexUsdPerMm3Yr": {
       "value": 250000,
       "unit": "USD per Mm3 a year of drained capacity",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH); only if the mine has no drainage today",
+      "source": "Planning value for boreholes, pipes and pumps, charged only when the mine has no gas drainage today. Replace with a vendor quote.",
       "quality": "dummy"
     },
     "opexFracOfCapex": {
       "value": 0.04,
       "unit": "fraction of capex per year",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH)",
+      "source": "Used only by the old all-in cost basis. The India cost build-up, the default, uses its own running costs instead, so this value does not change any result.",
       "quality": "dummy"
     }
   },
@@ -113,7 +113,7 @@
     "capexUsd": {
       "value": 250000,
       "unit": "USD per project",
-      "source": "DUMMY, to be replaced with vendor quotes (SPEC_V1 section 5, reference/cmm_model.py TECH); flow meters and CH4 analysers, no contingency",
+      "source": "Flow meters, methane analysers and data logging that a crediting methodology requires. Replace with a vendor quote.",
       "quality": "dummy"
     }
   }

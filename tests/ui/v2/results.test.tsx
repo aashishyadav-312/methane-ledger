@@ -19,9 +19,12 @@ import {
   settingsAtPrice,
 } from '../../../src/v2/results';
 import golden from '../../golden/estimation_v2.json';
+import design from '../../golden/design_v3.json';
 
 const MOONIDIH = 'bccl-moonidih';
-const settings = settingsAtPrice(15);
+// The bindings run on the v2 reference project (every qualifying stream), so the numbers match the v2 goldens. The
+// v3 default, the cheapest project, is checked in tests/model/design.test.ts and in the last test below.
+const settings = { ...settingsAtPrice(15), projectDesign: 'all' as const };
 const input = pickMineInput(MOONIDIH)!.input!;
 const result = evaluate(input, settings, getTech(), getConstants(), getCosts());
 const model = resultsModel(input, settings);
@@ -181,14 +184,17 @@ describe('the test route', () => {
     expect(parseResultsTestHash('#/mine/bccl-moonidih')).toBeNull();
   });
 
-  it('renders the AMP Colliery estimate with its own break-even and the estimated-inputs tag', () => {
+  it('renders the AMP Colliery estimate at the defaults: its cheapest project pays without credits', () => {
     act(() => {
       window.location.hash = '#/__results?m=bccl-amp-colliery';
     });
     render(<ResultsTestRoute />);
-    expect(screen.getByTestId('results-breakeven').textContent).toBe('$4.49');
+    const amp = design.cases['bccl-amp-colliery'].breakeven;
+    expect(amp).toBeLessThan(0);
+    expect(screen.getByTestId('results-breakeven').textContent).toBe('$0.00');
+    expect(screen.getByTestId('results-verdict').textContent).toBe('Pays without credits');
     expect(screen.getByText('Estimated inputs')).toBeTruthy();
-    expect(screen.getByTestId('closure-crossover').textContent).toBe(crossoverLabel(2032));
-    expect(screen.getByTestId('closure-mine-point').textContent).toBe('AMP Colliery, mining past 2036: $4.49');
+    expect(screen.getByTestId('closure-crossover').textContent).toBe(crossoverLabel(2030));
+    expect(screen.getByTestId('closure-mine-point').textContent).toBe(`AMP Colliery, mining past 2036: ${usdPerT(amp)}`);
   });
 });

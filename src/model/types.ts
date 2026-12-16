@@ -3,7 +3,8 @@ export interface Field<T = number> { value: T; unit: string; source: string; qua
 
 export type Tech = 'power' | 'flare' | 'rto';
 export type StreamKind = 'drained' | 'vam' | 'amm';
-export type StreamStatus = 'ok' | 'needs_enrichment' | 'no_gas';
+/** `left_out`: the stream qualifies, but the cheapest project leaves it out because it would raise the break-even. */
+export type StreamStatus = 'ok' | 'needs_enrichment' | 'no_gas' | 'left_out';
 export type Warning = 'unsafe_range' | 'needs_enrichment' | 'closure_outside_window';
 
 export interface Constants {
@@ -38,7 +39,14 @@ export interface Settings {
   usdToInr: number;               // 95 (rupees per US dollar); converts the staff cost in the cost build-up
   /** Cost basis. Missing means 'v1' (all-in unit costs), so v1 fixtures keep working. 'buildup' needs `CostParams`. */
   costModel?: CostModel;
+  /**
+   * Which project the break-even is for. Missing means 'all' (the reference model: every stream that qualifies, each
+   * with its own equipment). 'cheapest' is the project a developer would build: see `designProject` in design.ts.
+   */
+  projectDesign?: ProjectDesign;
 }
+
+export type ProjectDesign = 'all' | 'cheapest';
 
 /* ---------- cost build-up (PLAN_V1 Appendix G) ---------- */
 
@@ -92,6 +100,8 @@ export interface StreamInput {
   tech: Tech | null; status: StreamStatus; captureEff: number;
   needsDrainageCapex: boolean; destructionMandated: boolean; warnings: Warning[];
   airflowM3s?: number;             // VAM only: measured ventilation airflow; if given, the RTO is sized on it
+  /** Capacity (Mm3 CH4 a year) already built for another stream with the same technology; only capacity above it is bought. */
+  reusedCapacityMm3PerYr?: number;
 }
 
 export interface YearRow {
@@ -114,6 +124,11 @@ export interface Result {
   streams: StreamResult[]; warnings: Warning[];
   /** Present only with `settings.costModel === 'buildup'`. */
   costs?: CostBreakdown;
+  /**
+   * With `settings.projectDesign === 'cheapest'`: the break-even if every stream that qualifies were treated, with
+   * its rule-table technology. Equal to `breakevenUsdPerT` when the cheapest project already treats them all.
+   */
+  allStreamsBreakevenUsdPerT?: number | null;
 }
 
 /* ---------- estimated inputs for every mine (PLAN_V2 Appendix B) and the closure-year curve (Appendix C) ---------- */

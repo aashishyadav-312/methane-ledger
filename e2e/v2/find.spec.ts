@@ -18,7 +18,8 @@ test.describe('find a mine', () => {
     await expect(panel(page).getByRole('heading', { level: 1, name: 'Find a mine' })).toBeVisible();
     const rows = panel(page).locator('tbody tr');
     await expect(rows).toHaveCount(count);
-    await expect(rows.first()).toContainText('Moonidih');
+    await expect(rows.first()).toContainText('AMP Colliery');
+    await expect(rows.nth(1)).toContainText('Moonidih');
     await expect(rows.first()).toContainText('Covered');
     await expect(rows.first()).toContainText(/to spare|Covered$/);
     await expect(page.locator('.mmv2.has-area')).toHaveCount(1);

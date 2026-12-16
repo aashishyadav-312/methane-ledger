@@ -56,7 +56,9 @@ export function airflowM3sFromMm3(ch4Mm3PerYr: number, concFraction: number): nu
 export interface StreamSizing {
   /** Design capacity: max(volumes) x capture efficiency, Mm3 CH4 a year. */
   capMm3PerYr: number;
-  /** Engine size for power, kW. */
+  /** Capacity bought for this stream: `capMm3PerYr` less any capacity reused from another stream. */
+  newCapMm3PerYr: number;
+  /** Engine size for power, kW: new engines only, above any reused capacity. */
   powerKw: number;
   /** Design airflow for an RTO, m3/s. */
   airflowM3s: number;
@@ -72,20 +74,22 @@ export function sizeStream(
   constants: Constants,
 ): StreamSizing {
   const capMm3PerYr = Math.max(...stream.ch4Mm3ByYear) * stream.captureEff;
+  // Equipment already built for another stream (drained gas, before closure) is reused: buy only what is above it.
+  const newCapMm3PerYr = Math.max(0, capMm3PerYr - (stream.reusedCapacityMm3PerYr ?? 0));
   let powerKw = 0;
   let airflowM3s = 0;
   let capexUsd = 0;
   if (stream.tech === 'power') {
-    const peakMwh = powerMwhFromT(massTFromMm3(capMm3PerYr, constants), lib, constants);
+    const peakMwh = powerMwhFromT(massTFromMm3(newCapMm3PerYr, constants), lib, constants);
     powerKw = (peakMwh * KW_PER_MW) / (HOURS_PER_YEAR * lib.power.availability);
     capexUsd = powerKw * lib.power.capexUsdPerKw;
   } else if (stream.tech === 'flare') {
-    capexUsd = capMm3PerYr * lib.flare.capexUsdPerMm3Yr;
+    capexUsd = newCapMm3PerYr * lib.flare.capexUsdPerMm3Yr;
   } else if (stream.tech === 'rto') {
     airflowM3s = stream.airflowM3s ?? airflowM3sFromMm3(capMm3PerYr, stream.concFraction);
     capexUsd = airflowM3s * lib.rto.capexUsdPerM3s;
   }
   if (stream.needsDrainageCapex) capexUsd += capMm3PerYr * lib.drainage.capexUsdPerMm3Yr;
   capexUsd *= 1 + settings.contingency;
-  return { capMm3PerYr, powerKw, airflowM3s, capexUsd };
+  return { capMm3PerYr, newCapMm3PerYr, powerKw, airflowM3s, capexUsd };
 }

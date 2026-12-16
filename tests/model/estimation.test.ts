@@ -6,7 +6,9 @@ import { getConstants, getCosts, getDefaultSettings, getMapData, getMine, getTec
 import { expectGolden } from './helpers';
 import golden from '../golden/estimation_v2.json';
 
-const settings = getDefaultSettings();
+// These cases reproduce the v2 reference (reference/ref_v2.py), which treats every qualifying stream. The v3 default,
+// the cheapest project, has its own goldens in tests/model/design.test.ts.
+const settings = { ...getDefaultSettings(), projectDesign: 'all' as const };
 const tech = getTech();
 const constants = getConstants();
 const costs = getCosts();

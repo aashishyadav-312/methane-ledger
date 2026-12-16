@@ -18,10 +18,10 @@ import {
   parseCell,
   type Assignment,
 } from '../../src/pages/DataPage/upload';
-import costsGolden from '../golden/costs_v1_1.json';
+import designGolden from '../golden/design_v3.json';
 
-// The pages default to the cost build-up, so the matching case is the build-up one.
-const golden = costsGolden.moonidih_2034_default;
+// The pages default to the cost build-up and the cheapest project, so the matching case is the v3 one.
+const golden = designGolden.cases.moonidih_record_2034;
 
 const file = (name: string) => readFileSync(resolve(process.cwd(), 'public/templates', name), 'utf8');
 const INPUTS = file('mine_inputs_template.csv');
@@ -113,7 +113,8 @@ describe('merging changed values', () => {
     expect(applyReport(report).set).toBe(1);
     expect(getOverrides()).toEqual({ 'mine.bccl-moonidih.vamConc': 0.006 });
     const after = runMoonidih(getOverrides()).result;
-    expect(after.breakevenUsdPerT).not.toBe(before.breakevenUsdPerT);
+    // Ventilation air is left out of Moonidih's cheapest project, so the change shows in the all-streams break-even.
+    expect(after.allStreamsBreakevenUsdPerT).not.toBe(before.allStreamsBreakevenUsdPerT);
   });
 
   it('putting a default back clears the earlier override', () => {

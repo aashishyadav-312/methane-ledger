@@ -93,7 +93,7 @@ function streamBuildup(
   // Base cost of each item: the v1 formula, with no contingency.
   const base: { item: SplitKey; usd: number }[] = [];
   if (tech === 'power') base.push({ item: 'power', usd: size.powerKw * lib.power.capexUsdPerKw });
-  else if (tech === 'flare') base.push({ item: 'flare', usd: size.capMm3PerYr * lib.flare.capexUsdPerMm3Yr });
+  else if (tech === 'flare') base.push({ item: 'flare', usd: size.newCapMm3PerYr * lib.flare.capexUsdPerMm3Yr });
   else base.push({ item: 'rto', usd: size.airflowM3s * lib.rto.capexUsdPerM3s });
   if (stream.needsDrainageCapex) {
     base.push({ item: 'drainage', usd: size.capMm3PerYr * lib.drainage.capexUsdPerMm3Yr });
@@ -127,7 +127,8 @@ function streamBuildup(
       const mwh = powerMwhFromT(ch4CapturedT, lib, constants);
       energyRevUsd = mwh * settings.powerPriceUsdPerMwh;
       opexByType.om[i] += mwh * costs.nonlabourOm.powerPerMwh;
-      if (size.powerKw > 0 && costs.overhaulHours > 0) {
+      // Overhauls follow the hours run, so they apply to reused engines too.
+      if (costs.overhaulHours > 0) {
         opexByType.overhaul[i] += (costs.overhaulUsdPerKw * mwh * 1000) / costs.overhaulHours;
       }
     } else if (tech === 'flare') {
