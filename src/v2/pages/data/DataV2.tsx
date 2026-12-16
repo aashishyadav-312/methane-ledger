@@ -21,12 +21,12 @@ interface Outcome {
 
 const KIND_TEXT: Record<Kind, { title: string; help: string }> = {
   inputs: {
-    title: 'Mine inputs',
-    help: 'One row per mine. Leave a cell blank to keep the default. For a mine without a record, your values replace its estimate.',
+    title: 'Mine facts',
+    help: 'One row for each mine. Fill in only what you know; empty cells keep our estimate.',
   },
   series: {
-    title: 'Yearly series',
-    help: 'One row per mine and year, for a mine with a record. Years you leave out count as zero, so list every year up to the last year of mining. Series are used on the Compare page.',
+    title: 'Year-by-year forecast (optional)',
+    help: 'One row for each year, up to the year mining stops. A year you leave out counts as zero.',
   },
 };
 
@@ -34,7 +34,7 @@ function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** The Data page inside v2: the v1 uploads, with the two optional columns that replace a mine's estimate. */
+/** The Data page inside v2 (under About): the v1 uploads, with the two optional columns that replace a mine's estimate. */
 export function DataV2() {
   const overrides = useSyncExternalStore(subscribeOverrides, getOverrides, getOverrides);
   const [outcomes, setOutcomes] = useState<Partial<Record<Kind, Outcome>>>({});
@@ -54,51 +54,66 @@ export function DataV2() {
   return (
     <div className="page-width data-page">
       <div className="data-title">
-        <span className="eyebrow">Data</span>
-        <h1 className="t-h1">Use your own mine data</h1>
+        <span className="eyebrow">Use your own data</span>
+        <h1 className="t-h1">Get a more accurate answer with your mine&rsquo;s numbers</h1>
         <p className="t-lede data-lede">
-          Download the templates, fill them in with your mine&rsquo;s numbers, and upload them. The site checks every
-          row, lists any problem by row and column, and uses the valid rows in place of the defaults.
+          Most mines on this site run on estimates. If you know a mine&rsquo;s real figures, such as how much gas it
+          drains or when mining stops, put them in a spreadsheet and upload it. Every result on the site updates.
         </p>
         <p className="data-session" data-testid="session-note">
-          Uploaded data is used only in this browser session.
+          Your file stays in this browser. Nothing is sent to us or saved.
         </p>
       </div>
 
       <Card as="section" className="data-card">
-        <h2 className="data-card-title">1. Download the templates</h2>
+        <h2 className="data-card-title">1. Download a spreadsheet</h2>
         <p className="control-note">
-          Both templates are filled in so you can upload them unchanged to see that nothing moves.
+          Each file already has example rows, so you can see the format. Replace them with your own numbers.
         </p>
         <div className="data-downloads">
           <a className="btn btn-secondary" href={`${BASE}${INPUTS_TEMPLATE_DIR_V2}/${INPUTS_TEMPLATE_FILE_V2}`} download>
-            {INPUTS_TEMPLATE_FILE_V2}
+            Mine facts ({INPUTS_TEMPLATE_FILE_V2})
           </a>
           <a className="btn btn-secondary" href={`${BASE}templates/${SERIES_TEMPLATE_FILE}`} download>
-            {SERIES_TEMPLATE_FILE}
+            Year-by-year forecast ({SERIES_TEMPLATE_FILE})
           </a>
         </div>
         <ul className="data-notes">
           <li>
-            <strong>{INPUTS_TEMPLATE_FILE_V2}</strong> has one row per mine, a second header row of units, and a{' '}
-            <code>mine_id</code> from the mine list. Yes or no cells take yes or no. The first row is Moonidih, which has
-            a record. The second is {TEMPLATE_ESTIMATE_MINE_ID}, filled in with its own estimate.
-          </li>
-          <li data-testid="optional-columns">
-            Two optional columns set the estimate of a mine without a record: <code>degree</code>, its gassiness grade
-            (1, 2 or 3), and <code>methane_mm3</code>, the methane it liberates in a year, in million cubic metres.
-            Such a mine also reads <code>closure_year</code> and <code>production_mt_per_yr</code>. Uploaded values
-            override the estimate for that mine in this session.
+            <strong>Mine facts</strong>: one row for each mine, such as the year mining stops, coal output, drained gas
+            and costs. Most people only need this file.
           </li>
           <li>
-            <strong>{SERIES_TEMPLATE_FILE}</strong> has the columns{' '}
-            <code>mine_id, year, production_mt, drained_mm3, vam_mm3</code> (VAM is ventilation air methane).
+            <strong>Year-by-year forecast</strong>: coal output and methane for each year, if the mine has a forecast.
           </li>
         </ul>
+        <details className="data-details">
+          <summary>Column guide</summary>
+          <ul className="data-notes">
+            <li>
+              The first column, <code>mine_id</code>, names the mine. Find a mine&rsquo;s id in the address bar when
+              you open it, for example <code>bccl-moonidih</code>. The second row of the mine facts file gives the
+              unit of each column. Yes or no cells take yes or no.
+            </li>
+            <li data-testid="optional-columns">
+              Two columns help most for a mine without measured data: <code>degree</code>, its official gassiness grade
+              (1, 2 or 3), and <code>methane_mm3</code>, the methane it releases in a year, in million cubic metres.
+              The model also reads <code>closure_year</code> and <code>production_mt_per_yr</code> for such a mine.
+            </li>
+            <li>
+              The forecast file has the columns <code>mine_id, year, production_mt, drained_mm3, vam_mm3</code>.
+              Drained gas is methane pumped out before mining; VAM is the methane in ventilation air.
+            </li>
+            <li>
+              The example rows are Moonidih and {TEMPLATE_ESTIMATE_MINE_ID}, filled in with the numbers the site
+              already uses, so uploading a file unchanged changes nothing.
+            </li>
+          </ul>
+        </details>
       </Card>
 
       <Card as="section" className="data-card">
-        <h2 className="data-card-title">2. Upload your files</h2>
+        <h2 className="data-card-title">2. Upload the filled-in file</h2>
         <div className="data-uploads">
           {(['inputs', 'series'] as const).map((kind) => (
             <UploadBox key={kind} kind={kind} outcome={outcomes[kind]} onFile={(e) => handleFile(kind, e)} />
@@ -107,26 +122,26 @@ export function DataV2() {
       </Card>
 
       <Card as="section" className="data-card">
-        <h2 className="data-card-title">3. What the site is using</h2>
+        <h2 className="data-card-title">3. Check what changed</h2>
         {uploaded.length === 0 ? (
           <p className="t-body" data-testid="uploaded-count">
-            No uploaded values are in use. The site is using its built-in defaults.
+            Nothing uploaded yet. The site is using its own estimates.
           </p>
         ) : (
           <>
             <p className="t-body" data-testid="uploaded-count">
-              {plural(uploaded.length, 'uploaded value is', 'uploaded values are')} in use, replacing the defaults.
+              {plural(uploaded.length, 'of your numbers is', 'of your numbers are')} in use in place of our estimates.
             </p>
             <div className="data-actions">
               <Button variant="secondary" onClick={clearUploadedV2}>
-                Remove uploaded values
+                Go back to our estimates
               </Button>
             </div>
           </>
         )}
         <div className="data-actions">
           <Button variant="link" href="#/compare">
-            See the Compare page
+            Compare mines
           </Button>
           <Button variant="link" href="#/mine/bccl-moonidih">
             See the Moonidih page
@@ -135,8 +150,8 @@ export function DataV2() {
       </Card>
 
       <p className="mine-footnote">
-        Results are indicative, at pre-feasibility level, and not investment advice. Uploaded numbers are used as given
-        and are not checked against any source.
+        Results are a first, pre-feasibility screen and not investment advice. We use your numbers as given and do not
+        check them against any source.
       </p>
     </div>
   );

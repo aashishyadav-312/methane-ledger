@@ -45,9 +45,9 @@ export const SOURCE_TAG: Record<'record' | 'estimate', string> = {
 export function footnote(source: 'record' | 'estimate'): string {
   const head =
     source === 'record'
-      ? 'Inputs are illustrative until measured gas and cost data arrive from the Central Mine Planning and Design Institute and Coal India.'
+      ? 'Gas and cost inputs use industry-standard values until measured data arrive from the mine operator.'
       : "Inputs are estimated from the mine's coal output, type and coalfield until measured gas data arrive.";
-  return `${head} Results are indicative, at pre-feasibility level, and not investment advice.`;
+  return `${head} The model works best with the mine's own data. Results are a first, pre-feasibility screen and not investment advice.`;
 }
 
 export const NOT_ABATABLE_PILL = 'Not abatable with these technologies';
@@ -58,17 +58,19 @@ export function notAbatableText(streams: StreamResult[]): string {
 
 /* ---------- the closure-year chart ---------- */
 
-export const CLOSURE_TITLE = 'Every extra year of mining makes the methane cheaper to deal with';
+// Messaging rule (Nicholas Institute audience): closure is the given, and the chart helps plan for it. Never frame
+// more years of mining as a benefit.
+export const CLOSURE_TITLE = 'Planning for closure: which equipment suits the years left';
 
 /** The line under the closure chart's title, from the crossover year. */
 export function closureLede(mineName: string, curve: ClosureCurve): string {
-  const head = `Break-even credit price for ${mineName} by its last year of mining, everything else as set.`;
+  const head = `The credit price ${mineName} needs, by the year mining stops, with everything else as set.`;
   const first = curve.years[0];
   const last = curve.years[curve.years.length - 1];
   const x = curve.crossoverYear;
-  if (x === null) return `${head} A flare is cheaper than engines for every closure year to ${last}.`;
-  if (x === first) return `${head} Engines are cheaper than a flare for every closure year from ${first}.`;
-  return `${head} Engines need years of power sales to repay; a flare is cheaper for a mine that closes by ${x - 1}.`;
+  if (x === null) return `${head} A flare costs less than gas engines for every closing year to ${last}.`;
+  if (x === first) return `${head} Gas engines cost less than a flare for every closing year from ${first}.`;
+  return `${head} Gas engines repay their cost through power sales over several years, so a mine that closes by ${x - 1} is better served by a simple flare.`;
 }
 
 /** The shaded years' label, or null when nothing is shaded. */
@@ -130,7 +132,7 @@ export function whoPaysNote(fin: FinancingResult): string {
   if (dev !== null) parts.push(`A developer needs ${usdPerT(dev)} to earn its ${pct(fin.params.developerHurdleRate, 0)} return`);
   const floor = usdPrice(fin.params.floorUsdPerT);
   if (fin.D.floorCoversAtZero) parts.push(`a ${floor} floor covers the project on its own`);
-  else if (fin.D.breakevenUsdPerT !== null) parts.push(`with a ${floor} floor, Coal India needs ${usdPerT(fin.D.breakevenUsdPerT)}`);
+  else if (fin.D.breakevenUsdPerT !== null) parts.push(`with a ${floor} floor, the mine owner needs ${usdPerT(fin.D.breakevenUsdPerT)}`);
   if (parts.length === 0) return '';
   const text = parts.join('; ');
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;

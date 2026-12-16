@@ -4,7 +4,7 @@ import type { Route } from '../../app/router';
 export type NavSection = 'map' | 'data' | 'compare' | 'method' | 'assumptions' | 'sources';
 
 export interface AboutItem {
-  key: Extract<NavSection, 'compare' | 'method' | 'assumptions' | 'sources'>;
+  key: Extract<NavSection, 'compare' | 'data' | 'method' | 'assumptions' | 'sources'>;
   label: string;
   /** The one-line description shown under the label in the About menu. */
   description: string;
@@ -13,15 +13,16 @@ export interface AboutItem {
 
 /** Copy follows DESIGN_V2 "Copy": sentence case, no numbers that the app computes. */
 export const ABOUT_ITEMS: readonly AboutItem[] = [
-  { key: 'compare', label: 'Compare', description: 'Which mines can pay for their methane, side by side', href: '#/compare' },
-  { key: 'method', label: 'Method', description: 'How gas becomes credits, and the break-even formula', href: '#/method' },
+  { key: 'compare', label: 'Compare mines', description: 'Rank mines by the credit price they need', href: '#/compare' },
+  { key: 'data', label: 'Use your own data', description: 'Replace our estimates with real mine figures', href: '#/data' },
+  { key: 'method', label: 'Method', description: 'How the break-even price is worked out', href: '#/method' },
   {
     key: 'assumptions',
     label: 'Assumptions',
-    description: 'Every input, with its source and how far to trust it',
+    description: 'Every number the model uses, and where it comes from',
     href: '#/assumptions',
   },
-  { key: 'sources', label: 'Sources', description: 'Where the mine, price and cost data come from', href: '#/sources' },
+  { key: 'sources', label: 'Sources and citation', description: 'Data sources, how to cite, and who to contact', href: '#/sources' },
 ];
 
 /** The v1 site: v2 is the site root, and v1 is kept under `/v1/`. */

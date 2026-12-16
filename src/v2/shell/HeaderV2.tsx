@@ -50,14 +50,13 @@ const versionOneLink: MenuLink = {
   note: INSTITUTE_LINE,
 };
 
-/** The wordmark, the "Research preview" pill, and the nav: Map, Data, and the About menu. */
+/** The wordmark, the "Research preview" pill, and the nav: Map and the About menu (Data sits in About). */
 export function HeaderV2({ section, routeKey, layout }: HeaderV2Props) {
   const phone = useMediaQuery(PHONE_QUERY);
   const aboutCurrent = isAboutSection(section);
 
   const phoneLinks: MenuLink[] = [
     { key: 'map', label: 'Map', href: '#/', current: section === 'map' },
-    { key: 'data', label: 'Data', href: '#/data', current: section === 'data' },
     ...aboutLinks(section, false).map((link, index) => (index === 0 ? { ...link, ruleAbove: true } : link)),
     versionOneLink,
   ];
@@ -88,9 +87,6 @@ export function HeaderV2({ section, routeKey, layout }: HeaderV2Props) {
           <nav aria-label="Main" className="v2-nav">
             <a href="#/" aria-current={section === 'map' ? 'page' : undefined}>
               Map
-            </a>
-            <a href="#/data" aria-current={section === 'data' ? 'page' : undefined}>
-              Data
             </a>
             <NavMenu
               buttonClassName="v2-nav-button"

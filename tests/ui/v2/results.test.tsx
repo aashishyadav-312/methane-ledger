@@ -115,7 +115,7 @@ describe('bindings at the defaults (Moonidih record)', () => {
   it('the closure chart keeps clear of a missing crossover', () => {
     const curve = { ...model.curve, crossoverYear: null };
     expect(flareZoneLabel(curve)).toBe('To 2036: a flare is cheaper');
-    expect(closureLede('X', curve)).toContain('A flare is cheaper than engines for every closure year to 2036.');
+    expect(closureLede('X', curve)).toContain('A flare costs less than gas engines for every closing year to 2036.');
     expect(flareZoneLabel({ ...model.curve, crossoverYear: 2027 })).toBeNull();
   });
 

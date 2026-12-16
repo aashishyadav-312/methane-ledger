@@ -273,11 +273,10 @@ export function HomeV2() {
         <div ref={leadRef} className="v2-home-lead" data-compact={open || area ? 'true' : undefined}>
           {open || area ? null : (
             <>
-              <h1 className="v2-home-h1">Which closing mines can pay for their own methane?</h1>
+              <h1 className="v2-home-h1">Can carbon credits pay to capture a coal mine&apos;s methane?</h1>
               {phone ? null : (
                 <p className="v2-home-lede">
-                  Find any of Coal India&apos;s {data.mines.length} operating mines, by name or on the map. Open one to
-                  see what capturing its methane would cost, and the carbon credit price that would cover it.
+                  Pick any mine in India to see what carbon credit price would cover the cost of capturing its methane.
                 </p>
               )}
             </>

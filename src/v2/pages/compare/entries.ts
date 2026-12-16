@@ -6,13 +6,11 @@
 import { scaleLinear } from 'd3-scale';
 import { pickMineInput } from '../../../data/estimation';
 import { listMines } from '../../../data/load';
-import type { MineRecord } from '../../../data/schemas';
 import { evaluate, type MineInput, type Result, type Settings } from '../../../model';
 import type { EstimateWarning } from '../../../model/types';
 import type { Overrides } from '../../../state/session';
 import type { MineView } from '../../../state/url';
 import {
-  buildEntries as buildArchetypeEntries,
   entryInput,
   entrySettings,
   FOCUS_MINE_ID,
@@ -125,31 +123,6 @@ export function modelMines(
   return { rows: rankRows(rows), mineCount: mines.length, notAbatableCount, noOutputCount };
 }
 
-/** The five archetypes as rows (the optional toggle), at the same market settings. */
-export function archetypeRows(view: MineView, overrides: Overrides): CompareRow[] {
-  const records: MineRecord[] = listMines().filter((m) => m.kind === 'archetype');
-  return buildArchetypeEntries(records, overrides, view, () => false).flatMap((e) =>
-    e.breakevenUsdPerT === null
-      ? []
-      : [
-          {
-            id: e.id,
-            name: e.name,
-            subsidiary: 'Archetype',
-            state: null,
-            source: 'archetype' as const,
-            closureYear: e.closureYear,
-            warnings: [],
-            result: e.result,
-            breakevenUsdPerT: e.breakevenUsdPerT,
-            erTotalTco2e: e.erTotalTco2e,
-            npvUsd: e.npvUsd,
-            capexUsd: e.capexUsd,
-          },
-        ],
-  );
-}
-
 export const paysAt = (row: { breakevenUsdPerT: number }, priceUsdPerT: number): boolean =>
   row.breakevenUsdPerT <= priceUsdPerT;
 
@@ -212,23 +185,42 @@ export function parseSelection(text: string | null, knownIds: readonly string[])
   return out.slice(0, MAX_COMPARED);
 }
 
+/** Mines drawn as their own bar on the supply curve; the rest share one grouped bar (more if more mines pay). */
+export const SEPARATE_BARS = 12;
+/** The id of the grouped bar that stands for every mine past the separate ones. */
+export const REST_BAR_ID = 'rest';
+/** Rows the ranked list shows before "Show all". */
+export const RANKED_PREVIEW = 5;
+
 export interface SupplyBarV2 {
   id: string;
   name: string;
   subsidiary: string;
+  /** Break-even in US$ per tCO2e; for the grouped bar, the cheapest mine in the group. */
   breakevenUsdPerT: number;
   erTco2e: number;
   startTco2e: number;
   pays: boolean;
-  /** One of the cheapest `LABELLED_BARS`: the chart writes its name on or beside the bar. */
+  /** One of the cheapest `LABELLED_BARS`, or the grouped bar: the chart writes its name on or beside the bar. */
   labelled: boolean;
-  /** A real mine, so a click opens it on the map. An archetype has no place on the map, so its bar is not a link. */
+  /** A real mine, so a click opens it on the map. The grouped bar is not a link. */
   opens: boolean;
+  /** For the grouped bar only: how many mines it stands for, and the dearest break-even among them. */
+  group?: { count: number; maxBreakevenUsdPerT: number };
 }
 
+/**
+ * The supply curve's bars, cheapest first. The cheapest `SEPARATE_BARS` mines (and every mine that pays at the
+ * price) get a bar each; the rest are drawn as one grouped bar, so the chart stays readable when most mines need a
+ * price far above any in play. The ranked list still names every mine.
+ */
 export function supplyBarsV2(rows: readonly CompareRow[], priceUsdPerT: number): SupplyBarV2[] {
+  const ranked = rankRows(rows);
+  const separate = Math.max(SEPARATE_BARS, ranked.filter((r) => paysAt(r, priceUsdPerT)).length);
+  const grouped = ranked.length - separate > 1 ? ranked.slice(separate) : [];
+  const own = grouped.length > 0 ? ranked.slice(0, separate) : ranked;
   let start = 0;
-  return rankRows(rows).map((r, i) => {
+  const bars = own.map((r, i) => {
     const bar: SupplyBarV2 = {
       id: r.id,
       name: r.name,
@@ -243,6 +235,21 @@ export function supplyBarsV2(rows: readonly CompareRow[], priceUsdPerT: number):
     start += r.erTotalTco2e;
     return bar;
   });
+  if (grouped.length > 0) {
+    bars.push({
+      id: REST_BAR_ID,
+      name: `${grouped.length} more mines`,
+      subsidiary: '',
+      breakevenUsdPerT: grouped[0].breakevenUsdPerT,
+      erTco2e: grouped.reduce((sum, r) => sum + r.erTotalTco2e, 0),
+      startTco2e: start,
+      pays: false,
+      labelled: true,
+      opens: false,
+      group: { count: grouped.length, maxBreakevenUsdPerT: grouped[grouped.length - 1].breakevenUsdPerT },
+    });
+  }
+  return bars;
 }
 
 /** The chart shows at least this many dollars a tonne, and twice the chosen price, whichever is higher. */

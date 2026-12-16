@@ -50,4 +50,4 @@ export const RESEARCH_SOURCES: ResearchSource[] = [
   },
 ];
 
-export const DATA_REQUEST_EMAIL = 'aashish.yadav@duke.edu';
+export const DATA_REQUEST_EMAIL = 'sandeep.pai@duke.edu';
