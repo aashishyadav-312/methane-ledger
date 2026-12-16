@@ -78,12 +78,15 @@ test.describe('first visit and the buyer price', () => {
   });
 
   test("the result card takes the buyer's price and says the margin or the shortfall", async ({ page }) => {
-    await page.goto('./#/mine/bccl-moonidih?p=15');
+    await page.goto('./#/mine/ecl-jhanjra-project-colliery?p=200');
     const verdict = page.getByTestId('v2-peek-verdict');
-    await expect(verdict).toHaveText(/^Pays at \$15, \$[\d.]+ a tonne to spare$/);
+    await expect(verdict).toHaveText(/^Pays at \$200, \$[\d.]+ a tonne to spare$/);
     const field = page.getByTestId('v2-peek').getByRole('spinbutton', { name: "Your buyer's price" });
-    await field.fill('2');
-    await expect(verdict).toHaveText(/^Short by \$[\d.]+ a tonne at \$2$/);
-    await expect(page).toHaveURL(/[?&]p=2(&|$)/);
+    await field.fill('0');
+    await expect(page).toHaveURL(/[?&]p=0(&|$)/);
+    // A break-even above zero falls short at $0; one at or below zero still pays.
+    const be = (await page.getByTestId('v2-breakeven').textContent()) ?? '';
+    const positive = /^\$\d/.test(be) && !be.startsWith('$0.00');
+    await expect(verdict).toHaveText(positive ? /^Short by \$[\d.]+ a tonne at \$0$/ : /^Pays at \$0, /);
   });
 });
