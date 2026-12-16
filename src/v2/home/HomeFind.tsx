@@ -27,13 +27,14 @@ export function HomeFind({ priceUsdPerT, capture, worksHref, paysHref, onHowTo }
   }, [capture, priceUsdPerT]);
 
   return (
-    <nav className="v2-home-find" aria-label="Find mines" data-testid="v2-home-find">
+    <nav className="v2-home-find" aria-label="List mines" data-testid="v2-home-find">
+      <span className="v2-home-find-lead">List mines:</span>
       <a className="v2-home-find-link" href={worksHref}>
-        Mines where capture works
+        Where capture works
         {counts ? <span className="num v2-find-count">{counts.works}</span> : null}
       </a>
       <a className="v2-home-find-link" href={paysHref}>
-        Mines that pay at {usdPrice(priceUsdPerT)} a tonne
+        Pays at {usdPrice(priceUsdPerT)} a tonne
         {counts ? <span className="num v2-find-count">{counts.pays}</span> : null}
       </a>
       {onHowTo ? (

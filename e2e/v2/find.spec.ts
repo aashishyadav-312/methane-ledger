@@ -10,7 +10,7 @@ const panel = (page: import('@playwright/test').Page) => page.getByTestId('v2-fi
 test.describe('find a mine', () => {
   test('the home link lists the mines that pay at $15, cheapest first, and dims the rest of the map', async ({ page }) => {
     await page.goto('./#/');
-    const link = page.getByTestId('v2-home-find').getByRole('link', { name: /Mines that pay at \$15/ });
+    const link = page.getByTestId('v2-home-find').getByRole('link', { name: /Pays at \$15 a tonne/ });
     await expect(link.locator('.v2-find-count')).toHaveText(/^\d+$/);
     const count = Number(await link.locator('.v2-find-count').textContent());
     await link.click();

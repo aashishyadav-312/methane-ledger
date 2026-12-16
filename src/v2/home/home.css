@@ -262,6 +262,18 @@
   text-underline-offset: 3px;
 }
 
+/* On a short screen the card keeps only the step names, so it stays clear of the search. */
+@media (max-height: 820px) {
+  .v2-intro {
+    gap: 10px;
+    padding: 12px 16px;
+  }
+
+  .v2-intro-step > span {
+    display: none;
+  }
+}
+
 /* With the panel open the zoom buttons sit left of it. */
 .v2-home[data-open='true'] .mmv2-zoom {
   right: calc(var(--panel-w) + 32px);
