@@ -41,7 +41,7 @@ const MineSession = lazy(() => import('./MineSession').then((m) => ({ default: m
 
 const OVERVIEW: SmogMode = { kind: 'overview' };
 /** Half the side of the box the map fits around a chosen closed mine, in map units. */
-const CLOSED_FIT_HALF_SIZE = 10;
+const CLOSED_FIT_HALF_SIZE = 80;
 
 /** Timings for home.css, from the motion tokens. */
 const CSS_VARS = {
@@ -283,6 +283,7 @@ export function HomeV2() {
             focusIds={focusIds}
             areaLines={areaLines}
             onSelect={select}
+            pickedClosed={closedShown && closedPick ? Number(closedPick.id.slice('closed-'.length)) : null}
             insets={phone ? HOME_INSETS_PHONE : HOME_INSETS_DESKTOP}
             wheel="modifier"
             dockProgress={0}
