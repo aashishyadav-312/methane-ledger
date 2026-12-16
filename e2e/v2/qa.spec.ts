@@ -70,6 +70,9 @@ test.describe('links', () => {
 test.describe('keyboard', () => {
   test('"/" to search, select, the panel, Run, results, Esc', async ({ page }) => {
     await page.goto('./#/');
+    // goto resolves on the load event, which a slow machine can reach before React's first render: a "/" pressed
+    // then has no search box to go to. A person presses it once the box is on screen, so wait for that.
+    await expect(search(page)).toBeVisible();
     await page.keyboard.press('/');
     await expect(search(page)).toBeFocused();
     await page.keyboard.type('moonidih');
