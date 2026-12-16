@@ -127,6 +127,12 @@
   color: var(--ink-3);
 }
 
+/* "Pays without credits" under a $0.00 break-even: words, so the sans face, and free to wrap in the narrow column. */
+.v2-find-table td.v2-find-be .v2-find-meta {
+  font-family: var(--font-sans);
+  white-space: normal;
+}
+
 .v2-find-none,
 .v2-find-why {
   color: var(--ink-3);

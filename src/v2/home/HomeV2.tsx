@@ -10,7 +10,6 @@ import {
   type CSSProperties,
 } from 'react';
 import { companyHref, mineHref, stateHref, useRouteLocation } from '../../app/router';
-import { usdPerT } from '../../lib/format';
 import { AreaPanel, areaBounds, resolveArea, statePathD } from '../area';
 import { useDistricts } from '../area/districts';
 import {
@@ -19,7 +18,7 @@ import {
   encodeFilters,
   findHref,
   findMines,
-  captureLabel,
+  captureNote,
   forgetList,
   returnHrefFor,
   statesOf,
@@ -119,10 +118,7 @@ export function HomeV2() {
   const describe = useCallback(
     (id: string): string | null => {
       const c = capture?.byId.get(id);
-      if (!c) return null;
-      return c.kind === 'works'
-        ? `Methane can be captured, break-even ${usdPerT(Math.max(0, c.breakevenUsdPerT))} a tonne`
-        : captureLabel(c);
+      return c ? captureNote(c) : null;
     },
     [capture],
   );
