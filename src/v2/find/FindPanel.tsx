@@ -106,6 +106,8 @@ export function FindPanel({ mines, index, filters, onFilters, phone, still, stag
   const price = filters.priceUsdPerT;
   const priceText = usdPrice(price);
   const set = (patch: Partial<FindFilters>) => onFilters({ ...filters, ...patch });
+  const summary = summarySentence(filters, counts, priceText);
+  const summaryCut = summary.lastIndexOf(' ') + 1;
 
   const shows: { value: ShowFilter; label: string; count: number }[] = [
     { value: 'pays', label: `Pays at ${priceText}`, count: counts.pays },
@@ -198,8 +200,12 @@ export function FindPanel({ mines, index, filters, onFilters, phone, still, stag
         </div>
 
         <p className="v2-find-summary" aria-live="polite" data-testid="v2-find-summary">
-          {summarySentence(filters, counts, priceText)}
-          <InfoTip label="When does capture work?">{WORKS_TIP}</InfoTip>
+          {summary.slice(0, summaryCut)}
+          {/* The last word keeps the info mark, so the mark never drops to a line of its own. */}
+          <span className="v2-find-lastword">
+            {summary.slice(summaryCut)}
+            <InfoTip label="When does capture work?">{WORKS_TIP}</InfoTip>
+          </span>
         </p>
       </div>
 

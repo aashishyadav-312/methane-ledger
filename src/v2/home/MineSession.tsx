@@ -218,6 +218,7 @@ export function MineSession({
         onEditInputs={editInputs}
         onSeeResults={seeResults}
         onBackToMap={onScrollToTop}
+        onPrice={(p) => onView({ priceUsdPerT: p })}
       />
     ) : (
       <>

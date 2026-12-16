@@ -10,7 +10,7 @@ const panel = (page: import('@playwright/test').Page) => page.getByTestId('v2-fi
 test.describe('find a mine', () => {
   test('the home link lists the mines that pay at $15, cheapest first, and dims the rest of the map', async ({ page }) => {
     await page.goto('./#/');
-    const link = page.getByTestId('v2-home-find').getByRole('link', { name: /Mines that pay at \$15/ });
+    const link = page.getByTestId('v2-home-find').getByRole('link', { name: /Pays at \$15 a tonne/ });
     await expect(link.locator('.v2-find-count')).toHaveText(/^\d+$/);
     const count = Number(await link.locator('.v2-find-count').textContent());
     await link.click();
@@ -58,5 +58,35 @@ test.describe('find a mine', () => {
     await panel(page).getByRole('button', { name: 'Close the mine finder' }).click();
     await expect(page).toHaveURL(/#\/$/);
     await expect(panel(page)).toHaveCount(0);
+  });
+});
+
+test.describe('first visit and the buyer price', () => {
+  test('the three-step card shows once, gives way to the legend, and comes back on request', async ({ page }) => {
+    await page.goto('./#/');
+    const intro = page.getByTestId('v2-intro');
+    await expect(intro).toBeVisible();
+    await expect(page.getByTestId('v2-legend')).toHaveCount(0);
+    await intro.getByRole('button', { name: 'Got it' }).click();
+    await expect(intro).toHaveCount(0);
+    await expect(page.getByTestId('v2-legend')).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId('v2-legend')).toBeVisible();
+    await expect(page.getByTestId('v2-intro')).toHaveCount(0);
+    await page.getByRole('button', { name: 'How to use this' }).click();
+    await expect(page.getByTestId('v2-intro')).toBeVisible();
+  });
+
+  test("the result card takes the buyer's price and says the margin or the shortfall", async ({ page }) => {
+    await page.goto('./#/mine/ecl-jhanjra-project-colliery?p=200');
+    const verdict = page.getByTestId('v2-peek-verdict');
+    await expect(verdict).toHaveText(/^Pays at \$200, \$[\d.]+ a tonne to spare$/);
+    const field = page.getByTestId('v2-peek').getByRole('spinbutton', { name: "Your buyer's price" });
+    await field.fill('0');
+    await expect(page).toHaveURL(/[?&]p=0(&|$)/);
+    // A break-even above zero falls short at $0; one at or below zero still pays.
+    const be = (await page.getByTestId('v2-breakeven').textContent()) ?? '';
+    const positive = /^\$\d/.test(be) && !be.startsWith('$0.00');
+    await expect(verdict).toHaveText(positive ? /^Short by \$[\d.]+ a tonne at \$0$/ : /^Pays at \$0, /);
   });
 });
