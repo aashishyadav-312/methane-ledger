@@ -44,7 +44,7 @@ import { SHEET_PEEK_PX, smogMethaneMm3, V2_KEYS } from '../panel';
 import { closedNoticeText, closedSearchables, MineSearch, type ClosedSearchable } from '../search';
 import { useMediaQuery } from '../shell/useMediaQuery';
 import { emittersFromSources, SmogLayer } from '../smog';
-import { HOME_INSETS_DESKTOP, HOME_INSETS_PHONE, HOME_PHONE_QUERY, panelWidthPx } from './layout';
+import { HOME_INSETS_DESKTOP, HOME_PHONE_QUERY, panelWidthPx, phoneInsets } from './layout';
 import { Legend } from './Legend';
 import { HomeFind } from './HomeFind';
 import { HomeIntro, introDismissed, rememberIntroDismissed } from './HomeIntro';
@@ -239,7 +239,12 @@ export function HomeV2() {
   useEffect(() => {
     if (!mapApi || routeId) return;
     if (found && found.rows.length > 0) {
-      const view = { ref: { kind: 'company' as const, key: '' }, title: '', subtitle: '', mines: found.rows.map((r) => r.mine) };
+      const view = {
+        ref: { kind: 'company' as const, key: '' },
+        title: '',
+        subtitle: '',
+        mines: found.rows.map((r) => r.mine),
+      };
       const bounds = areaBounds(view, data.viewBox);
       const opts = phone ? { insetBottom: SHEET_PEEK_PX } : { insetLeft: AREA_PANEL_W_PX + 32 };
       if (bounds) {
@@ -265,7 +270,10 @@ export function HomeV2() {
       fittedClosed.current = true;
       const r = CLOSED_FIT_HALF_SIZE;
       const opts = phone ? { insetBottom: SHEET_PEEK_PX } : { insetLeft: HOME_INSETS_DESKTOP.left };
-      void mapApi.fitBounds({ x0: closedPick.x - r, y0: closedPick.y - r, x1: closedPick.x + r, y1: closedPick.y + r }, opts);
+      void mapApi.fitBounds(
+        { x0: closedPick.x - r, y0: closedPick.y - r, x1: closedPick.x + r, y1: closedPick.y + r },
+        opts,
+      );
       return;
     }
     if (fittedClosed.current && routeId === null && area === null && !finding) void mapApi.reset();
@@ -301,6 +309,22 @@ export function HomeV2() {
     ro.observe(stageEl);
     return () => ro.disconnect();
   }, [stageEl]);
+
+  // Phone: how far down the headline block (headline, search, "Show mines where" links) reaches, so the map is
+  // fitted below it instead of under it. Its height changes with the text wrap. It is measured only on the plain
+  // home: while a mine, an area or the list is open the block shrinks, and refitting then would move the map.
+  const compactLead = open || area !== null || finding;
+  const [leadBottom, setLeadBottom] = useState(0);
+  useEffect(() => {
+    const lead = leadRef.current;
+    if (!phone || compactLead || !lead || typeof ResizeObserver !== 'function') return;
+    const measure = () => setLeadBottom(lead.offsetTop + lead.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(lead);
+    return () => ro.disconnect();
+  }, [phone, compactLead]);
+  const phoneMapInsets = useMemo(() => phoneInsets(leadBottom), [leadBottom]);
 
   // Where the results section mounts, below the map.
   const [resultsSlot, setResultsSlot] = useState<HTMLDivElement | null>(null);
@@ -368,7 +392,7 @@ export function HomeV2() {
             onSelect={select}
             pickedClosed={closedShown && closedPick ? Number(closedPick.id.slice('closed-'.length)) : null}
             describe={describe}
-            insets={phone ? HOME_INSETS_PHONE : HOME_INSETS_DESKTOP}
+            insets={phone ? phoneMapInsets : HOME_INSETS_DESKTOP}
             wheel="modifier"
             dockProgress={0}
             reducedMotion={reduced || jump}
@@ -418,7 +442,12 @@ export function HomeV2() {
             <div className="v2-home-closed" role="status" data-testid="closed-notice">
               <span className="v2-dot v2-dot--closed" aria-hidden="true" />
               <p>{closedNoticeText(closedPick)}</p>
-              <button type="button" className="v2-home-closed-x v2-press" onClick={() => setClosedPick(null)} aria-label="Dismiss">
+              <button
+                type="button"
+                className="v2-home-closed-x v2-press"
+                onClick={() => setClosedPick(null)}
+                aria-label="Dismiss"
+              >
                 ×
               </button>
             </div>
