@@ -1,6 +1,6 @@
 name: Deploy
-# v2 is the site root. v1 (built from main with its base overridden) is kept at /v1/, and /v2/ redirects to the root so
-# old links still work. v3 (the next version, under test) is built from the v3 branch and served at /v3/.
+# v3 is the site root. v2 (built from the v2 branch with its base overridden) is kept at /v2/ and v1 (built from main
+# with its base overridden) at /v1/, so old links still work.
 # Every push to main, v2 or v3 runs that branch's own copy of this file, so keep the copies identical.
 # The github-pages environment only accepts deploys from main and v2, so a push to v3 does not deploy itself: the
 # relay job re-runs this workflow on v2, which builds all three branches.
@@ -29,25 +29,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { ref: v2, path: v2 }
+        with: { ref: v3, path: v3 }
       - uses: actions/setup-node@v4
-        with: { node-version-file: v2/.nvmrc }
-      - run: npm ci && npm run build
+        with: { node-version-file: v3/.nvmrc }
+      - run: npm ci && npx vite build --base=/methane-ledger/
+        working-directory: v3
+      - uses: actions/checkout@v4
+        with: { ref: v2, path: v2 }
+      - run: npm ci && npx vite build --base=/methane-ledger/v2/
         working-directory: v2
       - uses: actions/checkout@v4
         with: { ref: main, path: v1 }
       - run: npm ci && npx vite build --base=/methane-ledger/v1/
         working-directory: v1
-      - uses: actions/checkout@v4
-        with: { ref: v3, path: v3 }
-      - run: npm ci && npx vite build --base=/methane-ledger/v3/
-        working-directory: v3
       - run: |
-          mkdir -p site && cp -r v2/dist/. site/
-          mkdir -p site/v3 && cp -r v3/dist/. site/v3/
+          mkdir -p site && cp -r v3/dist/. site/
+          mkdir -p site/v2 && cp -r v2/dist/. site/v2/
           mkdir -p site/v1 && cp -r v1/dist/. site/v1/
-          mkdir -p site/v2
-          cat > site/v2/index.html <<'HTML'
+          # v3 used to live at /v3/; keep that link working by sending it to the main page.
+          mkdir -p site/v3
+          cat > site/v3/index.html <<'HTML'
           <!doctype html>
           <meta charset="utf-8">
           <title>Methane Ledger</title>
