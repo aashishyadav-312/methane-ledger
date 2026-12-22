@@ -1,5 +1,8 @@
 # Methane Ledger v2.1: feedback fixes (phone, results, search, area view, map)
 
+> **Finished.** Kept for reference because code comments cite its sections. Its steps, model and effort choices, branch
+> names and working rules no longer apply; `CLAUDE.md` has the current ones.
+
 v2 is live at `https://aashishyadav-312.github.io/methane-ledger/v2/`. This plan fixes the first round of owner feedback.
 One Claude Code session (Sonnet 5.5, effort high) does it in three PRs, A, B and C, in that order. Each PR is merged
 into `v2` after its CI is green, and each merge redeploys `/v2/`.

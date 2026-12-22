@@ -1,5 +1,8 @@
 # Methane Ledger v2 build plan
 
+> **Finished.** Kept for reference because code comments cite its sections. Its steps, model and effort choices, branch
+> names and working rules no longer apply; `CLAUDE.md` has the current ones.
+
 v2 turns the site into a map-first app for every Coal India mine:
 
 - Search for any mine, or zoom the map to find it.
