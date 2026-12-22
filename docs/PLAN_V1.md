@@ -1,5 +1,8 @@
 # Methane Ledger v1 build plan
 
+> **Finished.** Kept for reference because code comments cite its sections. Its steps, model and effort choices, branch
+> names and working rules no longer apply; `CLAUDE.md` has the current ones.
+
 This plan builds Methane Ledger from an empty GitHub repository to a live v1 site on GitHub Pages. The site has a
 map of every Coal India mine coloured by when it is expected to close, and a working methane-credit model for
 Moonidih. Target: live by 10 January 2027, ahead of the Ranchi workshop on 22 January.
